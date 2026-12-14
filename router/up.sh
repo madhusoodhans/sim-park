@@ -5,7 +5,7 @@
 set -euo pipefail; cd "$(dirname "$0")"
 VLLM_SR=${VLLM_SR:-../.venv-sr/bin/vllm-sr}; [ -x "$VLLM_SR" ] || VLLM_SR=vllm-sr
 export VLLM_SR_STACK_NAME=fleet VLLM_SR_PORT_OFFSET=3000
-PY=${PY:-../.venv/bin/python}
+PY=${PY:-$(cd .. && pwd)/.venv/bin/python}
 D3_MODEL=vllm-sr/d3-gpu VELA_MODEL=vllm-sr/vela-cpu $PY make_town_recipes.py config.base.yaml config.yaml
 mkdir -p models
 if docker ps --format '{{.Names}}' | grep -q '^fleet-vllm-sr-router-container$'; then
@@ -13,7 +13,9 @@ if docker ps --format '{{.Names}}' | grep -q '^fleet-vllm-sr-router-container$';
   # config apply leaves old CPU model runtimes running: restart the router after deployment changes.
   docker restart fleet-vllm-sr-router-container >/dev/null
 else
-  $VLLM_SR serve --config config.yaml
+  # --platform cpu: the CPU router image. On a GPU host vllm-sr would pick the ROCm image, whose CPU model runtime
+  # served the Vela guard ~100x slower (every guard call hit the 30 s deadline).
+  $VLLM_SR serve --config config.yaml --platform cpu --image-pull-policy ifnotpresent
 fi
 docker update --cpuset-cpus 4-19 fleet-vllm-sr-router-container >/dev/null
 docker network connect fleet-vllm-sr-network fleet-pico 2>/dev/null || true
