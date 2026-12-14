@@ -3,3 +3,4 @@ aiohttp
 pyyaml
 psutil
 uvicorn
+huggingface_hub>=1.0

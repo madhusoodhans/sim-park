@@ -6,12 +6,12 @@ import asyncio, json, re, sys, time
 from aiohttp import ClientSession, ClientTimeout
 
 PROXY, TEL = "http://127.0.0.1:8683", "http://127.0.0.1:8684"
-CHAT = ["Good morning! What's the mood down at the harbour today? Tell me a short story about the gulls.",
-        "Hey neighbour, did you hear the bakery ran out of rye bread again? Say something friendly about it.",
-        "The fog is thick this morning. Chat with me about how the fishers cope with it."]
-LEDGER = ["Here is the counting house ledger: Jan 120.50, Feb 98.25, Mar 143.00, Apr 87.75, May 201.10, Jun 65.40. "
+CHAT = ["Good morning! What's the mood at the café today? Tell me a short story about the regulars.",
+        "Hey neighbour, did you hear the supermarket ran out of oat milk again? Say something friendly about it.",
+        "It is pouring with rain this morning. Chat with me about how people at the park cope with it."]
+LEDGER = ["Here is the bank's ledger: Jan 120.50, Feb 98.25, Mar 143.00, Apr 87.75, May 201.10, Jun 65.40. "
           "Add them up carefully and give the total and the monthly average, showing the arithmetic.",
-          "The mill sold 340 sacks at 4.25 silver and 128 sacks at 5.10 silver, minus 87.50 silver in repairs. "
+          "The gym sold 340 day passes at $4.25 and 128 at $5.10, minus $87.50 in repairs. "
           "Work out the net income step by step."]
 
 

@@ -1,9 +1,9 @@
 #!/bin/bash
 # Start (or re-apply) the vLLM-SR v0.5 stack "fleet" (port offset 3000: listener :11899, dashboard :11700, Grafana :6000).
 # Regenerates config.yaml from config.base.yaml, then pins the router container to CPUs 4-19 for the CPU Vela guard.
-# VLLM_SR = path to a vllm-sr 0.5.0 CLI (pip install vllm-sr==0.5.0).
+# VLLM_SR = vllm-sr 0.5.0 CLI (default: .venv-sr from scripts/setup.sh).
 set -euo pipefail; cd "$(dirname "$0")"
-VLLM_SR=${VLLM_SR:-vllm-sr}
+VLLM_SR=${VLLM_SR:-../.venv-sr/bin/vllm-sr}; [ -x "$VLLM_SR" ] || VLLM_SR=vllm-sr
 export VLLM_SR_STACK_NAME=fleet VLLM_SR_PORT_OFFSET=3000
 PY=${PY:-../.venv/bin/python}
 D3_MODEL=vllm-sr/d3-gpu VELA_MODEL=vllm-sr/vela-cpu $PY make_town_recipes.py config.base.yaml config.yaml
