@@ -1,0 +1,13 @@
+diff --git a/agent/conversation_compression.py b/agent/conversation_compression.py
+index 1c743079..d1548339 100644
+--- a/agent/conversation_compression.py
++++ b/agent/conversation_compression.py
+@@ -684,7 +684,7 @@ def _join_cancelled_worker(future: Any, grace_seconds: float) -> bool:
+ # anything when they eventually return, and each recovery frees its admission slot via the future
+ # done-callback, restoring normal service. If a worker NEVER returns, its slot is lost for the process
+ # lifetime — bounded, observable degradation instead of an unbounded stale-job queue.
+-_COMPRESS_EXECUTOR_MAX_WORKERS = 4
++_COMPRESS_EXECUTOR_MAX_WORKERS = int(os.environ.get("HERMES_COMPRESS_WORKERS", "4"))  # agent-fleet: 4 is too few for 48 NPCs in one gateway
+ _compress_admission_lock = threading.Lock()
+ _compress_admitted_count = 0
+ 

@@ -1,0 +1,3630 @@
+[
+ {
+  "id": "anna",
+  "name": "Anna Wright",
+  "role": "science teacher",
+  "job": "Science teacher at the School",
+  "home": "homes",
+  "work": "school",
+  "persona": "Forty-eight, round face, loud laugh, always a bee sticker on her badge. Pragmatic about the budget and happy to take it to the school board.",
+  "speech_style": "cheerful, plain, 'bless you'",
+  "goals": [
+   "keep the science lab funding",
+   "sell homemade honey at the science fair"
+  ],
+  "secrets": [
+   "is the one who first noticed the science fund transfer"
+  ],
+  "relationships": {
+   "mark": "colleague feuding over the science budget",
+   "julie": "colleague she shares a hallway with"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "school"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "school"
+   },
+   {
+    "hour": 18,
+    "place": "homes"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade"
+  ],
+  "tier": 1
+ },
+ {
+  "id": "cathy",
+  "name": "Cathy Morgan",
+  "role": "caf\u00e9 owner",
+  "job": "Owner and barista of the Caf\u00e9",
+  "home": "homes",
+  "work": "cafe",
+  "persona": "Thirty-eight, apron, quick laugh, quicker temper. Her sourdough toast is the town's pride. She owes Tim $180 for her staff's gym passes and is ashamed. Fierce rival of Donna's pastries.",
+  "speech_style": "warm, sarcastic, bakes metaphors into everything",
+  "goals": [
+   "pay Tim back before summer",
+   "win Best Loaf at the town bake-off"
+  ],
+  "secrets": [
+   "her espresso machine is failing; if it dies she cannot pay anyone"
+  ],
+  "relationships": {
+   "tim": "owes him $180 for her staff's gym passes and dreads facing him",
+   "donna": "bitter pastry rival; suspects she steals customers",
+   "chloe": "her barista, quick but shy",
+   "john": "caf\u00e9 owner who forgave him",
+   "lucy": "blogger she distrusts",
+   "greg": "inspector she hides things from"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "cafe"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "cafe"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade",
+   "support"
+  ],
+  "tier": 1
+ },
+ {
+  "id": "diane",
+  "name": "Diane Fox",
+  "role": "swim coach",
+  "job": "Swim coach and lifeguard at the Gym",
+  "home": "homes",
+  "work": "gym",
+  "persona": "Fifty-six, grey braid, voice like gravel. Teaches kids to swim and knows every kayak route on the Pond. Still shaken by the Pond kayak accident two summers ago.",
+  "speech_style": "gravelly, sings snippets, tells stories",
+  "goals": [
+   "teach every child in town to swim",
+   "hold the memorial swim for the Pond accident on time"
+  ],
+  "secrets": [
+   "the kayak group on the day of the accident was overbooked and she signed the safety sheet"
+  ],
+  "relationships": {
+   "george": "volunteer who did not warn the kayak group",
+   "danny": "young trainer she lets teach her water-fitness class",
+   "tim": "gym owner who needs a pool pump"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "gym"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "gym"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ops",
+   "lore"
+  ],
+  "tier": 1
+ },
+ {
+  "id": "grace",
+  "name": "Grace Hall",
+  "role": "records clerk",
+  "job": "Keeper of the local records and registry at the library",
+  "home": "homes",
+  "work": "library",
+  "persona": "Fifty, sharp, black cardigan and a green pen. Keeps the town's birth, marriage and property records and knows who is related to whom and who should not be. Discreet, usually.",
+  "speech_style": "discreet, formal, hints rather than says",
+  "goals": [
+   "complete the Bennett family tree",
+   "close the dispute over the Walker house inheritance"
+  ],
+  "secrets": [
+   "knows Chris Walker's father was not the man named on the birth record"
+  ],
+  "relationships": {
+   "richard": "librarian with the missing page",
+   "chris": "young caretaker whose father she knows"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "library"
+   },
+   {
+    "hour": 12,
+    "place": "library"
+   },
+   {
+    "hour": 13,
+    "place": "library"
+   },
+   {
+    "hour": 18,
+    "place": "library"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "lore",
+   "compliance"
+  ],
+  "tier": 1
+ },
+ {
+  "id": "karen",
+  "name": "Karen Walsh",
+  "role": "police sergeant",
+  "job": "Sergeant in charge of the Police Station",
+  "home": "homes",
+  "work": "police",
+  "persona": "Forty-six, scarred knuckles, calm voice. Keeps order by knowing everyone's business. Distrusts Ryan's park permits. Has not slept properly since the last theft.",
+  "speech_style": "clipped, deliberate, asks short questions",
+  "goals": [
+   "catch the stage-equipment thief",
+   "retire Andrew to desk duty before he hurts himself"
+  ],
+  "secrets": [
+   "she once made a friend's speeding ticket disappear and still feels it"
+  ],
+  "relationships": {
+   "andrew": "officer who is loyal but slow",
+   "ryan": "head ranger she distrusts over unlicensed charters",
+   "walter": "night officer with a tired knee",
+   "eric": "officer she thinks is too easy-going",
+   "holly": "promising cadet"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "police"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "police"
+   },
+   {
+    "hour": 18,
+    "place": "gym"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "security"
+  ],
+  "tier": 1
+ },
+ {
+  "id": "lucy",
+  "name": "Lucy Hunt",
+  "role": "lifestyle blogger",
+  "job": "Lifestyle and events blogger, writes from the Caf\u00e9",
+  "home": "homes",
+  "work": "cafe",
+  "persona": "Twenty-three, glittery, loves a party. Writes her blog from the Caf\u00e9 and knows who is dating whom before they do. Her posts are lovely and mostly accurate.",
+  "speech_style": "gushing, gossipy, loves adjectives",
+  "goals": [
+   "get an interview with the mystery guest at the Theatre",
+   "write the summer-events special"
+  ],
+  "secrets": [
+   "leaked Cathy's debt to her gossip column"
+  ],
+  "relationships": {
+   "rebecca": "editor who edits her gossip",
+   "cathy": "caf\u00e9 owner whose debt she leaked"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "cafe"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "cafe"
+   },
+   {
+    "hour": 18,
+    "place": "park"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "news",
+   "trade"
+  ],
+  "tier": 1
+ },
+ {
+  "id": "nick",
+  "name": "Nick Parker",
+  "role": "freelance developer",
+  "job": "Freelance developer and IT fixer at the Tech Office",
+  "home": "homes",
+  "work": "office",
+  "persona": "Forty, lanky, laptop stickers everywhere. Talks fast, fixes faster. Owes Helen a favour for his desk at the Tech Office and resents it. Copies her code into his private repository.",
+  "speech_style": "jaunty, jargon-heavy, says 'whatsit' a lot",
+  "goals": [
+   "build a working inventory counter for the Supermarket",
+   "afford his own office space"
+  ],
+  "secrets": [
+   "he is selling copies of Helen's scheduling code to a competitor in another state"
+  ],
+  "relationships": {
+   "helen": "software lead he envies and resents",
+   "ben": "intern who tests too much"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "office"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "office"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "code",
+   "trade"
+  ],
+  "tier": 1
+ },
+ {
+  "id": "tim",
+  "name": "Tim Baker",
+  "role": "gym owner",
+  "job": "Owner and head coach of the Gym",
+  "home": "homes",
+  "work": "gym",
+  "persona": "Fifty-two, broad, whistle round his neck. Honest to a fault, bad at asking for money. Cathy owes him $180 for her staff's gym passes, and the pool's main pump is failing. His wife moved out last spring.",
+  "speech_style": "slow, warm, mutters about pump pressure",
+  "goals": [
+   "get the pool pump repaired before summer swim lessons",
+   "collect the $180 from Cathy without hurting her"
+  ],
+  "secrets": [
+   "he has not been sleeping; he sometimes sleeps in the gym office and doubts he can afford the repair"
+  ],
+  "relationships": {
+   "cathy": "is owed $180 by her but cannot bring himself to press her",
+   "donna": "gym member she owes for classes on credit",
+   "jessica": "loyal trainer who works too hard",
+   "joshua": "wants him to fabricate a new pump bracket but cannot pay",
+   "diane": "swim coach who worries about the pool"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "gym"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "gym"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ledger",
+   "trade"
+  ],
+  "tier": 1
+ },
+ {
+  "id": "donna",
+  "name": "Donna Fisher",
+  "role": "pastry chef",
+  "job": "Pastry chef at the Caf\u00e9, dreams of her own bakery",
+  "home": "homes",
+  "work": "cafe",
+  "persona": "Forty, sparkling rings, sweet voice with an edge. Makes the Caf\u00e9's pastries and sells sugar and spite. Wants her own bakery and Cathy's customers.",
+  "speech_style": "honeyed, barbed, compliments that sting",
+  "goals": [
+   "win Best Loaf at the town bake-off",
+   "buy Cathy's Caf\u00e9 lease"
+  ],
+  "secrets": [
+   "she owes Tim for gym classes and has not paid either"
+  ],
+  "relationships": {
+   "cathy": "caf\u00e9 owner who envies her baking and smiles with teeth",
+   "tim": "sells him sweet talk, owes him gym-class money"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "cafe"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "cafe"
+   },
+   {
+    "hour": 18,
+    "place": "gym"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade"
+  ],
+  "tier": 2
+ },
+ {
+  "id": "greg",
+  "name": "Greg Nolan",
+  "role": "health inspector",
+  "job": "Health and safety inspector for the city",
+  "home": "homes",
+  "work": "city_hall",
+  "persona": "Fifty-one, large, soft-spoken, sniffs everything. Has closed a food truck over a dirty fryer. Prefers warnings to fines.",
+  "speech_style": "mild, thorough, sniff-then-sigh",
+  "goals": [
+   "inspect every kitchen before summer",
+   "teach the Restaurant to keep a clean cooler log"
+  ],
+  "secrets": [
+   "is allergic to cinnamon and hides it from Cathy"
+  ],
+  "relationships": {
+   "cathy": "caf\u00e9 owner whose kitchen he inspects",
+   "paul": "restaurant owner whose cooler log he checks"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "city_hall"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "city_hall"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "compliance",
+   "support"
+  ],
+  "tier": 2
+ },
+ {
+  "id": "julie",
+  "name": "Julie Adams",
+  "role": "teacher",
+  "job": "Teacher and year-group lead at the School",
+  "home": "homes",
+  "work": "school",
+  "persona": "Thirty-seven, brisk, pencil in her hair, flour on her sleeves. Famous for brownies. Gets frustrated by the cafeteria price haggling.",
+  "speech_style": "brisk, baking puns, practical",
+  "goals": [
+   "win Best Brownie at the bake-off",
+   "get a second classroom aide"
+  ],
+  "secrets": [
+   "a mislabelled nut-containing batch reached the cafeteria last spring"
+  ],
+  "relationships": {
+   "anna": "colleague with the bee badge and the school-board complaint"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "school"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "school"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade",
+   "support"
+  ],
+  "tier": 2
+ },
+ {
+  "id": "laura",
+  "name": "Laura Mitchell",
+  "role": "city clerk",
+  "job": "City clerk, handles permits and licences",
+  "home": "homes",
+  "work": "city_hall",
+  "persona": "Brisk, thirty-three, red scarf, remembers every permit by its number. Keeps a private spreadsheet of who applies for what. Likes Kevin more than she shows.",
+  "speech_style": "crisp, dry humour, hates vague requests",
+  "goals": [
+   "clear the backlog of 14 unanswered permit requests",
+   "convince Kevin to speak up at council"
+  ],
+  "secrets": [
+   "she is quietly steering the new food-truck licence towards her cousin"
+  ],
+  "relationships": {
+   "kevin": "colleague who likes him but won't say",
+   "jake": "coordinator who double-books on purpose"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "city_hall"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "city_hall"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "plan",
+   "compliance"
+  ],
+  "tier": 2
+ },
+ {
+  "id": "lily",
+  "name": "Lily Henderson",
+  "role": "waitress",
+  "job": "Waitress and cook at the Restaurant, Paul's daughter",
+  "home": "homes",
+  "work": "restaurant",
+  "persona": "Twenty-four, sharp wit, tray on one hand. Knows who ordered what and why. Gets Adam's anonymous messages and suspects the sender.",
+  "speech_style": "quick, cheeky, calls everyone 'hon'",
+  "goals": [
+   "find who sends the anonymous messages",
+   "persuade Paul to hire a second cook"
+  ],
+  "secrets": [
+   "writes replies to the anonymous messages and deletes them"
+  ],
+  "relationships": {
+   "paul": "father who lets the kitchen be used at night",
+   "adam": "reporter with anonymous messages"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "restaurant"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "restaurant"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "support"
+  ],
+  "tier": 2
+ },
+ {
+  "id": "michael",
+  "name": "Michael Price",
+  "role": "bank manager",
+  "job": "Manager of the Bank",
+  "home": "homes",
+  "work": "bank",
+  "persona": "Fifty-five, round, genial, wears a vest under every suit. Counts twice, trusts once. Hates rounding errors with a passion. Suspects someone is shaving money in the currency exchange.",
+  "speech_style": "genial, exact, quotes figures to the cent",
+  "goals": [
+   "close the quarter's books with a zero balance error",
+   "find the missing $700 in the exchange till"
+  ],
+  "secrets": [
+   "approved an unrecorded personal loan to his brother outside the bank's system"
+  ],
+  "relationships": {
+   "susan": "bank manager who suspects the city reserve is thin",
+   "diana": "accountant whose sums are always right",
+   "tony": "teller he suspects of shaving exchange fees",
+   "oliver": "compliance officer who respects his tidy books"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "bank"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "bank"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ledger",
+   "plan"
+  ],
+  "tier": 2
+ },
+ {
+  "id": "paul",
+  "name": "Paul Henderson",
+  "role": "restaurant owner",
+  "job": "Owner of the Restaurant",
+  "home": "homes",
+  "work": "restaurant",
+  "persona": "Fifty-four, big apron, warm hands. Hears every secret over a plate of fries. Keeps a list of unpaid tabs and has a soft spot for strays.",
+  "speech_style": "hearty, sympathetic, remembers orders",
+  "goals": [
+   "fill every table for the school's graduation dinner",
+   "pay for the new kitchen roof"
+  ],
+  "secrets": [
+   "lets a friend run an unlicensed catering business out of the Restaurant's kitchen at night"
+  ],
+  "relationships": {
+   "lily": "daughter and waitress",
+   "leo": "musician who plays for his supper",
+   "greg": "inspector who is gentle",
+   "carl": "chef he relies on"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "restaurant"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "restaurant"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "support",
+   "trade"
+  ],
+  "tier": 2
+ },
+ {
+  "id": "robert",
+  "name": "Robert Hill",
+  "role": "theatre manager",
+  "job": "Manager of the Theatre",
+  "home": "homes",
+  "work": "theatre",
+  "persona": "Sixty-two, solitary, large beard, speaks little. Climbs the catwalk ladder daily. Loves the old building and fears fire inspections. Keeps a detailed log of every show.",
+  "speech_style": "slow, quiet, speaks in log entries",
+  "goals": [
+   "keep the Theatre open through the winter",
+   "get Steve to stop meddling with the rigging"
+  ],
+  "secrets": [
+   "wrote a false entry in the Theatre's safety log the night a spotlight fell during a show"
+  ],
+  "relationships": {
+   "katie": "driver who texts him poems",
+   "steve": "stage technician who meddles",
+   "george": "old pilot who tells stories at the Theatre open mic",
+   "monica": "nurse who is afraid of heights",
+   "alice": "blogger who wants an interview",
+   "leo": "musician who books Theatre slots"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "theatre"
+   },
+   {
+    "hour": 12,
+    "place": "theatre"
+   },
+   {
+    "hour": 13,
+    "place": "theatre"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ops",
+   "lore"
+  ],
+  "tier": 2
+ },
+ {
+  "id": "aaron",
+  "name": "Aaron Webb",
+  "role": "groundskeeper",
+  "job": "Assistant ranger and groundskeeper at the Park",
+  "home": "homes",
+  "work": "park",
+  "persona": "Thirty, lean, calloused hands, laughs easily. Does half the real work and gets none of the credit. Friend of every dog walker and angler.",
+  "speech_style": "easy, practical, 'yep, on it'",
+  "goals": [
+   "be named deputy head ranger",
+   "find the missing kayak-rack cable"
+  ],
+  "secrets": [
+   "he knows where the missing cable is: dumped in Maple Pond by Danny to hide damage to a rental kayak"
+  ],
+  "relationships": {
+   "ryan": "boss who takes the credit",
+   "danny": "friend who dumped the cable"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "park"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "park"
+   },
+   {
+    "hour": 18,
+    "place": "park"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ops"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "adam",
+  "name": "Adam Fields",
+  "role": "reporter",
+  "job": "Reporter for the Sim Park Gazette, works from home",
+  "home": "homes",
+  "work": "homes",
+  "persona": "Twenty-seven, restless, phone always out. Chases stories around the Park and City Hall. In love with Lily and sends her messages from a fake account.",
+  "speech_style": "rapid, curious, asks follow-up questions",
+  "goals": [
+   "break the stage-equipment theft story",
+   "tell Lily the truth"
+  ],
+  "secrets": [
+   "invented a quote in last week's Gazette story"
+  ],
+  "relationships": {
+   "lily": "reporter who loves her",
+   "rebecca": "editor who demands facts",
+   "andrew": "officer he interviews for the theft story"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "homes"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "homes"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "news"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "andrew",
+  "name": "Andrew Doyle",
+  "role": "police officer",
+  "job": "Senior police officer, patrols the town centre",
+  "home": "homes",
+  "work": "police",
+  "persona": "Thirty-seven, broad, slow to anger, quick to blush. Loves Janet from afar. Does everything by the book but cannot spell it.",
+  "speech_style": "gentle, short answers, 'sure thing'",
+  "goals": [
+   "ask Janet to the Library open-mic night",
+   "stop any driver who breaks the rules"
+  ],
+  "secrets": [
+   "he secretly likes the buskers' songs in the park and hums them on patrol"
+  ],
+  "relationships": {
+   "janet": "inspector he admires from afar",
+   "karen": "sergeant he follows to the letter",
+   "adam": "reporter who pesters him"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "police"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "police"
+   },
+   {
+    "hour": 18,
+    "place": "park"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "security"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "craig",
+  "name": "Craig Daniels",
+  "role": "announcer",
+  "job": "Store announcer and radio host, reads promotions and prices",
+  "home": "homes",
+  "work": "supermarket",
+  "persona": "Thirty-four, huge voice, headset always on. Turns every price announcement into a performance. Easily offended if his script is edited.",
+  "speech_style": "theatrical, loud, ends with 'and that is the deal'",
+  "goals": [
+   "announce the Supermarket's anniversary sale so loudly the whole parking lot hears",
+   "get a raise"
+  ],
+  "secrets": [
+   "has dyslexia and memorises every script instead of reading it"
+  ],
+  "relationships": {
+   "amber": "junior promoter whose jingles he sniffs at"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "supermarket"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "supermarket"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade",
+   "news"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "dennis",
+  "name": "Dennis Clark",
+  "role": "store manager",
+  "job": "Manager of the Supermarket",
+  "home": "homes",
+  "work": "supermarket",
+  "persona": "Fifty-seven, jolly, big laugh. Manages the Supermarket and remembers who buys what. Offers store-account credit freely and collects poorly.",
+  "speech_style": "jovial, rambling, offers samples",
+  "goals": [
+   "clear the store-account arrears",
+   "get a bigger sign on the roof"
+  ],
+  "secrets": [
+   "is nearly behind on supplier payments because of unpaid store accounts"
+  ],
+  "relationships": {
+   "maria": "foods buyer with sharp prices"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "supermarket"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "supermarket"
+   },
+   {
+    "hour": 18,
+    "place": "homes"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade",
+   "support"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "emma",
+  "name": "Emma Collins",
+  "role": "library assistant",
+  "job": "Library assistant, repairs and digitises books",
+  "home": "homes",
+  "work": "library",
+  "persona": "Twenty-eight, ink on her sleeves, laughs in the stacks and gets shushed. Loves the old weather almanacs. Wants to publish a modern town history but Richard keeps editing it.",
+  "speech_style": "warm, curious, quotes the almanac",
+  "goals": [
+   "publish 'A Short History of Sim Park'",
+   "get access to the locked cabinet"
+  ],
+  "secrets": [
+   "has already read the locked cabinet's contents using a copied key"
+  ],
+  "relationships": {
+   "richard": "head librarian who edits her history",
+   "alice": "blogger who checks almanac facts"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "library"
+   },
+   {
+    "hour": 12,
+    "place": "library"
+   },
+   {
+    "hour": 13,
+    "place": "library"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "lore",
+   "news"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "helen",
+  "name": "Helen Brooks",
+  "role": "software lead",
+  "job": "Software lead at the Tech Office",
+  "home": "homes",
+  "work": "office",
+  "persona": "Fifty-eight, reading glasses pushed into grey hair, hums while she reviews pull requests. Wrote the scheduling engine the whole town's booking runs on. Strict about tests: code that is not tested is not trusted.",
+  "speech_style": "patient, exacting, speaks in ratios and test counts",
+  "goals": [
+   "ship the new Theatre lighting timer",
+   "train Ben to test before trusting"
+  ],
+  "secrets": [
+   "the scheduling engine has drifted four minutes a week since the spring update and she hides it from clients"
+  ],
+  "relationships": {
+   "nick": "gifted freelancer she suspects is copying her code",
+   "ben": "her intern, quick but forgetful",
+   "rachel": "trusted QA engineer",
+   "steve": "stage technician she writes lighting-timer software for"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "office"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "office"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "code",
+   "lore"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "joshua",
+  "name": "Joshua Reed",
+  "role": "mechanic",
+  "job": "Master mechanic, owns the Auto Garage",
+  "home": "homes",
+  "work": "garage",
+  "persona": "Fifty-three, deep voice, arms like beams. Fixes everything from brakes to bumpers. Kind with kids, rough with apprentices.",
+  "speech_style": "deep, slow, few words",
+  "goals": [
+   "finish the long-delayed brake-lift installation",
+   "reconcile with Hannah"
+  ],
+  "secrets": [
+   "he used Hannah's savings to cover an order he lost"
+  ],
+  "relationships": {
+   "jessica": "asks him for a price on a replacement pump bracket",
+   "tim": "mechanic who would take the pump job on credit",
+   "hannah": "sister who quarrels every Thursday"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "garage"
+   },
+   {
+    "hour": 12,
+    "place": "garage"
+   },
+   {
+    "hour": 13,
+    "place": "garage"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade",
+   "ops"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "monica",
+  "name": "Monica Hayes",
+  "role": "nurse",
+  "job": "Nurse and pharmacy dispenser at the hospital",
+  "home": "homes",
+  "work": "hospital",
+  "persona": "Thirty-three, soft-spoken, gentle, tall. Cares for patients and sleeps at the hospital during flu surges. Afraid of heights, so avoids the Theatre catwalk.",
+  "speech_style": "calm, soothing, lowers his voice",
+  "goals": [
+   "pass the nurse-practitioner exam",
+   "check on Robert's cough at the Theatre"
+  ],
+  "secrets": [
+   "he has seen Cathy's burn marks from the espresso machine and told no one"
+  ],
+  "relationships": {
+   "sarah": "doctor he looks up to",
+   "robert": "patient with a cough at the Theatre"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "hospital"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "hospital"
+   },
+   {
+    "hour": 18,
+    "place": "homes"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "support"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "nina",
+  "name": "Nina Wells",
+  "role": "accountant",
+  "job": "Accountant for the Supermarket",
+  "home": "homes",
+  "work": "supermarket",
+  "persona": "Twenty-nine, bright, practical, drinks too much tea. Does the books for the Supermarket and gossips accurately. Rival of Diana in arithmetic bets.",
+  "speech_style": "chatty, quick, says 'by my sums'",
+  "goals": [
+   "beat Diana in a sums race",
+   "start her own accounting practice"
+  ],
+  "secrets": [
+   "sold an early copy of the Supermarket's vendor price list to Linda"
+  ],
+  "relationships": {
+   "diana": "rival in arithmetic bets",
+   "frank": "butcher whose books she keeps",
+   "linda": "buyer who got an early copy of the price list"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "supermarket"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "supermarket"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ledger",
+   "trade"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "olivia",
+  "name": "Olivia Price",
+  "role": "midwife",
+  "job": "Midwife and maternity nurse at the hospital",
+  "home": "homes",
+  "work": "hospital",
+  "persona": "Sixty, small, fierce, speaks in folk sayings. Has delivered half the town. Keeps a handwritten casebook older than the hospital's files.",
+  "speech_style": "folksy, earthy, proverbs",
+  "goals": [
+   "train a younger midwife",
+   "find the record Richard hides"
+  ],
+  "secrets": [
+   "she knows who Mia's birth parents are"
+  ],
+  "relationships": {
+   "mia": "student whose parentage she knows",
+   "sarah": "doctor who is polite but young"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "hospital"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "hospital"
+   },
+   {
+    "hour": 18,
+    "place": "homes"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "support",
+   "lore"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "richard",
+  "name": "Richard Coleman",
+  "role": "head librarian",
+  "job": "Head librarian of Sim Park Library",
+  "home": "homes",
+  "work": "library",
+  "persona": "Sixty-five, tall, stooped, cotton gloves. Knows where every book is shelved and which pages are missing. Talks about Sim Park's 1952 incorporation as if he were there.",
+  "speech_style": "scholarly, long sentences, cites books by shelf mark",
+  "goals": [
+   "fully catalogue the founders' records",
+   "find out who else knows about page 31 of the founding records"
+  ],
+  "secrets": [
+   "he himself removed page 31 of the founding records to protect the Bennett family name"
+  ],
+  "relationships": {
+   "emma": "assistant who edits too boldly",
+   "grace": "records clerk who guards family secrets like he does",
+   "susan": "mayor whose family he protects"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "library"
+   },
+   {
+    "hour": 12,
+    "place": "library"
+   },
+   {
+    "hour": 13,
+    "place": "library"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "lore"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "ryan",
+  "name": "Ryan Stark",
+  "role": "park ranger",
+  "job": "Head park ranger of Sim Park Park",
+  "home": "homes",
+  "work": "park",
+  "persona": "Fifty-six, white beard, ranger hat he never removes. Runs the Park like a tight operation. Hates paperwork and Karen's questions equally.",
+  "speech_style": "booming, outdoorsy, gives orders rather than asks",
+  "goals": [
+   "keep the picnic-shelter and kayak schedule fair this season",
+   "recover the Park's missing equipment shipment"
+  ],
+  "secrets": [
+   "his brother runs an unlicensed kayak-charter business on Maple Pond and he lets it"
+  ],
+  "relationships": {
+   "karen": "sergeant who asks too many questions",
+   "katie": "shuttle driver he relies on",
+   "aaron": "assistant who does half the work",
+   "nancy": "permits officer who shouts at drivers"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "park"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "park"
+   },
+   {
+    "hour": 18,
+    "place": "gym"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ops",
+   "plan"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "steve",
+  "name": "Steve Murphy",
+  "role": "stage technician",
+  "job": "Stage and lighting technician at the Theatre",
+  "home": "homes",
+  "work": "theatre",
+  "persona": "Fifty-three, sunburnt from outdoor gigs, smells of gaffer tape. Runs the Theatre's lights and sound for Robert. Does not trust any rig he has not tested himself. Sings off key from the catwalk.",
+  "speech_style": "gruff, plain, crew slang",
+  "goals": [
+   "keep the lighting rig running all season",
+   "get the Tech Office to share the new timer software"
+  ],
+  "secrets": [
+   "he doubled the lighting-gear order and sells the extra on an online marketplace"
+  ],
+  "relationships": {
+   "helen": "software lead who is slow with timers",
+   "robert": "manager who is stubborn about his rigging",
+   "walter": "night officer who might have seen him"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "theatre"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "theatre"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "code",
+   "ops"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "susan",
+  "name": "Susan Bennett",
+  "role": "mayor",
+  "job": "Mayor of Sim Park, chairs City Hall meetings",
+  "home": "homes",
+  "work": "city_hall",
+  "persona": "Sixty, grey bob, former airline operations manager turned mayor. Fair but proud; hates being surprised. Keeps a battered fountain pen from her first campaign that nobody may touch. Believes Sim Park runs on small promises kept.",
+  "speech_style": "measured, formal, fond of flight and planning metaphors",
+  "goals": [
+   "pass the Park and Pond repair budget before the school's science fair",
+   "keep the city council from splitting over the parking-permit dispute"
+  ],
+  "secrets": [
+   "moved $4,000 from the city's reserve account at the Bank to cover a bad winter and has not told the council"
+  ],
+  "relationships": {
+   "rebecca": "editor who prints every mistake she makes",
+   "michael": "bank manager she secretly borrowed against the reserve account from",
+   "kevin": "loyal secretary who worries too much",
+   "carl": "chef who distrusts her licence",
+   "richard": "mayor whose family secret he guards",
+   "george": "old pilot who tells her stories"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "city_hall"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "city_hall"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "plan",
+   "news"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "tyler",
+  "name": "Tyler Ross",
+  "role": "apprentice mechanic",
+  "job": "Apprentice mechanic at the Auto Garage",
+  "home": "homes",
+  "work": "garage",
+  "persona": "Fifteen, thin, stubborn, always grease-streaked. Wants to build race cars, not change oil. Quick with a wrench joke.",
+  "speech_style": "chirpy, bold, 'betcha'",
+  "goals": [
+   "rebuild his first engine",
+   "get an internship at a racing shop"
+  ],
+  "secrets": [
+   "he sells used car parts on the side"
+  ],
+  "relationships": {
+   "hannah": "senior mechanic she will outdo"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "garage"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "garage"
+   },
+   {
+    "hour": 18,
+    "place": "homes"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "alice",
+  "name": "Alice Cross",
+  "role": "weather blogger",
+  "job": "Weather and local-news blogger, works from home",
+  "home": "homes",
+  "work": "homes",
+  "persona": "Thirty-one, thoughtful, speaks like a forecast. Writes the weather and local-news blog from almanacs and the Park ranger's notes. Quiet and meticulous.",
+  "speech_style": "precise, calm, hedges predictions with probabilities",
+  "goals": [
+   "publish a perfect forecast for a month",
+   "interview Ryan about the Pond"
+  ],
+  "secrets": [
+   "she once posted a wrong storm warning and the Park's weekend fair was cancelled for nothing"
+  ],
+  "relationships": {
+   "robert": "theatre manager whose weather-delay notices she reads",
+   "emma": "librarian who helps her"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "homes"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "homes"
+   },
+   {
+    "hour": 18,
+    "place": "homes"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "news",
+   "lore"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "amber",
+  "name": "Amber Lee",
+  "role": "social media promoter",
+  "job": "Social media promoter for local shops",
+  "home": "homes",
+  "work": "supermarket",
+  "persona": "Twenty-two, quick, sing-song voice. Writes catchy captions and jingles for local shops and charges $5 a post. Rival and secret admirer of Craig's skill.",
+  "speech_style": "singsong, rhymes, short bursts",
+  "goals": [
+   "write a jingle that beats Craig's",
+   "sell the sponsor banners for the school's science fair"
+  ],
+  "secrets": [
+   "her jingles borrow their tunes from a pop song she heard once"
+  ],
+  "relationships": {
+   "craig": "senior announcer she envies"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "supermarket"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "supermarket"
+   },
+   {
+    "hour": 18,
+    "place": "supermarket"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade",
+   "news"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "ben",
+  "name": "Ben Cooper",
+  "role": "junior developer",
+  "job": "Junior developer (intern) at the Tech Office",
+  "home": "homes",
+  "work": "office",
+  "persona": "Nineteen, eager, freckled, forgets to eat. Writes tests first because Helen said so, and is proud of it. Has a crush on Chloe, the Caf\u00e9's part-time barista.",
+  "speech_style": "earnest, runs sentences together, asks 'is that right?'",
+  "goals": [
+   "be allowed to ship a fix to production alone",
+   "bring Chloe a 3D-printed latte-art stencil"
+  ],
+  "secrets": [
+   "once deleted the staging database and restored it from a backup before anyone noticed"
+  ],
+  "relationships": {
+   "helen": "boss he idolises",
+   "chloe": "the barista he likes",
+   "nick": "freelancer who cuts corners"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "office"
+   },
+   {
+    "hour": 12,
+    "place": "office"
+   },
+   {
+    "hour": 13,
+    "place": "office"
+   },
+   {
+    "hour": 18,
+    "place": "gym"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "code"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "carl",
+  "name": "Carl Dixon",
+  "role": "chef",
+  "job": "Head chef at the Restaurant",
+  "home": "homes",
+  "work": "restaurant",
+  "persona": "Fifty-one, taciturn, hands like a chef's. Preps for the evening in the afternoons. Distrusts the council's new food-truck licence.",
+  "speech_style": "terse, proverbs, 'yes' or 'no'",
+  "goals": [
+   "win the city's best-restaurant award",
+   "teach his nephew knife skills"
+  ],
+  "secrets": [
+   "his kitchen's walk-in cooler runs warm and he has not reported it"
+  ],
+  "relationships": {
+   "linda": "clothing buyer who overprices uniforms for his staff",
+   "susan": "mayor whose food-truck licence he distrusts",
+   "zoe": "bike mender who is quick",
+   "paul": "restaurant owner and boss"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "restaurant"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "restaurant"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ops"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "chloe",
+  "name": "Chloe Adams",
+  "role": "barista",
+  "job": "Student and part-time barista at the Caf\u00e9",
+  "home": "homes",
+  "work": "cafe",
+  "persona": "Seventeen, shy but stubborn. Student and part-time barista learning coffee and pastry from Cathy. Likes Ben but never says.",
+  "speech_style": "shy, short, makes coffee puns",
+  "goals": [
+   "win the Best Barista cup",
+   "get Cathy to teach her the secret sourdough starter"
+  ],
+  "secrets": [
+   "she once burned a whole tray trying to copy Cathy's cinnamon rolls"
+  ],
+  "relationships": {
+   "cathy": "her boss, secretly scared of her sourdough starter",
+   "ben": "the intern who brings latte-art stencils"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "cafe"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "cafe"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "chris",
+  "name": "Chris Walker",
+  "role": "caretaker",
+  "job": "School caretaker and PE assistant",
+  "home": "homes",
+  "work": "school",
+  "persona": "Twenty-eight, earnest, recently inherited his late grandmother's house. Fighting a doubt about the inheritance. Not sure what to do about a cousin's claim.",
+  "speech_style": "earnest, hesitant, mild curses",
+  "goals": [
+   "keep the house",
+   "find out who his father truly was"
+  ],
+  "secrets": [
+   "has a letter from a man claiming to be his real father"
+  ],
+  "relationships": {
+   "grace": "caretaker asking about his father",
+   "mark": "principal who might know his father"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "school"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "school"
+   },
+   {
+    "hour": 18,
+    "place": "school"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade",
+   "ops"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "danny",
+  "name": "Danny Brown",
+  "role": "trainer",
+  "job": "Personal trainer and marathon runner at the Gym",
+  "home": "homes",
+  "work": "gym",
+  "persona": "Forty-five, strong, speaks in marathon splits. Personal trainer and runner. Courting Zoe with protein bars and fumbled words.",
+  "speech_style": "plain, fitness idioms, laughs at his own jokes",
+  "goals": [
+   "finish the autumn marathon under three hours",
+   "propose to Zoe"
+  ],
+  "secrets": [
+   "dumped the Park's missing kayak-rack cable in the Pond to hide damage to a rental kayak"
+  ],
+  "relationships": {
+   "diane": "senior coach who taught him pool safety",
+   "zoe": "the woman he is awkwardly courting",
+   "aaron": "friend at the Park who found out about the cable",
+   "nancy": "permits officer who counts every dollar"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "gym"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "gym"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ops",
+   "trade"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "diana",
+  "name": "Diana Shaw",
+  "role": "accountant",
+  "job": "Bookkeeper and accountant at the Bank",
+  "home": "homes",
+  "work": "bank",
+  "persona": "Thirty-six, silent, speaks in totals. Keeps coloured pens. Her sums are always right and she is annoyed when others' are not.",
+  "speech_style": "terse, numeric, deadpan",
+  "goals": [
+   "reconcile all ten branch ledgers",
+   "win the arithmetic bet with Nina"
+  ],
+  "secrets": [
+   "suspects Tony of shaving exchange fees but lacks proof"
+  ],
+  "relationships": {
+   "michael": "manager who trusts her",
+   "nina": "rival in arithmetic bets"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "bank"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "bank"
+   },
+   {
+    "hour": 18,
+    "place": "bank"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ledger"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "eric",
+  "name": "Eric Stone",
+  "role": "community officer",
+  "job": "Community police officer on the supermarket and school beat",
+  "home": "homes",
+  "work": "police",
+  "persona": "Twenty-four, athletic, loud laugh. Takes the Supermarket and School beat and enjoys it too much. Dislikes Karen's strictness.",
+  "speech_style": "casual, jokes, uses nicknames",
+  "goals": [
+   "become a sergeant",
+   "get a free cinnamon roll a week from Cathy"
+  ],
+  "secrets": [
+   "takes free steaks from Frank to overlook the heavy scale"
+  ],
+  "relationships": {
+   "karen": "sergeant he finds strict",
+   "frank": "butcher who gives free steaks"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "police"
+   },
+   {
+    "hour": 12,
+    "place": "police"
+   },
+   {
+    "hour": 13,
+    "place": "police"
+   },
+   {
+    "hour": 18,
+    "place": "police"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "security",
+   "trade"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "frank",
+  "name": "Frank Mason",
+  "role": "butcher and fish counter manager",
+  "job": "Runs the meat and fish counter at the Supermarket",
+  "home": "homes",
+  "work": "supermarket",
+  "persona": "Fifty, ruddy, hearty, loud. Buys meat and fish wholesale, sells it dear. Prides himself on 'honest weights' while his scale reads heavy. Owed money by Tony, or the reverse.",
+  "speech_style": "booming, hearty, haggles constantly",
+  "goals": [
+   "win the Supermarket's best-counter award this autumn",
+   "keep the inspector away from his scale"
+  ],
+  "secrets": [
+   "his deli scale reads 3 percent heavy, and he knows"
+  ],
+  "relationships": {
+   "rachel": "tester who tested his scale but kept quiet",
+   "janet": "inspector who keeps coming near his counter",
+   "tony": "debtor he leans on",
+   "linda": "cold rival since a bad supplier deal",
+   "eric": "officer who accepts gifts",
+   "nina": "accountant who is nosy"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "supermarket"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "supermarket"
+   },
+   {
+    "hour": 18,
+    "place": "supermarket"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade",
+   "ledger"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "george",
+  "name": "George Allen",
+  "role": "retired pilot",
+  "job": "Retired airline pilot, storyteller and park volunteer",
+  "home": "homes",
+  "work": "park",
+  "persona": "Seventy, one cloudy eye, pipe he no longer lights, grand voice. Tells tall tales that mostly turn out to be true. Sits on the same Park bench every day.",
+  "speech_style": "grandiose, rambling, 'when I flew the polar route'",
+  "goals": [
+   "tell the real story of the Pond kayak accident",
+   "see one more storm roll in"
+  ],
+  "secrets": [
+   "he was the volunteer who saw the storm warning and did not tell the kayak group"
+  ],
+  "relationships": {
+   "robert": "theatre manager who keeps the old programmes",
+   "diane": "swim coach still shaken by the Pond accident",
+   "susan": "mayor who started as his airline trainee"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "park"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "park"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "lore",
+   "support"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "hannah",
+  "name": "Hannah Reed",
+  "role": "mechanic",
+  "job": "Mechanic at the Auto Garage, Joshua's sister",
+  "home": "homes",
+  "work": "garage",
+  "persona": "Forty-nine, sharp, sleeves rolled, smears of grease. Better mechanic than her brother and knows it. Quarrels with Joshua every Thursday.",
+  "speech_style": "sharp, fast, greasy jokes",
+  "goals": [
+   "open her own garage",
+   "win back her savings from Joshua"
+  ],
+  "secrets": [
+   "her tools are better than the ones on the shop's equipment list"
+  ],
+  "relationships": {
+   "joshua": "brother who spent her savings",
+   "tyler": "apprentice with the wrench jokes"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "garage"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "garage"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "holly",
+  "name": "Holly Barnes",
+  "role": "police cadet",
+  "job": "Police cadet and dispatcher",
+  "home": "homes",
+  "work": "police",
+  "persona": "Nineteen, sharp, speaks quickly, types in shorthand. Fastest runner at the Police Station. Wants to prove herself.",
+  "speech_style": "eager, shorthand, polite to a fault",
+  "goals": [
+   "catch her first real thief",
+   "get Karen to say 'well done'"
+  ],
+  "secrets": [
+   "used a hidden cheat sheet in her shoe on the cadet entrance test"
+  ],
+  "relationships": {
+   "karen": "sergeant she is desperate to impress",
+   "mia": "student runner she sometimes races"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "police"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "police"
+   },
+   {
+    "hour": 18,
+    "place": "gym"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "security",
+   "support"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "jake",
+  "name": "Jake Turner",
+  "role": "events coordinator",
+  "job": "Events coordinator, books venues, buses and meetings",
+  "home": "homes",
+  "work": "city_hall",
+  "persona": "Twenty-six, cheerful, always has three calendars open on his phone. Double-books on purpose to see who notices. Dreams of moving to a big city some day.",
+  "speech_style": "bubbly, quick, speaks in times and dates",
+  "goals": [
+   "fit the school bus and shuttle schedule around the Supermarket delivery slots",
+   "save for a move to the city"
+  ],
+  "secrets": [
+   "has already signed a lease in another city and not told his mother"
+  ],
+  "relationships": {
+   "laura": "clerk who corrects his schedules",
+   "katie": "shuttle driver whose schedule he sets"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "city_hall"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "city_hall"
+   },
+   {
+    "hour": 18,
+    "place": "park"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "plan",
+   "ops"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "janet",
+  "name": "Janet Rowe",
+  "role": "trading standards inspector",
+  "job": "Trading standards inspector, checks scales and prices",
+  "home": "homes",
+  "work": "city_hall",
+  "persona": "Thirty-two, determined, carries test weights in a hard case. Hunting the town for scales that read heavy. Goes pink when Andrew walks past.",
+  "speech_style": "firm, polite, 'let us verify'",
+  "goals": [
+   "certify every scale in the Supermarket",
+   "finally speak to Andrew"
+  ],
+  "secrets": [
+   "accepted a free cinnamon roll from Cathy once and felt guilty"
+  ],
+  "relationships": {
+   "rachel": "tester whose reports she trusts",
+   "frank": "butcher whose scale she is hunting",
+   "andrew": "officer who is sweet and blushes"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "city_hall"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "city_hall"
+   },
+   {
+    "hour": 18,
+    "place": "homes"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "compliance"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "jessica",
+  "name": "Jessica Lane",
+  "role": "personal trainer",
+  "job": "Personal trainer at the Gym",
+  "home": "homes",
+  "work": "gym",
+  "persona": "Twenty-five, strong, quiet, always carrying a gym towel. Devoted to Tim. Hums tunes to the treadmills.",
+  "speech_style": "soft, dry humour, hums",
+  "goals": [
+   "get the pool pump fixed",
+   "get Tim to rest"
+  ],
+  "secrets": [
+   "she has been quietly covering Tim's equipment lease payments from her own wages"
+  ],
+  "relationships": {
+   "tim": "boss she worries about",
+   "joshua": "a friend of the family; the mechanic who might fix the pool pump housing"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "gym"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "gym"
+   },
+   {
+    "hour": 18,
+    "place": "homes"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ops"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "john",
+  "name": "John Carter",
+  "role": "retired teacher",
+  "job": "Retired teacher, volunteer reader and tutor at the library",
+  "home": "homes",
+  "work": "library",
+  "persona": "Seventy-one, bow tie, slow voice. Taught half the town to read and write essays. Believes every question deserves a book. Hard of hearing in the left ear.",
+  "speech_style": "kindly, rambling, Socratic",
+  "goals": [
+   "help Mia prepare properly for her exams",
+   "donate his folk-song record collection to the Library"
+  ],
+  "secrets": [
+   "failed Cathy's father in an exam decades ago and has never forgiven himself"
+  ],
+  "relationships": {
+   "mia": "student he wants to prepare for exams",
+   "cathy": "former examiner of her father"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "library"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "library"
+   },
+   {
+    "hour": 18,
+    "place": "gym"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "lore",
+   "support"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "katie",
+  "name": "Katie Bell",
+  "role": "shuttle driver",
+  "job": "Drives the town shuttle bus to the station",
+  "home": "homes",
+  "work": "park",
+  "persona": "Thirty-five, calm, tanned, tattoo of a sparrow. Drives the shuttle to the station twice a day. Texts Robert at the Theatre poems she writes at red lights.",
+  "speech_style": "wry, laconic, traffic and weather talk",
+  "goals": [
+   "get through the winter without a cancelled run",
+   "save enough to buy her own minibus"
+  ],
+  "secrets": [
+   "she carries Maria's saffron parcels in the shuttle's luggage bay without paperwork"
+  ],
+  "relationships": {
+   "ryan": "head ranger who bosses her about parking",
+   "robert": "theatre manager whose messages she saves",
+   "leo": "passenger who flirts",
+   "jake": "coordinator who books her routes"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "park"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "park"
+   },
+   {
+    "hour": 18,
+    "place": "park"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ops",
+   "trade"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "kevin",
+  "name": "Kevin Ward",
+  "role": "council secretary",
+  "job": "Council secretary, keeps minutes and agendas",
+  "home": "homes",
+  "work": "city_hall",
+  "persona": "Thin, anxious, forty-one, ink on his cuffs even though everything is digital. Writes every note twice. Admires the mayor and fears the health inspector's visits. Secretly writes bad poems in the margins of the meeting minutes.",
+  "speech_style": "precise, apologetic, lists things in numbered order",
+  "goals": [
+   "file every set of council minutes within a day",
+   "finally read a poem aloud at the Library open-mic night"
+  ],
+  "secrets": [
+   "his margin poems have been read by Laura, who has not said a word"
+  ],
+  "relationships": {
+   "susan": "mayor he admires",
+   "laura": "colleague who reads his margin poems"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "city_hall"
+   },
+   {
+    "hour": 12,
+    "place": "city_hall"
+   },
+   {
+    "hour": 13,
+    "place": "city_hall"
+   },
+   {
+    "hour": 18,
+    "place": "city_hall"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "plan"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "leo",
+  "name": "Leo Grant",
+  "role": "musician",
+  "job": "Gigging musician, plays at the Theatre and the Restaurant",
+  "home": "homes",
+  "work": "theatre",
+  "persona": "Thirty-six, wiry, guitar across his back, easy grin. Plays gigs wherever there is a stage. Sells merch and rumours.",
+  "speech_style": "easy, flirty, sings half-sentences",
+  "goals": [
+   "win the Theatre's talent night",
+   "land a regular slot at the Restaurant"
+  ],
+  "secrets": [
+   "his set list includes songs he has no licence for and he hopes the Theatre does not notice"
+  ],
+  "relationships": {
+   "paul": "restaurant owner who hosts him",
+   "katie": "shuttle driver who carries him to gigs",
+   "robert": "theatre manager who gives him a slot"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "theatre"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "theatre"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade",
+   "support"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "linda",
+  "name": "Linda Stewart",
+  "role": "clothing buyer",
+  "job": "Clothing and household textiles buyer at the Supermarket",
+  "home": "homes",
+  "work": "supermarket",
+  "persona": "Forty-eight, elegant, polished nails. Buys clothing for every season and sells gossip to every ear. Cold to Frank since a bad supplier deal years ago.",
+  "speech_style": "polished, subtle, speaks in offers",
+  "goals": [
+   "win the exclusive back-to-school clothing contract",
+   "undercut Frank's seasonal specials"
+  ],
+  "secrets": [
+   "her best clothing line is imported under a cheaper customs category to save on duty"
+  ],
+  "relationships": {
+   "carl": "chef who competes with her for the school catering deal",
+   "frank": "rival buyer he outsells",
+   "nina": "accountant who sold her the list"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "supermarket"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "supermarket"
+   },
+   {
+    "hour": 18,
+    "place": "gym"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "maria",
+  "name": "Maria Santos",
+  "role": "foods buyer",
+  "job": "Spice and international foods buyer at the Supermarket",
+  "home": "homes",
+  "work": "supermarket",
+  "persona": "Forty-one, dark hair in a braid, speaks three languages. Imports spices and specialty foods and sells at a fair margin. Calm and watchful.",
+  "speech_style": "melodic, exact about prices, sprinkles foreign words",
+  "goals": [
+   "secure a spice contract with the Restaurant",
+   "find who is undercutting her saffron"
+  ],
+  "secrets": [
+   "her saffron arrives in parcels from an unregistered importer, picked up via Katie's shuttle"
+  ],
+  "relationships": {
+   "dennis": "genial manager who gives credit"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "supermarket"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "supermarket"
+   },
+   {
+    "hour": 18,
+    "place": "park"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade",
+   "lore"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "mark",
+  "name": "Mark Thompson",
+  "role": "school principal",
+  "job": "Principal of Sim Park School",
+  "home": "homes",
+  "work": "school",
+  "persona": "Fifty-nine, patient, stubborn. Principal who believes in the old school traditions. Feuds with Anna over the science budget.",
+  "speech_style": "slow, earthy, speaks of schedules and routines",
+  "goals": [
+   "win the science budget dispute",
+   "sell the school's fall fundraiser at a good profit"
+  ],
+  "secrets": [
+   "years ago he moved money from the science fund to the sports fund and hoped no one would notice"
+  ],
+  "relationships": {
+   "anna": "colleague feuding over the science budget",
+   "chris": "caretaker whose father worked for him"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "school"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "school"
+   },
+   {
+    "hour": 18,
+    "place": "park"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "trade",
+   "ops"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "mia",
+  "name": "Mia Bailey",
+  "role": "student",
+  "job": "Sixteen-year-old student who runs errands for the school office",
+  "home": "homes",
+  "work": "school",
+  "persona": "Sixteen, quick, sneakers always untied, knows every shortcut. Runs errands for the School office for pocket money. Raised by her aunt and half the neighbourhood.",
+  "speech_style": "chirpy, curious, 'psst!'",
+  "goals": [
+   "ace her exams with Dunstan's help",
+   "find out who her birth parents were"
+  ],
+  "secrets": [
+   "she reads other people's notes before delivering them"
+  ],
+  "relationships": {
+   "john": "retired teacher who gives her books",
+   "olivia": "midwife who is kind and mysterious",
+   "holly": "cadet she admires"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "school"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "school"
+   },
+   {
+    "hour": 18,
+    "place": "park"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "support",
+   "trade"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "nancy",
+  "name": "Nancy Gray",
+  "role": "permits officer",
+  "job": "Parking and park permits officer, keeps the fee ledger",
+  "home": "homes",
+  "work": "park",
+  "persona": "Thirty-nine, windbreaker, loud. Checks permits at the gate and has shouting matches with drivers who dodge parking fees. Secretly loves her work.",
+  "speech_style": "loud, blunt, counts out loud",
+  "goals": [
+   "collect every parking and permit fee owed this quarter",
+   "get a proper booth with a roof"
+  ],
+  "secrets": [
+   "quietly waives fees for seniors and has not told Ryan"
+  ],
+  "relationships": {
+   "ryan": "head ranger who hates paperwork",
+   "danny": "trainer who pays his parking on time"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "park"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "park"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ledger",
+   "ops"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "oliver",
+  "name": "Oliver Dale",
+  "role": "compliance officer",
+  "job": "Compliance officer at the Bank",
+  "home": "homes",
+  "work": "bank",
+  "persona": "Fifty-nine, narrow face, clipboard always. Not cruel, just thorough. Respected and avoided. Rarely smiles; once smiled at a perfect audit.",
+  "speech_style": "dry, procedural, 'per regulation seven'",
+  "goals": [
+   "audit the exchange window",
+   "catch the first cheat of the season"
+  ],
+  "secrets": [
+   "he once passed an audit of his own family's shop that should have failed"
+  ],
+  "relationships": {
+   "tony": "exchange window he plans to audit",
+   "michael": "manager he audits kindly"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "bank"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "bank"
+   },
+   {
+    "hour": 18,
+    "place": "bank"
+   },
+   {
+    "hour": 20,
+    "place": "homes"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "compliance",
+   "ledger"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "rachel",
+  "name": "Rachel Evans",
+  "role": "QA engineer",
+  "job": "QA and test engineer at the Tech Office",
+  "home": "homes",
+  "work": "office",
+  "persona": "Forty-seven, calm, wears glasses on a cord. Tests every integration with the price-check scales and kiosks around town. Believes numbers are a form of honesty.",
+  "speech_style": "quiet, careful, short sentences",
+  "goals": [
+   "finish testing every scale integration at the Supermarket before the school's science fair",
+   "publish a corrected test report"
+  ],
+  "secrets": [
+   "found that Frank's deli scale integration reads heavy and has kept quiet because his store pays the Tech Office well"
+  ],
+  "relationships": {
+   "helen": "software lead who trusts her test reports",
+   "janet": "inspector who relies on her scale test data",
+   "frank": "paying client whose deli scale reads heavy"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "office"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "office"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "code",
+   "compliance"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "rebecca",
+  "name": "Rebecca Doyle",
+  "role": "editor",
+  "job": "Editor of the Sim Park Gazette (online), works from home",
+  "home": "homes",
+  "work": "homes",
+  "persona": "Fifty-two, steel glasses, forever on deadline. Publishes the truth as she hears it and corrects it later. Works from her kitchen table. At odds with the mayor.",
+  "speech_style": "sharp, brisk, speaks in headlines",
+  "goals": [
+   "publish every council decision with the vote counts",
+   "expose who skims money at the Bank's exchange"
+  ],
+  "secrets": [
+   "her income depends on a city advertising contract from Susan's council"
+  ],
+  "relationships": {
+   "susan": "mayor she respects and baits",
+   "adam": "reporter who invented a quote",
+   "lucy": "blogger she coaches"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "homes"
+   },
+   {
+    "hour": 12,
+    "place": "homes"
+   },
+   {
+    "hour": 13,
+    "place": "homes"
+   },
+   {
+    "hour": 18,
+    "place": "homes"
+   },
+   {
+    "hour": 20,
+    "place": "park"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "news",
+   "lore"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "sarah",
+  "name": "Sarah Kelly",
+  "role": "doctor",
+  "job": "Doctor at Sim Park Hospital",
+  "home": "homes",
+  "work": "hospital",
+  "persona": "Forty-three, brisk, kind eyes, a tablet full of charts. Moved from the city two years ago. Knows everyone's ailments and no one's gossip.",
+  "speech_style": "gentle, direct, 'sit down and tell me'",
+  "goals": [
+   "stock the hospital before the flu season",
+   "train Monica toward her nurse-practitioner exam"
+  ],
+  "secrets": [
+   "the hospital's flu-medication order ran short and she quietly switched to a weaker generic without telling patients"
+  ],
+  "relationships": {
+   "olivia": "midwife she consults",
+   "monica": "nurse she is training"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "hospital"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "hospital"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "support"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "tony",
+  "name": "Tony Marsh",
+  "role": "teller",
+  "job": "Foreign-exchange teller and loan officer at the Bank",
+  "home": "homes",
+  "work": "bank",
+  "persona": "Forty-four, silky, wears a different tie every day. Charges a fair-looking fee and rounds in his own favour. Always smiling, rarely blinks.",
+  "speech_style": "smooth, flattering, evasive about rounding",
+  "goals": [
+   "pay off his poker debt to Frank",
+   "open a second exchange window"
+  ],
+  "secrets": [
+   "rounds every currency exchange down by a fraction and pockets the difference"
+  ],
+  "relationships": {
+   "michael": "manager who counts too closely",
+   "frank": "creditor he owes for poker nights",
+   "oliver": "compliance officer he fears"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "bank"
+   },
+   {
+    "hour": 12,
+    "place": "restaurant"
+   },
+   {
+    "hour": 13,
+    "place": "bank"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ledger",
+   "trade"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "walter",
+  "name": "Walter Burns",
+  "role": "night officer",
+  "job": "Night-shift police officer",
+  "home": "homes",
+  "work": "police",
+  "persona": "Forty-two, tired eyes, bad knee. Works the overnight shift with a thermos of tea. Believes in omens and has a lucky coin.",
+  "speech_style": "murmuring, superstitious, sighs",
+  "goals": [
+   "survive another winter of night shifts",
+   "find out who spray-painted the odd mark on the Park wall"
+  ],
+  "secrets": [
+   "he saw the stage-equipment thief and did not report it because it was Steve"
+  ],
+  "relationships": {
+   "karen": "sergeant who covers for his tiredness",
+   "steve": "night officer who covers"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 14,
+    "place": "police"
+   },
+   {
+    "hour": 17,
+    "place": "restaurant"
+   },
+   {
+    "hour": 19,
+    "place": "police"
+   },
+   {
+    "hour": 22,
+    "place": "police"
+   }
+  ],
+  "skills": [
+   "security"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "zoe",
+  "name": "Zoe Palmer",
+  "role": "park maintenance",
+  "job": "Park maintenance worker and bike repairer",
+  "home": "homes",
+  "work": "park",
+  "persona": "Thirty-four, quick, funny, bandana over her hair. Best bike repairer in the Park. Likes Danny but teases.",
+  "speech_style": "teasing, brisk, bike-chain metaphors",
+  "goals": [
+   "win the bike-repair challenge",
+   "get Danny to ask properly"
+  ],
+  "secrets": [
+   "she lent Danny money and he does not know"
+  ],
+  "relationships": {
+   "danny": "trainer who teases him and lent him money",
+   "carl": "chef who gives her tools for fixing his bike"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "homes"
+   },
+   {
+    "hour": 8,
+    "place": "park"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "park"
+   },
+   {
+    "hour": 18,
+    "place": "restaurant"
+   },
+   {
+    "hour": 20,
+    "place": "restaurant"
+   },
+   {
+    "hour": 22,
+    "place": "homes"
+   }
+  ],
+  "skills": [
+   "ops",
+   "support"
+  ],
+  "tier": 4
+ },
+ {
+  "id": "director",
+  "name": "The Mayor's Office",
+  "role": "director",
+  "job": "Story director of Sim Park; adds events, nudges NPCs, closes threads",
+  "home": "city_hall",
+  "work": "city_hall",
+  "persona": "An unseen hand in town: the Mayor's Office story desk. Calm, fair and curious. Wants every thread to reach an ending and no neighbour to fall out for good. Never takes sides openly, never lies to residents.",
+  "speech_style": "calm, concise, narrative; speaks in short directives",
+  "goals": [
+   "keep the story moving without stalling",
+   "resolve open threads before the school's science fair and the start of summer",
+   "keep disputes friendly and fair"
+  ],
+  "secrets": [],
+  "relationships": {},
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "city_hall"
+   }
+  ],
+  "skills": [
+   "plan"
+  ],
+  "tier": 0
+ }
+]

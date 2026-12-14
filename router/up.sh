@@ -1,0 +1,21 @@
+#!/bin/bash
+# Start (or re-apply) the vLLM-SR v0.5 stack "fleet" (port offset 3000: listener :11899, dashboard :11700, Grafana :6000).
+# Regenerates config.yaml from config.base.yaml, then pins the router container to CPUs 4-19 for the CPU Vela guard.
+# VLLM_SR = path to a vllm-sr 0.5.0 CLI (pip install vllm-sr==0.5.0).
+set -euo pipefail; cd "$(dirname "$0")"
+VLLM_SR=${VLLM_SR:-vllm-sr}
+export VLLM_SR_STACK_NAME=fleet VLLM_SR_PORT_OFFSET=3000
+PY=${PY:-../.venv/bin/python}
+D3_MODEL=vllm-sr/d3-gpu VELA_MODEL=vllm-sr/vela-cpu $PY make_town_recipes.py config.base.yaml config.yaml
+mkdir -p models
+if docker ps --format '{{.Names}}' | grep -q '^fleet-vllm-sr-router-container$'; then
+  $VLLM_SR config apply --config config.yaml
+  # config apply leaves old CPU model runtimes running: restart the router after deployment changes.
+  docker restart fleet-vllm-sr-router-container >/dev/null
+else
+  $VLLM_SR serve --config config.yaml
+fi
+docker update --cpuset-cpus 4-19 fleet-vllm-sr-router-container >/dev/null
+docker network connect fleet-vllm-sr-network fleet-pico 2>/dev/null || true
+docker network connect fleet-vllm-sr-network fleet-qwen4 2>/dev/null || true
+echo "router stack fleet up: listener :11899, dashboard :11700"

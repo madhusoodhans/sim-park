@@ -1,0 +1,542 @@
+{
+ "town": "Sim Park",
+ "people": {
+  "hesper": {
+   "id": "susan",
+   "name": "Susan Bennett",
+   "job": "Mayor of Sim Park, chairs City Hall meetings",
+   "home": "homes",
+   "work": "city_hall",
+   "role": "mayor"
+  },
+  "bram": {
+   "id": "kevin",
+   "name": "Kevin Ward",
+   "job": "Council secretary, keeps minutes and agendas",
+   "home": "homes",
+   "work": "city_hall",
+   "role": "council secretary"
+  },
+  "linnet": {
+   "id": "laura",
+   "name": "Laura Mitchell",
+   "job": "City clerk, handles permits and licences",
+   "home": "homes",
+   "work": "city_hall",
+   "role": "city clerk"
+  },
+  "yarrow": {
+   "id": "jake",
+   "name": "Jake Turner",
+   "job": "Events coordinator, books venues, buses and meetings",
+   "home": "homes",
+   "work": "city_hall",
+   "role": "events coordinator"
+  },
+  "ottoline": {
+   "id": "helen",
+   "name": "Helen Brooks",
+   "job": "Software lead at the Tech Office",
+   "home": "homes",
+   "work": "office",
+   "role": "software lead"
+  },
+  "fennick": {
+   "id": "nick",
+   "name": "Nick Parker",
+   "job": "Freelance developer and IT fixer at the Tech Office",
+   "home": "homes",
+   "work": "office",
+   "role": "freelance developer"
+  },
+  "wick": {
+   "id": "ben",
+   "name": "Ben Cooper",
+   "job": "Junior developer (intern) at the Tech Office",
+   "home": "homes",
+   "work": "office",
+   "role": "junior developer"
+  },
+  "sabel": {
+   "id": "rachel",
+   "name": "Rachel Evans",
+   "job": "QA and test engineer at the Tech Office",
+   "home": "homes",
+   "work": "office",
+   "role": "QA engineer"
+  },
+  "piers": {
+   "id": "steve",
+   "name": "Steve Murphy",
+   "job": "Stage and lighting technician at the Theatre",
+   "home": "homes",
+   "work": "theatre",
+   "role": "stage technician"
+  },
+  "cassian": {
+   "id": "richard",
+   "name": "Richard Coleman",
+   "job": "Head librarian of Sim Park Library",
+   "home": "homes",
+   "work": "library",
+   "role": "head librarian"
+  },
+  "elowen": {
+   "id": "emma",
+   "name": "Emma Collins",
+   "job": "Library assistant, repairs and digitises books",
+   "home": "homes",
+   "work": "library",
+   "role": "library assistant"
+  },
+  "dunstan": {
+   "id": "john",
+   "name": "John Carter",
+   "job": "Retired teacher, volunteer reader and tutor at the library",
+   "home": "homes",
+   "work": "library",
+   "role": "retired teacher"
+  },
+  "isolde": {
+   "id": "grace",
+   "name": "Grace Hall",
+   "job": "Keeper of the local records and registry at the library",
+   "home": "homes",
+   "work": "library",
+   "role": "records clerk"
+  },
+  "ilsa": {
+   "id": "sarah",
+   "name": "Sarah Kelly",
+   "job": "Doctor at Sim Park Hospital",
+   "home": "homes",
+   "work": "hospital",
+   "role": "doctor"
+  },
+  "feodor": {
+   "id": "monica",
+   "name": "Monica Hayes",
+   "job": "Nurse and pharmacy dispenser at the hospital",
+   "home": "homes",
+   "work": "hospital",
+   "role": "nurse"
+  },
+  "hattie": {
+   "id": "olivia",
+   "name": "Olivia Price",
+   "job": "Midwife and maternity nurse at the hospital",
+   "home": "homes",
+   "work": "hospital",
+   "role": "midwife"
+  },
+  "mira": {
+   "id": "cathy",
+   "name": "Cathy Morgan",
+   "job": "Owner and barista of the Caf\u00e9",
+   "home": "homes",
+   "work": "cafe",
+   "role": "caf\u00e9 owner"
+  },
+  "dorrit": {
+   "id": "donna",
+   "name": "Donna Fisher",
+   "job": "Pastry chef at the Caf\u00e9, dreams of her own bakery",
+   "home": "homes",
+   "work": "cafe",
+   "role": "pastry chef"
+  },
+  "peg": {
+   "id": "chloe",
+   "name": "Chloe Adams",
+   "job": "Student and part-time barista at the Caf\u00e9",
+   "home": "homes",
+   "work": "cafe",
+   "role": "barista"
+  },
+  "tomas": {
+   "id": "tim",
+   "name": "Tim Baker",
+   "job": "Owner and head coach of the Gym",
+   "home": "homes",
+   "work": "gym",
+   "role": "gym owner"
+  },
+  "wenna": {
+   "id": "jessica",
+   "name": "Jessica Lane",
+   "job": "Personal trainer at the Gym",
+   "home": "homes",
+   "work": "gym",
+   "role": "personal trainer"
+  },
+  "gideon": {
+   "id": "joshua",
+   "name": "Joshua Reed",
+   "job": "Master mechanic, owns the Auto Garage",
+   "home": "homes",
+   "work": "garage",
+   "role": "mechanic"
+  },
+  "hilde": {
+   "id": "hannah",
+   "name": "Hannah Reed",
+   "job": "Mechanic at the Auto Garage, Joshua's sister",
+   "home": "homes",
+   "work": "garage",
+   "role": "mechanic"
+  },
+  "ansel": {
+   "id": "tyler",
+   "name": "Tyler Ross",
+   "job": "Apprentice mechanic at the Auto Garage",
+   "home": "homes",
+   "work": "garage",
+   "role": "apprentice mechanic"
+  },
+  "ambrose": {
+   "id": "paul",
+   "name": "Paul Henderson",
+   "job": "Owner of the Restaurant",
+   "home": "homes",
+   "work": "restaurant",
+   "role": "restaurant owner"
+  },
+  "wynne": {
+   "id": "lily",
+   "name": "Lily Henderson",
+   "job": "Waitress and cook at the Restaurant, Paul's daughter",
+   "home": "homes",
+   "work": "restaurant",
+   "role": "waitress"
+  },
+  "lazlo": {
+   "id": "leo",
+   "name": "Leo Grant",
+   "job": "Gigging musician, plays at the Theatre and the Restaurant",
+   "home": "homes",
+   "work": "theatre",
+   "role": "musician"
+  },
+  "ludo": {
+   "id": "greg",
+   "name": "Greg Nolan",
+   "job": "Health and safety inspector for the city",
+   "home": "homes",
+   "work": "city_hall",
+   "role": "health inspector"
+  },
+  "casimir": {
+   "id": "ryan",
+   "name": "Ryan Stark",
+   "job": "Head park ranger of Sim Park Park",
+   "home": "homes",
+   "work": "park",
+   "role": "park ranger"
+  },
+  "bede": {
+   "id": "aaron",
+   "name": "Aaron Webb",
+   "job": "Assistant ranger and groundskeeper at the Park",
+   "home": "homes",
+   "work": "park",
+   "role": "groundskeeper"
+  },
+  "greta": {
+   "id": "nancy",
+   "name": "Nancy Gray",
+   "job": "Parking and park permits officer, keeps the fee ledger",
+   "home": "homes",
+   "work": "park",
+   "role": "permits officer"
+  },
+  "orla": {
+   "id": "katie",
+   "name": "Katie Bell",
+   "job": "Drives the town shuttle bus to the station",
+   "home": "homes",
+   "work": "park",
+   "role": "shuttle driver"
+  },
+  "morwen": {
+   "id": "diane",
+   "name": "Diane Fox",
+   "job": "Swim coach and lifeguard at the Gym",
+   "home": "homes",
+   "work": "gym",
+   "role": "swim coach"
+  },
+  "hollis": {
+   "id": "danny",
+   "name": "Danny Brown",
+   "job": "Personal trainer and marathon runner at the Gym",
+   "home": "homes",
+   "work": "gym",
+   "role": "trainer"
+  },
+  "senna": {
+   "id": "zoe",
+   "name": "Zoe Palmer",
+   "job": "Park maintenance worker and bike repairer",
+   "home": "homes",
+   "work": "park",
+   "role": "park maintenance"
+  },
+  "ketil": {
+   "id": "carl",
+   "name": "Carl Dixon",
+   "job": "Head chef at the Restaurant",
+   "home": "homes",
+   "work": "restaurant",
+   "role": "chef"
+  },
+  "quentin": {
+   "id": "george",
+   "name": "George Allen",
+   "job": "Retired airline pilot, storyteller and park volunteer",
+   "home": "homes",
+   "work": "park",
+   "role": "retired pilot"
+  },
+  "tobin": {
+   "id": "robert",
+   "name": "Robert Hill",
+   "job": "Manager of the Theatre",
+   "home": "homes",
+   "work": "theatre",
+   "role": "theatre manager"
+  },
+  "ione": {
+   "id": "karen",
+   "name": "Karen Walsh",
+   "job": "Sergeant in charge of the Police Station",
+   "home": "homes",
+   "work": "police",
+   "role": "police sergeant"
+  },
+  "garrick": {
+   "id": "andrew",
+   "name": "Andrew Doyle",
+   "job": "Senior police officer, patrols the town centre",
+   "home": "homes",
+   "work": "police",
+   "role": "police officer"
+  },
+  "halric": {
+   "id": "walter",
+   "name": "Walter Burns",
+   "job": "Night-shift police officer",
+   "home": "homes",
+   "work": "police",
+   "role": "night officer"
+  },
+  "joss": {
+   "id": "eric",
+   "name": "Eric Stone",
+   "job": "Community police officer on the supermarket and school beat",
+   "home": "homes",
+   "work": "police",
+   "role": "community officer"
+  },
+  "maren": {
+   "id": "holly",
+   "name": "Holly Barnes",
+   "job": "Police cadet and dispatcher",
+   "home": "homes",
+   "work": "police",
+   "role": "police cadet"
+  },
+  "mabyn": {
+   "id": "janet",
+   "name": "Janet Rowe",
+   "job": "Trading standards inspector, checks scales and prices",
+   "home": "homes",
+   "work": "city_hall",
+   "role": "trading standards inspector"
+  },
+  "corwin": {
+   "id": "frank",
+   "name": "Frank Mason",
+   "job": "Runs the meat and fish counter at the Supermarket",
+   "home": "homes",
+   "work": "supermarket",
+   "role": "butcher and fish counter manager"
+  },
+  "agnes": {
+   "id": "linda",
+   "name": "Linda Stewart",
+   "job": "Clothing and household textiles buyer at the Supermarket",
+   "home": "homes",
+   "work": "supermarket",
+   "role": "clothing buyer"
+  },
+  "ysolt": {
+   "id": "maria",
+   "name": "Maria Santos",
+   "job": "Spice and international foods buyer at the Supermarket",
+   "home": "homes",
+   "work": "supermarket",
+   "role": "foods buyer"
+  },
+  "perrin": {
+   "id": "craig",
+   "name": "Craig Daniels",
+   "job": "Store announcer and radio host, reads promotions and prices",
+   "home": "homes",
+   "work": "supermarket",
+   "role": "announcer"
+  },
+  "tansy": {
+   "id": "amber",
+   "name": "Amber Lee",
+   "job": "Social media promoter for local shops",
+   "home": "homes",
+   "work": "supermarket",
+   "role": "social media promoter"
+  },
+  "nell": {
+   "id": "nina",
+   "name": "Nina Wells",
+   "job": "Accountant for the Supermarket",
+   "home": "homes",
+   "work": "supermarket",
+   "role": "accountant"
+  },
+  "rosalind": {
+   "id": "rebecca",
+   "name": "Rebecca Doyle",
+   "job": "Editor of the Sim Park Gazette (online), works from home",
+   "home": "homes",
+   "work": "homes",
+   "role": "editor"
+  },
+  "pippa": {
+   "id": "lucy",
+   "name": "Lucy Hunt",
+   "job": "Lifestyle and events blogger, writes from the Caf\u00e9",
+   "home": "homes",
+   "work": "cafe",
+   "role": "lifestyle blogger"
+  },
+  "jory": {
+   "id": "adam",
+   "name": "Adam Fields",
+   "job": "Reporter for the Sim Park Gazette, works from home",
+   "home": "homes",
+   "work": "homes",
+   "role": "reporter"
+  },
+  "sorrel": {
+   "id": "alice",
+   "name": "Alice Cross",
+   "job": "Weather and local-news blogger, works from home",
+   "home": "homes",
+   "work": "homes",
+   "role": "weather blogger"
+  },
+  "alder": {
+   "id": "mark",
+   "name": "Mark Thompson",
+   "job": "Principal of Sim Park School",
+   "home": "homes",
+   "work": "school",
+   "role": "school principal"
+  },
+  "bryn": {
+   "id": "anna",
+   "name": "Anna Wright",
+   "job": "Science teacher at the School",
+   "home": "homes",
+   "work": "school",
+   "role": "science teacher"
+  },
+  "clover": {
+   "id": "julie",
+   "name": "Julie Adams",
+   "job": "Teacher and year-group lead at the School",
+   "home": "homes",
+   "work": "school",
+   "role": "teacher"
+  },
+  "rafe": {
+   "id": "chris",
+   "name": "Chris Walker",
+   "job": "School caretaker and PE assistant",
+   "home": "homes",
+   "work": "school",
+   "role": "caretaker"
+  },
+  "fern": {
+   "id": "mia",
+   "name": "Mia Bailey",
+   "job": "Sixteen-year-old student who runs errands for the school office",
+   "home": "homes",
+   "work": "school",
+   "role": "student"
+  },
+  "evander": {
+   "id": "oliver",
+   "name": "Oliver Dale",
+   "job": "Compliance officer at the Bank",
+   "home": "homes",
+   "work": "bank",
+   "role": "compliance officer"
+  },
+  "marek": {
+   "id": "michael",
+   "name": "Michael Price",
+   "job": "Manager of the Bank",
+   "home": "homes",
+   "work": "bank",
+   "role": "bank manager"
+  },
+  "osric": {
+   "id": "tony",
+   "name": "Tony Marsh",
+   "job": "Foreign-exchange teller and loan officer at the Bank",
+   "home": "homes",
+   "work": "bank",
+   "role": "teller"
+  },
+  "pernel": {
+   "id": "diana",
+   "name": "Diana Shaw",
+   "job": "Bookkeeper and accountant at the Bank",
+   "home": "homes",
+   "work": "bank",
+   "role": "accountant"
+  },
+  "baldric": {
+   "id": "dennis",
+   "name": "Dennis Clark",
+   "job": "Manager of the Supermarket",
+   "home": "homes",
+   "work": "supermarket",
+   "role": "store manager"
+  },
+  "director": {
+   "id": "director",
+   "name": "The Mayor's Office",
+   "job": "Story director of Sim Park",
+   "home": "city_hall",
+   "work": "city_hall",
+   "role": "director"
+  }
+ },
+ "places": {
+  "bakery": "cafe",
+  "market": "supermarket",
+  "town_hall": "city_hall",
+  "library": "library",
+  "clinic": "hospital",
+  "mill": "gym",
+  "smithy": "garage",
+  "inn": "restaurant",
+  "harbour": "park",
+  "counting_house": "bank",
+  "clockworks": "office",
+  "lighthouse": "theatre",
+  "watch_house": "police",
+  "farms": "school",
+  "cottages": "homes"
+ }
+}

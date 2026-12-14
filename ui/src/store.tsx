@@ -1,0 +1,148 @@
+import { setWorld } from "./names";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { T, W, getJSON, median, pctile, postJSON, usePoll, useSSE } from "./api";
+import { idle } from "./idle";
+import type { J, Poll } from "./api";
+
+export interface HistPoint { t: number; awake: number; gen: number | null; decode: number | null; ttft: number | null; gpu: number | null; generating: number | null }
+export interface Store {
+  overview: J | null;
+  overviewAt: number;
+  tUp: boolean;
+  wUp: boolean;
+  world: Poll<J>;
+  npcs: Poll<J[]>;
+  agents: Poll<J>;
+  routing: Poll<J>;
+  routerConfig: Poll<J>;
+  capacity: Poll<J>;
+  threads: Poll<J[]>;
+  reqs: J[];
+  decs: J[];
+  events: J[];
+  /** wall-clock ms at which each event id was received live (for speech bubbles) */
+  seenAt: Map<number, number>;
+  now: number;
+  kpi: { decodeMed: number | null; ttftP95: number | null; sampleN: number; fromRequests: boolean };
+  refreshWorld: () => void;
+  hist: HistPoint[];
+  scaleMarks: { ts: number; n: number }[];
+  setScale: (n: number) => Promise<void>;
+  selected: string | null;
+  select: (id: string | null) => void;
+}
+
+const Ctx = createContext<Store | null>(null);
+export const useStore = (): Store => {
+  const s = useContext(Ctx);
+  if (!s) throw new Error("no store");
+  return s;
+};
+
+const REQ_KEEP = 4000, DEC_KEEP = 400, EV_KEEP = 800;
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [overview, setOverview] = useState<J | null>(null);
+  const [overviewAt, setOverviewAt] = useState(0);
+  const [reqs, setReqs] = useState<J[]>([]);
+  const [decs, setDecs] = useState<J[]>([]);
+  const [events, setEvents] = useState<J[]>([]);
+  const [now, setNow] = useState(Date.now());
+  const [selected, select] = useState<string | null>(null);
+  const [wTick, setWTick] = useState(0);
+  const seenAt = useRef(new Map<number, number>());
+
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
+
+  const world = usePoll<J>(`${W}/api/world`, 3000, [wTick]);
+  setWorld(world.data);
+  const npcs = usePoll<J[]>(`${W}/api/npcs`, 3000);
+  const agents = usePoll<J>(`${T}/api/agents?window=60`, 3000);
+  const routing = usePoll<J>(`${T}/api/routing?window=5m`, 5000);
+  const routerConfig = usePoll<J>(`${T}/api/router_config`, 60000);
+  const capacity = usePoll<J>(`${T}/api/capacity`, 30000);
+  const threads = usePoll<J[]>(`${W}/api/threads`, 5000);
+  const ovPoll = usePoll<J>(`${T}/api/overview`, 5000);
+
+  // seed history once
+  useEffect(() => {
+    getJSON<J[]>(`${T}/api/decisions?limit=200`).then((d) => setDecs(d.slice(-DEC_KEEP))).catch(() => {});
+    getJSON<J[]>(`${W}/api/events?desc=1&limit=400`).then((d) => setEvents([...d].reverse())).catch(() => {});
+  }, []);
+
+  const tUp = useSSE(`${T}/api/stream`, {
+    overview: (d) => { setOverview(d); setOverviewAt(Date.now()); },
+    req: (d: J[]) => setReqs((p) => {
+      const have = new Set(p.slice(-300).map((r) => r.id));
+      const add = d.filter((r) => !have.has(r.id));
+      return add.length ? [...p, ...add].slice(-REQ_KEEP) : p;
+    }),
+    dec: (d: J[]) => setDecs((p) => {
+      const have = new Set(p.slice(-300).map((r) => r.id));
+      const add = d.filter((r) => !have.has(r.id));
+      return add.length ? [...p, ...add].slice(-DEC_KEEP) : p;
+    }),
+  });
+  const wUp = useSSE(`${W}/api/stream`, {
+    event: (e: J) => {
+      seenAt.current.set(e.id, Date.now());
+      setEvents((p) => (p.length && p[p.length - 1].id >= e.id ? p : [...p, e].slice(-EV_KEEP)));
+    },
+  });
+
+  // fall back to polled overview when SSE is quiet
+  const ov = overview && Date.now() - overviewAt < 6000 ? overview : ovPoll.data ?? overview;
+
+  // pooled per-request stats over the last 60 s
+  const kpi = useMemo(() => {
+    const cut = now / 1000 - 60;
+    const recent = reqs.filter((r) => r.ts >= cut && r.status === 200);
+    const dec = recent.map((r) => r.decode_tps).filter((v: number | null) => v != null && v > 0);
+    const tt = recent.map((r) => r.ttft_s).filter((v: number | null) => v != null);
+    if (dec.length >= 8) return { decodeMed: median(dec), ttftP95: pctile(tt, 95), sampleN: dec.length, fromRequests: true };
+    const a: J[] = agents.data?.agents ?? [];
+    return {
+      decodeMed: median(a.map((x) => x.decode_tps_p50).filter((v: number | null) => v != null)),
+      ttftP95: pctile(a.map((x) => x.ttft_p95_s).filter((v: number | null) => v != null), 95),
+      sampleN: a.length, fromRequests: false,
+    };
+  }, [reqs, agents.data, now]);
+
+  const refreshWorld = useCallback(() => setWTick((x) => x + 1), []);
+  const [hist, setHist] = useState<HistPoint[]>([]);
+  const [scaleMarks, setScaleMarks] = useState<{ ts: number; n: number }[]>([]);
+  const latest = useRef<J>({});
+  latest.current = { ov, kpi, world: world.data };
+  useEffect(() => {
+    const t = setInterval(() => {
+      const { ov: o, kpi: k, world: w } = latest.current;
+      if (!o || !w) return;
+      setHist((h) => [...h, { t: Date.now() / 1000, awake: w.n_active, gen: o.totals?.tokens?.gen_tps ?? o.servers?.qwen4?.gen_tps ?? null, decode: k.decodeMed, ttft: k.ttftP95, gpu: o.gpu?.busy_pct ?? null, generating: o.live?.generating ?? null }].slice(-200));
+    }, 3000);
+    return () => clearInterval(t);
+  }, []);
+  const setScale = useCallback(async (n: number) => {
+    setScaleMarks((m) => [...m, { ts: Date.now() / 1000, n }].slice(-20));
+    try { await postJSON(`${W}/api/control`, { n_active: n }); } catch { /* the control panel shows errors */ }
+    setWTick((x) => x + 1);
+  }, []);
+  // after ten minutes at 32 with nobody touching anything, go back to the default of 16
+  const at32 = useRef(0);
+  useEffect(() => {
+    const t = setInterval(() => {
+      const n = latest.current.world?.n_active;
+      if (n == null) return;
+      if (n < 32) { at32.current = 0; return; }
+      if (!at32.current) at32.current = Date.now();
+      if (Date.now() - at32.current > 600000 && Date.now() - idle.last > 600000) { at32.current = 0; void setScale(16); }
+    }, 20000);
+    return () => clearInterval(t);
+  }, [setScale]);
+
+  const value: Store = {
+    overview: ov, overviewAt, tUp, wUp, world, npcs, agents, routing, routerConfig, capacity, threads,
+    reqs, decs, events, seenAt: seenAt.current, now, kpi, refreshWorld, hist, scaleMarks, setScale, selected, select,
+  };
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

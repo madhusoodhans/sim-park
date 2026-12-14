@@ -1,0 +1,650 @@
+[
+ {
+  "id": "lt001",
+  "skill": "ledger",
+  "ledger": "ledgers/cafe_takings.csv",
+  "prompt": "In cafe_takings.csv, what is the total revenue (qty * unit_price summed) in dollars?",
+  "answer": 14354.5,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt002",
+  "skill": "ledger",
+  "ledger": "ledgers/cafe_takings.csv",
+  "prompt": "In cafe_takings.csv, what is the total revenue in dollars for item 'latte'?",
+  "answer": 1246.5,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt003",
+  "skill": "ledger",
+  "ledger": "ledgers/cafe_takings.csv",
+  "prompt": "In cafe_takings.csv, how many items were sold in total (sum of qty)?",
+  "answer": 3292.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt004",
+  "skill": "ledger",
+  "ledger": "ledgers/cafe_takings.csv",
+  "prompt": "In cafe_takings.csv, what is the revenue in dollars from the 'delivery' channel?",
+  "answer": 2397.25,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt005",
+  "skill": "ledger",
+  "ledger": "ledgers/cafe_takings.csv",
+  "prompt": "In cafe_takings.csv, what percentage of total revenue came from the 'takeaway' channel? Round to 2 decimals.",
+  "answer": 46.64,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt006",
+  "skill": "ledger",
+  "ledger": "ledgers/cafe_takings.csv",
+  "prompt": "In cafe_takings.csv, how many croissants were sold on days 10 to 20 inclusive?",
+  "answer": 128.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt007",
+  "skill": "ledger",
+  "ledger": "ledgers/cafe_takings.csv",
+  "prompt": "In cafe_takings.csv, Cathy Morgan owes Tim Baker $180 for her staff's gym passes. How many dollars of revenue remain after paying that debt out of total revenue?",
+  "answer": 14174.5,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt008",
+  "skill": "ledger",
+  "ledger": "ledgers/cafe_takings.csv",
+  "prompt": "In cafe_takings.csv, what is the revenue in dollars for all sales on day 15 or later, rounded to 2 decimals?",
+  "answer": 7721.25,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt009",
+  "skill": "ledger",
+  "ledger": "ledgers/cafe_takings.csv",
+  "prompt": "In cafe_takings.csv, what is the 'dine-in' revenue in dollars for the item 'cappuccino'?",
+  "answer": 480.25,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt010",
+  "skill": "ledger",
+  "ledger": "ledgers/garage_invoices.csv",
+  "prompt": "In garage_invoices.csv, what is the total value of all invoices (qty * unit_price) in dollars?",
+  "answer": 6424.96,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt011",
+  "skill": "ledger",
+  "ledger": "ledgers/garage_invoices.csv",
+  "prompt": "In garage_invoices.csv, what is the total in dollars of invoices with status 'paid'?",
+  "answer": 2859.97,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt012",
+  "skill": "ledger",
+  "ledger": "ledgers/garage_invoices.csv",
+  "prompt": "In garage_invoices.csv, what is the total in dollars of invoices with status 'pending'?",
+  "answer": 1414.99,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt013",
+  "skill": "ledger",
+  "ledger": "ledgers/garage_invoices.csv",
+  "prompt": "In garage_invoices.csv, how many labour hours (service 'labour (hours)') were invoiced in total?",
+  "answer": 25.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt014",
+  "skill": "ledger",
+  "ledger": "ledgers/garage_invoices.csv",
+  "prompt": "In garage_invoices.csv, how many invoices have status 'cancelled'?",
+  "answer": 11.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt015",
+  "skill": "ledger",
+  "ledger": "ledgers/garage_invoices.csv",
+  "prompt": "In garage_invoices.csv, what is the total in dollars of 'oil change' invoices that are not cancelled?",
+  "answer": 199.96,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt016",
+  "skill": "ledger",
+  "ledger": "ledgers/garage_invoices.csv",
+  "prompt": "In garage_invoices.csv, what is the largest single invoice total (qty * unit_price) in dollars?",
+  "answer": 475.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt017",
+  "skill": "ledger",
+  "ledger": "ledgers/garage_invoices.csv",
+  "prompt": "In garage_invoices.csv, what percentage of all invoices (by count) are paid? Round to 2 decimals.",
+  "answer": 46.67,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt018",
+  "skill": "ledger",
+  "ledger": "ledgers/garage_invoices.csv",
+  "prompt": "In garage_invoices.csv, apply a 10 per cent discount to all non-cancelled invoices for customer 'Emma Collins'. What is the discounted total in dollars, rounded to 2 decimals?",
+  "answer": 0.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt019",
+  "skill": "ledger",
+  "ledger": "ledgers/gym_memberships.csv",
+  "prompt": "In gym_memberships.csv, what is the total fee_usd over all rows, in dollars?",
+  "answer": 3159.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt020",
+  "skill": "ledger",
+  "ledger": "ledgers/gym_memberships.csv",
+  "prompt": "In gym_memberships.csv, what is the total fee_usd in dollars of members whose status is 'active'?",
+  "answer": 1755.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt021",
+  "skill": "ledger",
+  "ledger": "ledgers/gym_memberships.csv",
+  "prompt": "In gym_memberships.csv, how many members are on the 'annual' plan?",
+  "answer": 5.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt022",
+  "skill": "ledger",
+  "ledger": "ledgers/gym_memberships.csv",
+  "prompt": "In gym_memberships.csv, how many members have status 'cancelled'?",
+  "answer": 8.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt023",
+  "skill": "ledger",
+  "ledger": "ledgers/gym_memberships.csv",
+  "prompt": "In gym_memberships.csv, what is the total fee_usd in dollars of 'monthly' members who are 'frozen'?",
+  "answer": 312.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt024",
+  "skill": "ledger",
+  "ledger": "ledgers/gym_memberships.csv",
+  "prompt": "In gym_memberships.csv, what percentage of members are 'active'? Round to 2 decimals.",
+  "answer": 50.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt025",
+  "skill": "ledger",
+  "ledger": "ledgers/gym_memberships.csv",
+  "prompt": "In gym_memberships.csv, what is the average fee_usd per row in dollars, rounded to 2 decimals?",
+  "answer": 87.75,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt026",
+  "skill": "ledger",
+  "ledger": "ledgers/gym_memberships.csv",
+  "prompt": "In gym_memberships.csv, active members on the 'monthly' plan pay once a month. What is the monthly income in dollars from active monthly members?",
+  "answer": 585.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt027",
+  "skill": "ledger",
+  "ledger": "ledgers/supermarket_sales.csv",
+  "prompt": "In supermarket_sales.csv, what is the total revenue (qty * unit_price) in dollars?",
+  "answer": 47401.05,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt028",
+  "skill": "ledger",
+  "ledger": "ledgers/supermarket_sales.csv",
+  "prompt": "In supermarket_sales.csv, what is the total revenue in dollars for item 'milk (gallon)'?",
+  "answer": 5142.58,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt029",
+  "skill": "ledger",
+  "ledger": "ledgers/supermarket_sales.csv",
+  "prompt": "In supermarket_sales.csv, how many units were sold in total (sum of qty)?",
+  "answer": 9775.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt030",
+  "skill": "ledger",
+  "ledger": "ledgers/supermarket_sales.csv",
+  "prompt": "In supermarket_sales.csv, how many 'eggs (dozen)' were sold on days 1 to 15 inclusive?",
+  "answer": 340.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt031",
+  "skill": "ledger",
+  "ledger": "ledgers/supermarket_sales.csv",
+  "prompt": "In supermarket_sales.csv, what percentage of total revenue is 'chicken breast (lb)'? Round to 2 decimals.",
+  "answer": 8.86,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt032",
+  "skill": "ledger",
+  "ledger": "ledgers/supermarket_sales.csv",
+  "prompt": "In supermarket_sales.csv, what is the revenue in dollars on day 7?",
+  "answer": 749.13,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt033",
+  "skill": "ledger",
+  "ledger": "ledgers/supermarket_sales.csv",
+  "prompt": "In supermarket_sales.csv, what is the average revenue per day over days 1 to 30, in dollars, rounded to 2 decimals?",
+  "answer": 1580.04,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt034",
+  "skill": "ledger",
+  "ledger": "ledgers/supermarket_sales.csv",
+  "prompt": "In supermarket_sales.csv, what is the largest single-row revenue (qty * unit_price) in dollars?",
+  "answer": 2302.08,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt035",
+  "skill": "ledger",
+  "ledger": "ledgers/bank_ledger.csv",
+  "prompt": "In bank_ledger.csv, what is the total of all 'in' entries, in dollars?",
+  "answer": 27513.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt036",
+  "skill": "ledger",
+  "ledger": "ledgers/bank_ledger.csv",
+  "prompt": "In bank_ledger.csv, what is the total of all 'out' entries, in dollars?",
+  "answer": 3210.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt037",
+  "skill": "ledger",
+  "ledger": "ledgers/bank_ledger.csv",
+  "prompt": "In bank_ledger.csv, what is the closing balance (all 'in' minus all 'out') in dollars?",
+  "answer": 24303.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt038",
+  "skill": "ledger",
+  "ledger": "ledgers/bank_ledger.csv",
+  "prompt": "In bank_ledger.csv, how many dollars were deposited in total (type 'deposit')?",
+  "answer": 27350.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt039",
+  "skill": "ledger",
+  "ledger": "ledgers/bank_ledger.csv",
+  "prompt": "In bank_ledger.csv, what is the total of interest entries (type 'interest') in dollars?",
+  "answer": 163.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt040",
+  "skill": "ledger",
+  "ledger": "ledgers/bank_ledger.csv",
+  "prompt": "In bank_ledger.csv, how many entries are there with type 'withdrawal'?",
+  "answer": 9.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt041",
+  "skill": "ledger",
+  "ledger": "ledgers/bank_ledger.csv",
+  "prompt": "In bank_ledger.csv, what was the balance (in minus out) counting only entries with day <= 15, in dollars?",
+  "answer": 11122.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt042",
+  "skill": "ledger",
+  "ledger": "ledgers/bank_ledger.csv",
+  "prompt": "In bank_ledger.csv, what percentage of the total 'in' amount is made up of interest entries? Round to 2 decimals.",
+  "answer": 0.59,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt043",
+  "skill": "ledger",
+  "ledger": "ledgers/bank_ledger.csv",
+  "prompt": "In bank_ledger.csv, what is the largest single 'out' entry in dollars?",
+  "answer": 600.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt044",
+  "skill": "ledger",
+  "ledger": "ledgers/bank_ledger.csv",
+  "prompt": "In bank_ledger.csv, if the bank charges a 2 per cent currency tax on all 'deposit' entries, how many dollars is that (round to 2 decimals)?",
+  "answer": 547.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt045",
+  "skill": "ledger",
+  "ledger": "ledgers/park_permits.csv",
+  "prompt": "In park_permits.csv, what is the total of fee_usd over all rows, in dollars?",
+  "answer": 2254.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt046",
+  "skill": "ledger",
+  "ledger": "ledgers/park_permits.csv",
+  "prompt": "In park_permits.csv, what is the total fee in dollars for rows where paid is 'no'?",
+  "answer": 599.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt047",
+  "skill": "ledger",
+  "ledger": "ledgers/park_permits.csv",
+  "prompt": "In park_permits.csv, how many rows have paid 'yes'?",
+  "answer": 36.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt048",
+  "skill": "ledger",
+  "ledger": "ledgers/park_permits.csv",
+  "prompt": "In park_permits.csv, how many kayak hours (units for permit 'kayak rental') were booked in total?",
+  "answer": 37.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt049",
+  "skill": "ledger",
+  "ledger": "ledgers/park_permits.csv",
+  "prompt": "In park_permits.csv, what is the total fee in dollars for permit 'picnic shelter'?",
+  "answer": 1280.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt050",
+  "skill": "ledger",
+  "ledger": "ledgers/park_permits.csv",
+  "prompt": "In park_permits.csv, what is the average fee_usd per row in dollars, rounded to 2 decimals?",
+  "answer": 45.08,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt051",
+  "skill": "ledger",
+  "ledger": "ledgers/park_permits.csv",
+  "prompt": "In park_permits.csv, what is the fee in dollars for the row with the greatest number of units (first such row)?",
+  "answer": 15.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt052",
+  "skill": "ledger",
+  "ledger": "ledgers/park_permits.csv",
+  "prompt": "In park_permits.csv, the park keeps 15 per cent of the fees from paid rows for trail upkeep. How many dollars is that (round to 2 decimals)?",
+  "answer": 248.25,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt053",
+  "skill": "ledger",
+  "ledger": "ledgers/restaurant_takings.csv",
+  "prompt": "In restaurant_takings.csv, what is the total takings in dollars?",
+  "answer": 43446.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt054",
+  "skill": "ledger",
+  "ledger": "ledgers/restaurant_takings.csv",
+  "prompt": "In restaurant_takings.csv, what are the total takings in dollars from 'food'?",
+  "answer": 28907.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt055",
+  "skill": "ledger",
+  "ledger": "ledgers/restaurant_takings.csv",
+  "prompt": "In restaurant_takings.csv, what are the takings in dollars from 'drinks'?",
+  "answer": 9905.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt056",
+  "skill": "ledger",
+  "ledger": "ledgers/restaurant_takings.csv",
+  "prompt": "In restaurant_takings.csv, what is the average takings per day over days 1 to 30, in dollars, rounded to 2 decimals?",
+  "answer": 1448.2,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt057",
+  "skill": "ledger",
+  "ledger": "ledgers/restaurant_takings.csv",
+  "prompt": "In restaurant_takings.csv, what percentage of total takings are 'dessert' takings? Round to 2 decimals.",
+  "answer": 10.67,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt058",
+  "skill": "ledger",
+  "ledger": "ledgers/restaurant_takings.csv",
+  "prompt": "In restaurant_takings.csv, on which day number were the total takings highest (sum over all categories for that day)?",
+  "answer": 5.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt059",
+  "skill": "ledger",
+  "ledger": "ledgers/restaurant_takings.csv",
+  "prompt": "In restaurant_takings.csv, what are the total takings in dollars for days 1 to 7?",
+  "answer": 11661.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt060",
+  "skill": "ledger",
+  "ledger": "ledgers/school_lunches.csv",
+  "prompt": "In school_lunches.csv, what is the total revenue (lunches_paid * unit_price) in dollars?",
+  "answer": 7687.5,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt061",
+  "skill": "ledger",
+  "ledger": "ledgers/school_lunches.csv",
+  "prompt": "In school_lunches.csv, how many free lunches (lunches_free) were served in total?",
+  "answer": 376.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt062",
+  "skill": "ledger",
+  "ledger": "ledgers/school_lunches.csv",
+  "prompt": "In school_lunches.csv, what is the total revenue in dollars from the 'high' group?",
+  "answer": 2730.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt063",
+  "skill": "ledger",
+  "ledger": "ledgers/school_lunches.csv",
+  "prompt": "In school_lunches.csv, what is the revenue in dollars for week 3?",
+  "answer": 888.75,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt064",
+  "skill": "ledger",
+  "ledger": "ledgers/school_lunches.csv",
+  "prompt": "In school_lunches.csv, what percentage of all lunches served (paid + free) were free? Round to 2 decimals.",
+  "answer": 15.5,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt065",
+  "skill": "ledger",
+  "ledger": "ledgers/school_lunches.csv",
+  "prompt": "In school_lunches.csv, how many paid lunches were served to the 'elementary' group?",
+  "answer": 680.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt066",
+  "skill": "ledger",
+  "ledger": "ledgers/school_lunches.csv",
+  "prompt": "In school_lunches.csv, what is the value in dollars of the free lunches at the unit_price (lunches_free * unit_price summed)?",
+  "answer": 1410.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt067",
+  "skill": "ledger",
+  "ledger": "ledgers/hospital_visits.csv",
+  "prompt": "In hospital_visits.csv, what is the total copay_usd collected in dollars?",
+  "answer": 4220.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt068",
+  "skill": "ledger",
+  "ledger": "ledgers/hospital_visits.csv",
+  "prompt": "In hospital_visits.csv, how many visits were by patient_kind 'child'?",
+  "answer": 14.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt069",
+  "skill": "ledger",
+  "ledger": "ledgers/hospital_visits.csv",
+  "prompt": "In hospital_visits.csv, what is the total copay in dollars for treatment 'x-ray'?",
+  "answer": 1320.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt070",
+  "skill": "ledger",
+  "ledger": "ledgers/hospital_visits.csv",
+  "prompt": "In hospital_visits.csv, how many visits had no copay (copay_usd = 0)?",
+  "answer": 9.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt071",
+  "skill": "ledger",
+  "ledger": "ledgers/hospital_visits.csv",
+  "prompt": "In hospital_visits.csv, what is the average copay_usd over visits that were charged (copay > 0), in dollars, rounded to 2 decimals?",
+  "answer": 82.75,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt072",
+  "skill": "ledger",
+  "ledger": "ledgers/hospital_visits.csv",
+  "prompt": "In hospital_visits.csv, how many dollars of copay were collected on days 1 to 15?",
+  "answer": 2195.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt073",
+  "skill": "ledger",
+  "ledger": "ledgers/hospital_visits.csv",
+  "prompt": "In hospital_visits.csv, how many 'emergency' visits were there?",
+  "answer": 10.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt074",
+  "skill": "ledger",
+  "ledger": "ledgers/city_permits.csv",
+  "prompt": "In city_permits.csv, what is the total fee_usd owed in dollars?",
+  "answer": 2655.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt075",
+  "skill": "ledger",
+  "ledger": "ledgers/city_permits.csv",
+  "prompt": "In city_permits.csv, what is the total amount paid_usd in dollars?",
+  "answer": 1857.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt076",
+  "skill": "ledger",
+  "ledger": "ledgers/city_permits.csv",
+  "prompt": "In city_permits.csv, what is the total fee still unpaid (fee_usd minus paid_usd) in dollars?",
+  "answer": 798.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt077",
+  "skill": "ledger",
+  "ledger": "ledgers/city_permits.csv",
+  "prompt": "In city_permits.csv, how many permits have been paid in full?",
+  "answer": 17.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt078",
+  "skill": "ledger",
+  "ledger": "ledgers/city_permits.csv",
+  "prompt": "In city_permits.csv, what percentage of the total fees has been paid? Round to 2 decimals.",
+  "answer": 69.94,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt079",
+  "skill": "ledger",
+  "ledger": "ledgers/city_permits.csv",
+  "prompt": "In city_permits.csv, what is the total fee in dollars of permits of type 'business licence'?",
+  "answer": 900.0,
+  "tolerance": 0.01
+ },
+ {
+  "id": "lt080",
+  "skill": "ledger",
+  "ledger": "ledgers/city_permits.csv",
+  "prompt": "In city_permits.csv, how many 'dog licence' permits are listed?",
+  "answer": 5.0,
+  "tolerance": 0
+ },
+ {
+  "id": "lt081",
+  "skill": "ledger",
+  "ledger": "ledgers/city_permits.csv",
+  "prompt": "In city_permits.csv, how many dollars are unpaid on 'building permit' rows (fee_usd minus paid_usd)?",
+  "answer": 300.0,
+  "tolerance": 0.01
+ }
+]

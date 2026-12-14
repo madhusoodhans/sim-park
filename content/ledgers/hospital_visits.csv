@@ -1,0 +1,61 @@
+day,patient_kind,copay_usd,treatment
+1,adult,120,x-ray
+2,adult,75,urgent care
+2,child,120,x-ray
+3,child,75,urgent care
+4,adult,75,urgent care
+4,senior,0,flu shot
+5,adult,30,flu shot
+5,adult,120,x-ray
+6,adult,40,gp visit
+7,senior,0,flu shot
+7,adult,75,urgent care
+7,senior,120,x-ray
+7,senior,0,flu shot
+8,adult,40,gp visit
+9,child,40,gp visit
+9,child,150,emergency
+9,child,120,x-ray
+9,child,120,x-ray
+10,adult,75,urgent care
+10,senior,0,flu shot
+10,adult,150,emergency
+10,child,40,gp visit
+10,senior,0,flu shot
+11,adult,40,gp visit
+12,adult,40,gp visit
+13,adult,30,flu shot
+13,adult,40,gp visit
+13,child,30,flu shot
+13,adult,120,x-ray
+13,senior,0,flu shot
+13,adult,120,x-ray
+15,child,40,gp visit
+15,adult,150,emergency
+16,senior,0,flu shot
+17,adult,30,flu shot
+17,senior,150,emergency
+17,senior,150,emergency
+18,adult,40,gp visit
+18,adult,120,x-ray
+18,adult,40,gp visit
+18,child,75,urgent care
+18,child,40,gp visit
+19,adult,30,flu shot
+19,adult,30,flu shot
+20,adult,150,emergency
+20,adult,40,gp visit
+22,child,150,emergency
+22,senior,150,emergency
+22,adult,120,x-ray
+23,senior,75,urgent care
+24,senior,0,flu shot
+24,child,40,gp visit
+25,adult,150,emergency
+26,senior,0,flu shot
+26,adult,120,x-ray
+26,adult,30,flu shot
+27,adult,75,urgent care
+27,adult,40,gp visit
+28,child,150,emergency
+30,adult,30,flu shot

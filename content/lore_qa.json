@@ -1,0 +1,1027 @@
+[
+ {
+  "id": "lq001",
+  "book": "01_chronicle.md",
+  "question": "In which year was Sim Park incorporated?",
+  "answer": "1952",
+  "accept": [
+   "(?i)1952"
+  ]
+ },
+ {
+  "id": "lq002",
+  "book": "01_chronicle.md",
+  "question": "What was the first main road of Sim Park called?",
+  "answer": "Elm Street",
+  "accept": [
+   "(?i)Elm\\ Street"
+  ]
+ },
+ {
+  "id": "lq003",
+  "book": "01_chronicle.md",
+  "question": "In which year did the Theatre become the community theatre?",
+  "answer": "1987",
+  "accept": [
+   "(?i)1987"
+  ]
+ },
+ {
+  "id": "lq004",
+  "book": "01_chronicle.md",
+  "question": "How many items does the Library hold?",
+  "answer": "52,000 items",
+  "accept": [
+   "(?i)52,000\\ items",
+   "\\b52,000\\b"
+  ]
+ },
+ {
+  "id": "lq005",
+  "book": "01_chronicle.md",
+  "question": "In which year did the Hospital open?",
+  "answer": "1974",
+  "accept": [
+   "(?i)1974"
+  ]
+ },
+ {
+  "id": "lq006",
+  "book": "01_chronicle.md",
+  "question": "Since which year has the Garage been open?",
+  "answer": "1988",
+  "accept": [
+   "(?i)1988"
+  ]
+ },
+ {
+  "id": "lq007",
+  "book": "01_chronicle.md",
+  "question": "How many checkout lanes does the Supermarket have?",
+  "answer": "12 checkout lanes",
+  "accept": [
+   "(?i)12\\ checkout\\ lanes",
+   "\\b12\\b"
+  ]
+ },
+ {
+  "id": "lq008",
+  "book": "01_chronicle.md",
+  "question": "How many seats does the Restaurant have?",
+  "answer": "48 seats",
+  "accept": [
+   "(?i)48\\ seats",
+   "\\b48\\b"
+  ]
+ },
+ {
+  "id": "lq009",
+  "book": "01_chronicle.md",
+  "question": "By how many votes did the Gym bond measure pass?",
+  "answer": "112 votes",
+  "accept": [
+   "(?i)112\\ votes",
+   "\\b112\\b"
+  ]
+ },
+ {
+  "id": "lq010",
+  "book": "01_chronicle.md",
+  "question": "In which year did Cathy Morgan buy the Caf\u00e9?",
+  "answer": "2018",
+  "accept": [
+   "(?i)2018"
+  ]
+ },
+ {
+  "id": "lq011",
+  "book": "01_chronicle.md",
+  "question": "How many trees did the Big Storm of 1996 knock down?",
+  "answer": "63 trees",
+  "accept": [
+   "(?i)63\\ trees",
+   "\\b63\\b"
+  ]
+ },
+ {
+  "id": "lq012",
+  "book": "02_charter.md",
+  "question": "How much does an annual parking permit cost?",
+  "answer": "$60",
+  "accept": [
+   "(?i)\\$60"
+  ]
+ },
+ {
+  "id": "lq013",
+  "book": "02_charter.md",
+  "question": "How much does a dog licence cost?",
+  "answer": "$25",
+  "accept": [
+   "(?i)\\$25"
+  ]
+ },
+ {
+  "id": "lq014",
+  "book": "02_charter.md",
+  "question": "How much does a business licence cost?",
+  "answer": "$150",
+  "accept": [
+   "(?i)\\$150"
+  ]
+ },
+ {
+  "id": "lq015",
+  "book": "02_charter.md",
+  "question": "How many working days does the city have to approve building plans?",
+  "answer": "15 working days",
+  "accept": [
+   "(?i)15\\ working\\ days",
+   "\\b15\\b"
+  ]
+ },
+ {
+  "id": "lq016",
+  "book": "02_charter.md",
+  "question": "How long is a marriage licence valid?",
+  "answer": "60 days",
+  "accept": [
+   "(?i)60\\ days",
+   "\\b60\\b"
+  ]
+ },
+ {
+  "id": "lq017",
+  "book": "02_charter.md",
+  "question": "How much does a copy of a birth certificate cost?",
+  "answer": "$15",
+  "accept": [
+   "(?i)\\$15"
+  ]
+ },
+ {
+  "id": "lq018",
+  "book": "02_charter.md",
+  "question": "How many seats does the city council have?",
+  "answer": "7 seats",
+  "accept": [
+   "(?i)7\\ seats",
+   "\\b7\\b"
+  ]
+ },
+ {
+  "id": "lq019",
+  "book": "02_charter.md",
+  "question": "How long is the mayor's term?",
+  "answer": "four years",
+  "accept": [
+   "(?i)four\\ years",
+   "(?i)\\b4\\s*years"
+  ]
+ },
+ {
+  "id": "lq020",
+  "book": "02_charter.md",
+  "question": "Within how many days must council decisions be published?",
+  "answer": "within 7 days",
+  "accept": [
+   "(?i)within\\ 7\\ days"
+  ]
+ },
+ {
+  "id": "lq021",
+  "book": "02_charter.md",
+  "question": "Within how many days may a parking fine be appealed?",
+  "answer": "within 30 days",
+  "accept": [
+   "(?i)within\\ 30\\ days"
+  ]
+ },
+ {
+  "id": "lq022",
+  "book": "02_charter.md",
+  "question": "Where may a dog run off leash?",
+  "answer": "off-leash dog area",
+  "accept": [
+   "(?i)off\\-leash\\ dog\\ area"
+  ]
+ },
+ {
+  "id": "lq023",
+  "book": "03_almanac.md",
+  "question": "What is the average July high?",
+  "answer": "84 degrees",
+  "accept": [
+   "(?i)84\\ degrees",
+   "\\b84\\b"
+  ]
+ },
+ {
+  "id": "lq024",
+  "book": "03_almanac.md",
+  "question": "On what date is the average last frost?",
+  "answer": "April 18",
+  "accept": [
+   "(?i)April\\ 18"
+  ]
+ },
+ {
+  "id": "lq025",
+  "book": "03_almanac.md",
+  "question": "Which month is the wettest?",
+  "answer": "May",
+  "accept": [
+   "(?i)May"
+  ]
+ },
+ {
+  "id": "lq026",
+  "book": "03_almanac.md",
+  "question": "How much snow falls in a normal winter?",
+  "answer": "31 inches",
+  "accept": [
+   "(?i)31\\ inches",
+   "\\b31\\b"
+  ]
+ },
+ {
+  "id": "lq027",
+  "book": "03_almanac.md",
+  "question": "How many maple trees does the town count?",
+  "answer": "2,400",
+  "accept": [
+   "(?i)2,400"
+  ]
+ },
+ {
+  "id": "lq028",
+  "book": "03_almanac.md",
+  "question": "What is the record high temperature?",
+  "answer": "103 degrees",
+  "accept": [
+   "(?i)103\\ degrees",
+   "\\b103\\b"
+  ]
+ },
+ {
+  "id": "lq029",
+  "book": "03_almanac.md",
+  "question": "What is the record low temperature?",
+  "answer": "minus 11 degrees",
+  "accept": [
+   "(?i)minus\\ 11\\ degrees"
+  ]
+ },
+ {
+  "id": "lq030",
+  "book": "03_almanac.md",
+  "question": "How thick must the ice on Maple Pond be for skating?",
+  "answer": "4 inches",
+  "accept": [
+   "(?i)4\\ inches",
+   "\\b4\\b"
+  ]
+ },
+ {
+  "id": "lq031",
+  "book": "03_almanac.md",
+  "question": "When is sunrise on June 21?",
+  "answer": "5:28 in the morning",
+  "accept": [
+   "(?i)5:28\\ in\\ the\\ morning"
+  ]
+ },
+ {
+  "id": "lq032",
+  "book": "03_almanac.md",
+  "question": "On which day does school end?",
+  "answer": "second Friday of June",
+  "accept": [
+   "(?i)second\\ Friday\\ of\\ June"
+  ]
+ },
+ {
+  "id": "lq033",
+  "book": "04_gym.md",
+  "question": "In which year did the Gym open?",
+  "answer": "2005",
+  "accept": [
+   "(?i)2005"
+  ]
+ },
+ {
+  "id": "lq034",
+  "book": "04_gym.md",
+  "question": "How long is the Gym pool?",
+  "answer": "25 metres",
+  "accept": [
+   "(?i)25\\ metres",
+   "\\b25\\b"
+  ]
+ },
+ {
+  "id": "lq035",
+  "book": "04_gym.md",
+  "question": "At what temperature is the pool kept?",
+  "answer": "28 degrees Celsius",
+  "accept": [
+   "(?i)28\\ degrees\\ Celsius",
+   "\\b28\\b"
+  ]
+ },
+ {
+  "id": "lq036",
+  "book": "04_gym.md",
+  "question": "How many machines are on the training floor?",
+  "answer": "40 machines",
+  "accept": [
+   "(?i)40\\ machines",
+   "\\b40\\b"
+  ]
+ },
+ {
+  "id": "lq037",
+  "book": "04_gym.md",
+  "question": "In which year did Tim Baker buy the Gym?",
+  "answer": "2011",
+  "accept": [
+   "(?i)2011"
+  ]
+ },
+ {
+  "id": "lq038",
+  "book": "04_gym.md",
+  "question": "How much does an annual membership cost?",
+  "answer": "$390",
+  "accept": [
+   "(?i)\\$390"
+  ]
+ },
+ {
+  "id": "lq039",
+  "book": "04_gym.md",
+  "question": "How much does a towel rental cost?",
+  "answer": "$2",
+  "accept": [
+   "(?i)\\$2"
+  ]
+ },
+ {
+  "id": "lq040",
+  "book": "04_gym.md",
+  "question": "How much does a personal training session cost?",
+  "answer": "$55",
+  "accept": [
+   "(?i)\\$55"
+  ]
+ },
+ {
+  "id": "lq041",
+  "book": "04_gym.md",
+  "question": "On which day do child swim lessons run?",
+  "answer": "Saturday mornings",
+  "accept": [
+   "(?i)Saturday\\ mornings"
+  ]
+ },
+ {
+  "id": "lq042",
+  "book": "04_gym.md",
+  "question": "What is the Gym record for the 400-metre swim?",
+  "answer": "4 minutes 52 seconds",
+  "accept": [
+   "(?i)4\\ minutes\\ 52\\ seconds",
+   "\\b4\\b"
+  ]
+ },
+ {
+  "id": "lq043",
+  "book": "04_gym.md",
+  "question": "In which month is the pool drained and inspected?",
+  "answer": "August",
+  "accept": [
+   "(?i)August"
+  ]
+ },
+ {
+  "id": "lq044",
+  "book": "05_families.md",
+  "question": "Which family founded the first subdivision?",
+  "answer": "Whitaker",
+  "accept": [
+   "(?i)Whitaker"
+  ]
+ },
+ {
+  "id": "lq045",
+  "book": "05_families.md",
+  "question": "In which year was Susan Bennett elected mayor?",
+  "answer": "2018",
+  "accept": [
+   "(?i)2018"
+  ]
+ },
+ {
+  "id": "lq046",
+  "book": "05_families.md",
+  "question": "Who ran the Caf\u00e9 before Cathy Morgan?",
+  "answer": "Cathy Morgan's aunt",
+  "accept": [
+   "(?i)Cathy\\ Morgan's\\ aunt"
+  ]
+ },
+ {
+  "id": "lq047",
+  "book": "05_families.md",
+  "question": "Who is Joshua Reed's sister?",
+  "answer": "Hannah Reed",
+  "accept": [
+   "(?i)Hannah\\ Reed"
+  ]
+ },
+ {
+  "id": "lq048",
+  "book": "05_families.md",
+  "question": "Who is Paul Henderson's daughter?",
+  "answer": "Lily",
+  "accept": [
+   "(?i)Lily"
+  ]
+ },
+ {
+  "id": "lq049",
+  "book": "05_families.md",
+  "question": "On which street does Tim Baker live?",
+  "answer": "Birch Court",
+  "accept": [
+   "(?i)Birch\\ Court"
+  ]
+ },
+ {
+  "id": "lq050",
+  "book": "05_families.md",
+  "question": "On which lane has the Coleman family lived for three generations?",
+  "answer": "Cedar Lane",
+  "accept": [
+   "(?i)Cedar\\ Lane"
+  ]
+ },
+ {
+  "id": "lq051",
+  "book": "05_families.md",
+  "question": "Since which year has Mark Thompson been principal?",
+  "answer": "2014",
+  "accept": [
+   "(?i)2014"
+  ]
+ },
+ {
+  "id": "lq052",
+  "book": "05_families.md",
+  "question": "Which Adams is a student and part-time barista?",
+  "answer": "Chloe",
+  "accept": [
+   "(?i)Chloe"
+  ]
+ },
+ {
+  "id": "lq053",
+  "book": "05_families.md",
+  "question": "For how many years has Dennis Clark managed the Supermarket?",
+  "answer": "15 years",
+  "accept": [
+   "(?i)15\\ years",
+   "\\b15\\b"
+  ]
+ },
+ {
+  "id": "lq054",
+  "book": "05_families.md",
+  "question": "How old is Dorothy Lund, the oldest resident?",
+  "answer": "101",
+  "accept": [
+   "(?i)101"
+  ]
+ },
+ {
+  "id": "lq055",
+  "book": "06_events.md",
+  "question": "What trophy does the Science Fair winner receive?",
+  "answer": "Gold Beaker",
+  "accept": [
+   "(?i)Gold\\ Beaker"
+  ]
+ },
+ {
+  "id": "lq056",
+  "book": "06_events.md",
+  "question": "How many judges judge the Science Fair?",
+  "answer": "three judges",
+  "accept": [
+   "(?i)three\\ judges",
+   "(?i)\\b3\\s*judges"
+  ]
+ },
+ {
+  "id": "lq057",
+  "book": "06_events.md",
+  "question": "On which day is the Summer Concert held?",
+  "answer": "last Saturday of July",
+  "accept": [
+   "(?i)last\\ Saturday\\ of\\ July"
+  ]
+ },
+ {
+  "id": "lq058",
+  "book": "06_events.md",
+  "question": "How much does the picnic shelter cost per day?",
+  "answer": "$40 per day",
+  "accept": [
+   "(?i)\\$40\\ per\\ day"
+  ]
+ },
+ {
+  "id": "lq059",
+  "book": "06_events.md",
+  "question": "How many stalls are at the Harvest Fair?",
+  "answer": "60 stalls",
+  "accept": [
+   "(?i)60\\ stalls",
+   "\\b60\\b"
+  ]
+ },
+ {
+  "id": "lq060",
+  "book": "06_events.md",
+  "question": "How much does a paperback cost from the sale shelf?",
+  "answer": "$1.00",
+  "accept": [
+   "(?i)\\$1\\.00"
+  ]
+ },
+ {
+  "id": "lq061",
+  "book": "06_events.md",
+  "question": "What does the Bake Sale raise money for?",
+  "answer": "school bus fund",
+  "accept": [
+   "(?i)school\\ bus\\ fund"
+  ]
+ },
+ {
+  "id": "lq062",
+  "book": "06_events.md",
+  "question": "How long is the Fun Run?",
+  "answer": "5-kilometre",
+  "accept": [
+   "(?i)5\\-kilometre"
+  ]
+ },
+ {
+  "id": "lq063",
+  "book": "06_events.md",
+  "question": "How many string lights hang around Maple Pond?",
+  "answer": "300 string lights",
+  "accept": [
+   "(?i)300\\ string\\ lights",
+   "\\b300\\b"
+  ]
+ },
+ {
+  "id": "lq064",
+  "book": "06_events.md",
+  "question": "On which date is the Founders' Day picnic?",
+  "answer": "June 14",
+  "accept": [
+   "(?i)June\\ 14"
+  ]
+ },
+ {
+  "id": "lq065",
+  "book": "07_records.md",
+  "question": "How big is Maple Pond?",
+  "answer": "4 acres",
+  "accept": [
+   "(?i)4\\ acres",
+   "\\b4\\b"
+  ]
+ },
+ {
+  "id": "lq066",
+  "book": "07_records.md",
+  "question": "How many miles of trails does the Park have?",
+  "answer": "3.2 miles",
+  "accept": [
+   "(?i)3\\.2\\ miles",
+   "\\b3\\.2\\b"
+  ]
+ },
+ {
+  "id": "lq067",
+  "book": "07_records.md",
+  "question": "How much does a fishing permit cost per year?",
+  "answer": "$15 per year",
+  "accept": [
+   "(?i)\\$15\\ per\\ year"
+  ]
+ },
+ {
+  "id": "lq068",
+  "book": "07_records.md",
+  "question": "How much does parking at the Park cost per day?",
+  "answer": "$3 per day",
+  "accept": [
+   "(?i)\\$3\\ per\\ day"
+  ]
+ },
+ {
+  "id": "lq069",
+  "book": "07_records.md",
+  "question": "How tall is the tallest tree in town?",
+  "answer": "96 feet",
+  "accept": [
+   "(?i)96\\ feet",
+   "\\b96\\b"
+  ]
+ },
+ {
+  "id": "lq070",
+  "book": "07_records.md",
+  "question": "What is the Police Station's non-emergency number?",
+  "answer": "555-0142",
+  "accept": [
+   "(?i)555\\-0142"
+  ]
+ },
+ {
+  "id": "lq071",
+  "book": "07_records.md",
+  "question": "How much does fingerprinting cost at the Police Station?",
+  "answer": "$20",
+  "accept": [
+   "(?i)\\$20"
+  ]
+ },
+ {
+  "id": "lq072",
+  "book": "07_records.md",
+  "question": "How much does bike registration cost?",
+  "answer": "free of charge",
+  "accept": [
+   "(?i)free\\ of\\ charge"
+  ]
+ },
+ {
+  "id": "lq073",
+  "book": "07_records.md",
+  "question": "In which year was the Whitaker farmhouse built?",
+  "answer": "1921",
+  "accept": [
+   "(?i)1921"
+  ]
+ },
+ {
+  "id": "lq074",
+  "book": "07_records.md",
+  "question": "How much does a flu shot cost?",
+  "answer": "$30",
+  "accept": [
+   "(?i)\\$30"
+  ]
+ },
+ {
+  "id": "lq075",
+  "book": "07_records.md",
+  "question": "How much is an emergency room copay?",
+  "answer": "$150",
+  "accept": [
+   "(?i)\\$150"
+  ]
+ },
+ {
+  "id": "lq076",
+  "book": "08_theatre.md",
+  "question": "How many people attended the first film at the Theatre?",
+  "answer": "280 people",
+  "accept": [
+   "(?i)280\\ people",
+   "\\b280\\b"
+  ]
+ },
+ {
+  "id": "lq077",
+  "book": "08_theatre.md",
+  "question": "How many seats does the Theatre have?",
+  "answer": "312 seats",
+  "accept": [
+   "(?i)312\\ seats",
+   "\\b312\\b"
+  ]
+ },
+ {
+  "id": "lq078",
+  "book": "08_theatre.md",
+  "question": "Who bought the cinema in 1987?",
+  "answer": "the community",
+  "accept": [
+   "(?i)the\\ community"
+  ]
+ },
+ {
+  "id": "lq079",
+  "book": "08_theatre.md",
+  "question": "How much does a child ticket cost?",
+  "answer": "$10",
+  "accept": [
+   "(?i)\\$10"
+  ]
+ },
+ {
+  "id": "lq080",
+  "book": "08_theatre.md",
+  "question": "How many productions does the season pass cover?",
+  "answer": "six main productions",
+  "accept": [
+   "(?i)six\\ main\\ productions",
+   "(?i)\\b6\\s*main"
+  ]
+ },
+ {
+  "id": "lq081",
+  "book": "08_theatre.md",
+  "question": "How much does popcorn cost?",
+  "answer": "$6",
+  "accept": [
+   "(?i)\\$6"
+  ]
+ },
+ {
+  "id": "lq082",
+  "book": "08_theatre.md",
+  "question": "Who runs the stage lights and sound?",
+  "answer": "Steve Murphy",
+  "accept": [
+   "(?i)Steve\\ Murphy"
+  ]
+ },
+ {
+  "id": "lq083",
+  "book": "08_theatre.md",
+  "question": "How many lamps does the lighting rig hold?",
+  "answer": "48 lamps",
+  "accept": [
+   "(?i)48\\ lamps",
+   "\\b48\\b"
+  ]
+ },
+ {
+  "id": "lq084",
+  "book": "08_theatre.md",
+  "question": "In which year was the backup generator installed?",
+  "answer": "2015",
+  "accept": [
+   "(?i)2015"
+  ]
+ },
+ {
+  "id": "lq085",
+  "book": "08_theatre.md",
+  "question": "How many performances did the longest-running play have?",
+  "answer": "63 performances",
+  "accept": [
+   "(?i)63\\ performances",
+   "\\b63\\b"
+  ]
+ },
+ {
+  "id": "lq086",
+  "book": "09_council.md",
+  "question": "On which day does the council meet?",
+  "answer": "first Tuesday of every month",
+  "accept": [
+   "(?i)first\\ Tuesday\\ of\\ every\\ month"
+  ]
+ },
+ {
+  "id": "lq087",
+  "book": "09_council.md",
+  "question": "How many members make a quorum?",
+  "answer": "4 members",
+  "accept": [
+   "(?i)4\\ members",
+   "\\b4\\b"
+  ]
+ },
+ {
+  "id": "lq088",
+  "book": "09_council.md",
+  "question": "How large is the annual city budget?",
+  "answer": "$38 million",
+  "accept": [
+   "(?i)\\$38\\ million"
+  ]
+ },
+ {
+  "id": "lq089",
+  "book": "09_council.md",
+  "question": "How much of the budget goes to police and fire services?",
+  "answer": "$9 million",
+  "accept": [
+   "(?i)\\$9\\ million"
+  ]
+ },
+ {
+  "id": "lq090",
+  "book": "09_council.md",
+  "question": "How much does the library receive per year?",
+  "answer": "$2.1 million",
+  "accept": [
+   "(?i)\\$2\\.1\\ million"
+  ]
+ },
+ {
+  "id": "lq091",
+  "book": "09_council.md",
+  "question": "How many votes does a rule change need?",
+  "answer": "5 votes",
+  "accept": [
+   "(?i)5\\ votes",
+   "\\b5\\b"
+  ]
+ },
+ {
+  "id": "lq092",
+  "book": "09_council.md",
+  "question": "How long may a public speaker talk?",
+  "answer": "3 minutes",
+  "accept": [
+   "(?i)3\\ minutes",
+   "\\b3\\b"
+  ]
+ },
+ {
+  "id": "lq093",
+  "book": "09_council.md",
+  "question": "How many days before the meeting is the agenda posted?",
+  "answer": "5 days",
+  "accept": [
+   "(?i)5\\ days",
+   "\\b5\\b"
+  ]
+ },
+ {
+  "id": "lq094",
+  "book": "09_council.md",
+  "question": "What is the property tax rate?",
+  "answer": "1.2 per cent",
+  "accept": [
+   "(?i)1\\.2\\ per\\ cent",
+   "\\b1\\.2\\b"
+  ]
+ },
+ {
+  "id": "lq095",
+  "book": "09_council.md",
+  "question": "How many days of notice do road works need?",
+  "answer": "10 days",
+  "accept": [
+   "(?i)10\\ days",
+   "\\b10\\b"
+  ]
+ },
+ {
+  "id": "lq096",
+  "book": "09_council.md",
+  "question": "Who decides a tie in the council?",
+  "answer": "the mayor's casting vote",
+  "accept": [
+   "(?i)the\\ mayor's\\ casting\\ vote"
+  ]
+ },
+ {
+  "id": "lq097",
+  "book": "10_trades.md",
+  "question": "How much does a latte cost at the Caf\u00e9?",
+  "answer": "$4.50",
+  "accept": [
+   "(?i)\\$4\\.50"
+  ]
+ },
+ {
+  "id": "lq098",
+  "book": "10_trades.md",
+  "question": "How much does an iced tea cost at the Caf\u00e9?",
+  "answer": "$3.25",
+  "accept": [
+   "(?i)\\$3\\.25"
+  ]
+ },
+ {
+  "id": "lq099",
+  "book": "10_trades.md",
+  "question": "How much does a blueberry muffin cost?",
+  "answer": "$3.50",
+  "accept": [
+   "(?i)\\$3\\.50"
+  ]
+ },
+ {
+  "id": "lq100",
+  "book": "10_trades.md",
+  "question": "How much does a turkey sandwich cost?",
+  "answer": "$8.50",
+  "accept": [
+   "(?i)\\$8\\.50"
+  ]
+ },
+ {
+  "id": "lq101",
+  "book": "10_trades.md",
+  "question": "How much does a gallon of milk cost?",
+  "answer": "$3.89",
+  "accept": [
+   "(?i)\\$3\\.89"
+  ]
+ },
+ {
+  "id": "lq102",
+  "book": "10_trades.md",
+  "question": "How much does a dozen eggs cost?",
+  "answer": "$3.49",
+  "accept": [
+   "(?i)\\$3\\.49"
+  ]
+ },
+ {
+  "id": "lq103",
+  "book": "10_trades.md",
+  "question": "How much does salmon fillet cost per pound?",
+  "answer": "$11.99",
+  "accept": [
+   "(?i)\\$11\\.99"
+  ]
+ },
+ {
+  "id": "lq104",
+  "book": "10_trades.md",
+  "question": "How much does a 5 lb bag of rice cost?",
+  "answer": "$6.49",
+  "accept": [
+   "(?i)\\$6\\.49"
+  ]
+ },
+ {
+  "id": "lq105",
+  "book": "10_trades.md",
+  "question": "How much does a steak cost?",
+  "answer": "$29",
+  "accept": [
+   "(?i)\\$29"
+  ]
+ },
+ {
+  "id": "lq106",
+  "book": "10_trades.md",
+  "question": "How much does a margherita pizza cost?",
+  "answer": "$15",
+  "accept": [
+   "(?i)\\$15"
+  ]
+ },
+ {
+  "id": "lq107",
+  "book": "10_trades.md",
+  "question": "How much does an oil change cost?",
+  "answer": "$49.99",
+  "accept": [
+   "(?i)\\$49\\.99"
+  ]
+ },
+ {
+  "id": "lq108",
+  "book": "10_trades.md",
+  "question": "How much do brake pads cost per axle?",
+  "answer": "$180",
+  "accept": [
+   "(?i)\\$180"
+  ]
+ },
+ {
+  "id": "lq109",
+  "book": "10_trades.md",
+  "question": "How much does a desk at the Tech Office cost per month?",
+  "answer": "$250 per month",
+  "accept": [
+   "(?i)\\$250\\ per\\ month"
+  ]
+ },
+ {
+  "id": "lq110",
+  "book": "10_trades.md",
+  "question": "What savings rate does the Bank pay?",
+  "answer": "3.5% APY",
+  "accept": [
+   "(?i)3\\.5%\\ APY"
+  ]
+ }
+]

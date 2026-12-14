@@ -1,0 +1,866 @@
+[
+ {
+  "id": "wf001",
+  "kind": "price",
+  "subject": "latte",
+  "fact": "A latte costs $4.50 at the Caf\u00e9."
+ },
+ {
+  "id": "wf002",
+  "kind": "price",
+  "subject": "cappuccino",
+  "fact": "A cappuccino costs $4.25 at the Caf\u00e9."
+ },
+ {
+  "id": "wf003",
+  "kind": "price",
+  "subject": "drip coffee",
+  "fact": "A drip coffee costs $3.00 at the Caf\u00e9."
+ },
+ {
+  "id": "wf004",
+  "kind": "price",
+  "subject": "croissant",
+  "fact": "A croissant costs $3.75 at the Caf\u00e9."
+ },
+ {
+  "id": "wf005",
+  "kind": "price",
+  "subject": "blueberry muffin",
+  "fact": "A blueberry muffin costs $3.50 at the Caf\u00e9."
+ },
+ {
+  "id": "wf006",
+  "kind": "price",
+  "subject": "cinnamon roll",
+  "fact": "A cinnamon roll costs $4.00 at the Caf\u00e9."
+ },
+ {
+  "id": "wf007",
+  "kind": "price",
+  "subject": "turkey sandwich",
+  "fact": "A turkey sandwich costs $8.50 at the Caf\u00e9."
+ },
+ {
+  "id": "wf008",
+  "kind": "price",
+  "subject": "iced tea",
+  "fact": "An iced tea costs $3.25 at the Caf\u00e9."
+ },
+ {
+  "id": "wf009",
+  "kind": "price",
+  "subject": "milk",
+  "fact": "A gallon of milk costs $3.89 at the Supermarket."
+ },
+ {
+  "id": "wf010",
+  "kind": "price",
+  "subject": "bread",
+  "fact": "A loaf of bread costs $2.99 at the Supermarket."
+ },
+ {
+  "id": "wf011",
+  "kind": "price",
+  "subject": "eggs",
+  "fact": "A dozen eggs cost $3.49 at the Supermarket."
+ },
+ {
+  "id": "wf012",
+  "kind": "price",
+  "subject": "bananas",
+  "fact": "Bananas cost $0.59 per pound at the Supermarket."
+ },
+ {
+  "id": "wf013",
+  "kind": "price",
+  "subject": "apples",
+  "fact": "Apples cost $1.79 per pound at the Supermarket."
+ },
+ {
+  "id": "wf014",
+  "kind": "price",
+  "subject": "chicken breast",
+  "fact": "Chicken breast costs $4.99 per pound at the Supermarket."
+ },
+ {
+  "id": "wf015",
+  "kind": "price",
+  "subject": "salmon fillet",
+  "fact": "Salmon fillet costs $11.99 per pound at the Supermarket."
+ },
+ {
+  "id": "wf016",
+  "kind": "price",
+  "subject": "coffee beans",
+  "fact": "A 12 oz bag of coffee beans costs $8.99 at the Supermarket."
+ },
+ {
+  "id": "wf017",
+  "kind": "price",
+  "subject": "rice",
+  "fact": "A 5 lb bag of rice costs $6.49 at the Supermarket."
+ },
+ {
+  "id": "wf018",
+  "kind": "price",
+  "subject": "parking permit",
+  "fact": "An annual parking permit costs $60 at City Hall."
+ },
+ {
+  "id": "wf019",
+  "kind": "price",
+  "subject": "dog licence",
+  "fact": "A dog licence costs $25 at City Hall."
+ },
+ {
+  "id": "wf020",
+  "kind": "price",
+  "subject": "business licence",
+  "fact": "A business licence costs $150 at City Hall."
+ },
+ {
+  "id": "wf021",
+  "kind": "price",
+  "subject": "building permit",
+  "fact": "A building permit costs $120 at City Hall."
+ },
+ {
+  "id": "wf022",
+  "kind": "price",
+  "subject": "marriage licence",
+  "fact": "A marriage licence costs $50 at City Hall."
+ },
+ {
+  "id": "wf023",
+  "kind": "price",
+  "subject": "birth certificate",
+  "fact": "A copy of a birth certificate costs $15 at City Hall."
+ },
+ {
+  "id": "wf024",
+  "kind": "price",
+  "subject": "library card",
+  "fact": "A library card is free; printing costs $0.15 per page."
+ },
+ {
+  "id": "wf025",
+  "kind": "price",
+  "subject": "late fee",
+  "fact": "The Library late fee is $0.25 per day."
+ },
+ {
+  "id": "wf026",
+  "kind": "price",
+  "subject": "meeting room",
+  "fact": "The Library meeting room costs $10 per hour."
+ },
+ {
+  "id": "wf027",
+  "kind": "price",
+  "subject": "sale shelf",
+  "fact": "A paperback from the Library sale shelf costs $1.00."
+ },
+ {
+  "id": "wf028",
+  "kind": "price",
+  "subject": "urgent care",
+  "fact": "An urgent-care visit costs $75 at the Hospital."
+ },
+ {
+  "id": "wf029",
+  "kind": "price",
+  "subject": "emergency room",
+  "fact": "The emergency room copay is $150."
+ },
+ {
+  "id": "wf030",
+  "kind": "price",
+  "subject": "flu shot",
+  "fact": "A flu shot costs $30 at the Hospital and is free for seniors."
+ },
+ {
+  "id": "wf031",
+  "kind": "price",
+  "subject": "x-ray",
+  "fact": "An X-ray costs $120 at the Hospital."
+ },
+ {
+  "id": "wf032",
+  "kind": "price",
+  "subject": "gp visit",
+  "fact": "A GP visit costs $40 at the Hospital."
+ },
+ {
+  "id": "wf033",
+  "kind": "price",
+  "subject": "gym monthly",
+  "fact": "A monthly Gym membership costs $39 and an annual membership costs $390."
+ },
+ {
+  "id": "wf034",
+  "kind": "price",
+  "subject": "day pass",
+  "fact": "A Gym day pass costs $12."
+ },
+ {
+  "id": "wf035",
+  "kind": "price",
+  "subject": "personal training",
+  "fact": "A personal training session at the Gym costs $55."
+ },
+ {
+  "id": "wf036",
+  "kind": "price",
+  "subject": "swim lesson",
+  "fact": "A child swim lesson at the Gym costs $20."
+ },
+ {
+  "id": "wf037",
+  "kind": "price",
+  "subject": "towel",
+  "fact": "A towel rental at the Gym costs $2."
+ },
+ {
+  "id": "wf038",
+  "kind": "price",
+  "subject": "oil change",
+  "fact": "An oil change at the Auto Garage costs $49.99."
+ },
+ {
+  "id": "wf039",
+  "kind": "price",
+  "subject": "tyre rotation",
+  "fact": "A tyre rotation at the Auto Garage costs $25."
+ },
+ {
+  "id": "wf040",
+  "kind": "price",
+  "subject": "brake pads",
+  "fact": "Brake pads cost $180 per axle at the Auto Garage."
+ },
+ {
+  "id": "wf041",
+  "kind": "price",
+  "subject": "car battery",
+  "fact": "A car battery costs $140 at the Auto Garage."
+ },
+ {
+  "id": "wf042",
+  "kind": "price",
+  "subject": "inspection",
+  "fact": "A state inspection costs $35 at the Auto Garage."
+ },
+ {
+  "id": "wf043",
+  "kind": "price",
+  "subject": "diagnostic",
+  "fact": "A diagnostic check costs $80 at the Auto Garage."
+ },
+ {
+  "id": "wf044",
+  "kind": "price",
+  "subject": "alignment",
+  "fact": "A wheel alignment costs $90 at the Auto Garage."
+ },
+ {
+  "id": "wf045",
+  "kind": "price",
+  "subject": "garage labour",
+  "fact": "Labour at the Auto Garage costs $95 per hour."
+ },
+ {
+  "id": "wf046",
+  "kind": "price",
+  "subject": "burger",
+  "fact": "A burger costs $14 at the Restaurant."
+ },
+ {
+  "id": "wf047",
+  "kind": "price",
+  "subject": "pizza",
+  "fact": "A margherita pizza costs $15 at the Restaurant."
+ },
+ {
+  "id": "wf048",
+  "kind": "price",
+  "subject": "pasta",
+  "fact": "Pasta costs $16 at the Restaurant."
+ },
+ {
+  "id": "wf049",
+  "kind": "price",
+  "subject": "steak",
+  "fact": "A steak costs $29 at the Restaurant."
+ },
+ {
+  "id": "wf050",
+  "kind": "price",
+  "subject": "house salad",
+  "fact": "A house salad costs $9 at the Restaurant."
+ },
+ {
+  "id": "wf051",
+  "kind": "price",
+  "subject": "soda and beer",
+  "fact": "A soda costs $3 and a beer costs $6 at the Restaurant."
+ },
+ {
+  "id": "wf052",
+  "kind": "price",
+  "subject": "dessert",
+  "fact": "A dessert costs $8 and a kids' meal costs $7 at the Restaurant."
+ },
+ {
+  "id": "wf053",
+  "kind": "price",
+  "subject": "park entry",
+  "fact": "Entry to the Park is free; parking costs $3 per day."
+ },
+ {
+  "id": "wf054",
+  "kind": "price",
+  "subject": "picnic shelter",
+  "fact": "A picnic shelter costs $40 per day."
+ },
+ {
+  "id": "wf055",
+  "kind": "price",
+  "subject": "kayak",
+  "fact": "A kayak rental costs $20 per hour."
+ },
+ {
+  "id": "wf056",
+  "kind": "price",
+  "subject": "fishing permit",
+  "fact": "A fishing permit costs $15 per year."
+ },
+ {
+  "id": "wf057",
+  "kind": "price",
+  "subject": "checking fee",
+  "fact": "The checking account fee is $5 per month, waived with a $1,500 balance."
+ },
+ {
+  "id": "wf058",
+  "kind": "price",
+  "subject": "savings rate",
+  "fact": "The Bank's savings rate is 3.5% APY."
+ },
+ {
+  "id": "wf059",
+  "kind": "price",
+  "subject": "wire",
+  "fact": "An outgoing wire costs $25 at the Bank."
+ },
+ {
+  "id": "wf060",
+  "kind": "price",
+  "subject": "cashier's cheque",
+  "fact": "A cashier's cheque costs $10 at the Bank."
+ },
+ {
+  "id": "wf061",
+  "kind": "price",
+  "subject": "safe-deposit box",
+  "fact": "A safe-deposit box costs $60 per year."
+ },
+ {
+  "id": "wf062",
+  "kind": "price",
+  "subject": "currency exchange",
+  "fact": "The Bank's currency exchange fee is 2%."
+ },
+ {
+  "id": "wf063",
+  "kind": "price",
+  "subject": "personal loan",
+  "fact": "A personal loan at the Bank costs 9.5% APR."
+ },
+ {
+  "id": "wf064",
+  "kind": "price",
+  "subject": "coworking",
+  "fact": "A coworking day pass at the Tech Office costs $20."
+ },
+ {
+  "id": "wf065",
+  "kind": "price",
+  "subject": "desk",
+  "fact": "A desk at the Tech Office costs $250 per month; there are 18 desks."
+ },
+ {
+  "id": "wf066",
+  "kind": "price",
+  "subject": "office meeting room",
+  "fact": "A meeting room at the Tech Office costs $30 per hour."
+ },
+ {
+  "id": "wf067",
+  "kind": "price",
+  "subject": "3d printer",
+  "fact": "3D-printer time at the Tech Office costs $5 per hour."
+ },
+ {
+  "id": "wf068",
+  "kind": "price",
+  "subject": "adult ticket",
+  "fact": "An adult Theatre ticket costs $18."
+ },
+ {
+  "id": "wf069",
+  "kind": "price",
+  "subject": "child ticket",
+  "fact": "A child Theatre ticket costs $10."
+ },
+ {
+  "id": "wf070",
+  "kind": "price",
+  "subject": "senior ticket",
+  "fact": "A senior Theatre ticket costs $12."
+ },
+ {
+  "id": "wf071",
+  "kind": "price",
+  "subject": "popcorn",
+  "fact": "Popcorn costs $6 at the Theatre."
+ },
+ {
+  "id": "wf072",
+  "kind": "price",
+  "subject": "season pass",
+  "fact": "A Theatre season pass costs $120."
+ },
+ {
+  "id": "wf073",
+  "kind": "price",
+  "subject": "clearance letter",
+  "fact": "A police-clearance letter costs $25."
+ },
+ {
+  "id": "wf074",
+  "kind": "price",
+  "subject": "accident report",
+  "fact": "An accident report copy costs $10."
+ },
+ {
+  "id": "wf075",
+  "kind": "price",
+  "subject": "fingerprinting",
+  "fact": "Fingerprinting costs $20 at the Police Station."
+ },
+ {
+  "id": "wf076",
+  "kind": "price",
+  "subject": "bike registration",
+  "fact": "Bike registration at the Police Station is free."
+ },
+ {
+  "id": "wf077",
+  "kind": "price",
+  "subject": "parking fine",
+  "fact": "A parking fine is $45."
+ },
+ {
+  "id": "wf078",
+  "kind": "price",
+  "subject": "school lunch",
+  "fact": "A school lunch costs $3.75."
+ },
+ {
+  "id": "wf079",
+  "kind": "price",
+  "subject": "bus pass",
+  "fact": "A school bus pass costs $30 per month."
+ },
+ {
+  "id": "wf080",
+  "kind": "price",
+  "subject": "yearbook",
+  "fact": "The yearbook costs $35."
+ },
+ {
+  "id": "wf081",
+  "kind": "price",
+  "subject": "uniform",
+  "fact": "A polo uniform shirt costs $14."
+ },
+ {
+  "id": "wf082",
+  "kind": "rule",
+  "subject": "council",
+  "fact": "The city council has 7 seats and the mayor holds the casting vote; it meets on the first Tuesday of each month."
+ },
+ {
+  "id": "wf083",
+  "kind": "rule",
+  "subject": "police station",
+  "fact": "The Police Station has 1 sergeant and 8 officers; the non-emergency number is 555-0142."
+ },
+ {
+  "id": "wf084",
+  "kind": "rule",
+  "subject": "hours",
+  "fact": "Keepers keep their places open from 07:00 to 19:00."
+ },
+ {
+  "id": "wf085",
+  "kind": "rule",
+  "subject": "school year",
+  "fact": "The school year starts on the first Monday of September; the Science Fair is every March."
+ },
+ {
+  "id": "wf086",
+  "kind": "rule",
+  "subject": "supermarket hours",
+  "fact": "The Supermarket is open 07:00 to 19:00 and has 12 checkout lanes."
+ },
+ {
+  "id": "wf087",
+  "kind": "rule",
+  "subject": "dogs",
+  "fact": "Dogs must be on a leash except in the off-leash dog area of the Park."
+ },
+ {
+  "id": "wf088",
+  "kind": "rule",
+  "subject": "currency",
+  "fact": "Sim Park uses US dollars."
+ },
+ {
+  "id": "wf089",
+  "kind": "date",
+  "subject": "Founders' Day",
+  "fact": "Founders' Day is on June 14 and marks the signing of the city charter."
+ },
+ {
+  "id": "wf090",
+  "kind": "date",
+  "subject": "Summer Concert",
+  "fact": "The Summer Concert in the Park is on the last Saturday of July."
+ },
+ {
+  "id": "wf091",
+  "kind": "date",
+  "subject": "Harvest Fair",
+  "fact": "The Harvest Fair is on the second Saturday of October on Elm Street."
+ },
+ {
+  "id": "wf092",
+  "kind": "fact",
+  "subject": "Sim Park",
+  "fact": "Sim Park has about 18,400 residents and was incorporated in 1952."
+ },
+ {
+  "id": "wf093",
+  "kind": "fact",
+  "subject": "cafe opening",
+  "fact": "The Caf\u00e9 opened in 2009; Cathy Morgan bought it in 2018 from her aunt."
+ },
+ {
+  "id": "wf094",
+  "kind": "fact",
+  "subject": "supermarket opening",
+  "fact": "The Supermarket opened in 1998."
+ },
+ {
+  "id": "wf095",
+  "kind": "fact",
+  "subject": "library opening",
+  "fact": "The Library opened in 1961 and holds 52,000 items."
+ },
+ {
+  "id": "wf096",
+  "kind": "fact",
+  "subject": "hospital opening",
+  "fact": "The Hospital opened in 1974 and has 60 beds."
+ },
+ {
+  "id": "wf097",
+  "kind": "fact",
+  "subject": "gym opening",
+  "fact": "The Gym opened in 2005 and has a 25-metre pool and 40 machines."
+ },
+ {
+  "id": "wf098",
+  "kind": "fact",
+  "subject": "garage opening",
+  "fact": "The Auto Garage has been open since 1988; Joshua Reed took over from his father in 2016."
+ },
+ {
+  "id": "wf099",
+  "kind": "fact",
+  "subject": "restaurant opening",
+  "fact": "The Restaurant opened in 2001 and has 48 seats."
+ },
+ {
+  "id": "wf100",
+  "kind": "fact",
+  "subject": "theatre opening",
+  "fact": "The Theatre opened in 1931 as a cinema, became the community theatre in 1987 and has 312 seats."
+ },
+ {
+  "id": "wf101",
+  "kind": "fact",
+  "subject": "park",
+  "fact": "Maple Pond in the Park is 4 acres and the Park has 3.2 miles of trails."
+ },
+ {
+  "id": "wf102",
+  "kind": "fact",
+  "subject": "school",
+  "fact": "The School has 640 students."
+ },
+ {
+  "id": "wf103",
+  "kind": "fact",
+  "subject": "debt",
+  "fact": "Cathy Morgan owes Tim Baker $180 for her staff's gym passes."
+ },
+ {
+  "id": "wf104",
+  "kind": "fact",
+  "subject": "Mayor",
+  "fact": "The Mayor of Sim Park is Susan Bennett."
+ },
+ {
+  "id": "wf105",
+  "kind": "ownership",
+  "subject": "Susan Bennett",
+  "fact": "Susan Bennett is the Mayor of Sim Park."
+ },
+ {
+  "id": "wf106",
+  "kind": "ownership",
+  "subject": "Cathy Morgan",
+  "fact": "Cathy Morgan owns the Caf\u00e9."
+ },
+ {
+  "id": "wf107",
+  "kind": "ownership",
+  "subject": "Dennis Clark",
+  "fact": "Dennis Clark manages the Supermarket."
+ },
+ {
+  "id": "wf108",
+  "kind": "ownership",
+  "subject": "Laura Mitchell",
+  "fact": "Laura Mitchell is the city clerk at City Hall."
+ },
+ {
+  "id": "wf109",
+  "kind": "ownership",
+  "subject": "Richard Coleman",
+  "fact": "Richard Coleman is the head librarian."
+ },
+ {
+  "id": "wf110",
+  "kind": "ownership",
+  "subject": "Monica Hayes",
+  "fact": "Monica Hayes is the nurse at the Hospital."
+ },
+ {
+  "id": "wf111",
+  "kind": "ownership",
+  "subject": "Tim Baker",
+  "fact": "Tim Baker owns the Gym."
+ },
+ {
+  "id": "wf112",
+  "kind": "ownership",
+  "subject": "Joshua Reed",
+  "fact": "Joshua Reed owns the Auto Garage."
+ },
+ {
+  "id": "wf113",
+  "kind": "ownership",
+  "subject": "Paul Henderson",
+  "fact": "Paul Henderson owns the Restaurant."
+ },
+ {
+  "id": "wf114",
+  "kind": "ownership",
+  "subject": "Ryan Stark",
+  "fact": "Ryan Stark is the head park ranger."
+ },
+ {
+  "id": "wf115",
+  "kind": "ownership",
+  "subject": "Michael Price",
+  "fact": "Michael Price manages the Bank."
+ },
+ {
+  "id": "wf116",
+  "kind": "ownership",
+  "subject": "Helen Brooks",
+  "fact": "Helen Brooks is the software lead at the Tech Office."
+ },
+ {
+  "id": "wf117",
+  "kind": "ownership",
+  "subject": "Robert Hill",
+  "fact": "Robert Hill manages the Theatre."
+ },
+ {
+  "id": "wf118",
+  "kind": "ownership",
+  "subject": "Karen Walsh",
+  "fact": "Karen Walsh is the sergeant at the Police Station."
+ },
+ {
+  "id": "wf119",
+  "kind": "ownership",
+  "subject": "Julie Adams",
+  "fact": "Julie Adams is a teacher at the School."
+ },
+ {
+  "id": "wf120",
+  "kind": "ownership",
+  "subject": "Mark Thompson",
+  "fact": "Mark Thompson is the principal of the School."
+ },
+ {
+  "id": "wf121",
+  "kind": "ownership",
+  "subject": "Rebecca Doyle",
+  "fact": "Rebecca Doyle edits the Sim Park Gazette."
+ },
+ {
+  "id": "wf122",
+  "kind": "ownership",
+  "subject": "Sarah Kelly",
+  "fact": "Sarah Kelly is the doctor at the Hospital."
+ },
+ {
+  "id": "wf123",
+  "kind": "ownership",
+  "subject": "Oliver Dale",
+  "fact": "Oliver Dale is the compliance officer at the Bank."
+ },
+ {
+  "id": "wf124",
+  "kind": "ownership",
+  "subject": "Janet Rowe",
+  "fact": "Janet Rowe is the trading standards inspector."
+ },
+ {
+  "id": "wf125",
+  "kind": "ownership",
+  "subject": "Greg Nolan",
+  "fact": "Greg Nolan is the health inspector."
+ },
+ {
+  "id": "wf126",
+  "kind": "ownership",
+  "subject": "Kevin Ward",
+  "fact": "Kevin Ward is the council secretary."
+ },
+ {
+  "id": "wf127",
+  "kind": "family",
+  "subject": "Hannah Reed",
+  "fact": "Hannah Reed is Joshua Reed's sister and works as a mechanic at the Auto Garage."
+ },
+ {
+  "id": "wf128",
+  "kind": "family",
+  "subject": "Lily Henderson",
+  "fact": "Lily Henderson is Paul Henderson's daughter and works at the Restaurant."
+ },
+ {
+  "id": "wf129",
+  "kind": "family",
+  "subject": "Cathy Morgan",
+  "fact": "Cathy Morgan bought the Caf\u00e9 in 2018 from her aunt."
+ },
+ {
+  "id": "wf130",
+  "kind": "family",
+  "subject": "Joshua Reed",
+  "fact": "Joshua Reed took the Auto Garage from his father in 2016."
+ },
+ {
+  "id": "wf131",
+  "kind": "distance",
+  "subject": "park-supermarket",
+  "fact": "The Park is about 580 map units from the Supermarket (centre to centre)."
+ },
+ {
+  "id": "wf132",
+  "kind": "distance",
+  "subject": "cafe-gym",
+  "fact": "The Caf\u00e9 is about 216 map units from the Gym (centre to centre)."
+ },
+ {
+  "id": "wf133",
+  "kind": "distance",
+  "subject": "city_hall-library",
+  "fact": "The City Hall is about 195 map units from the Library (centre to centre)."
+ },
+ {
+  "id": "wf134",
+  "kind": "distance",
+  "subject": "park-theatre",
+  "fact": "The Park is about 240 map units from the Theatre (centre to centre)."
+ },
+ {
+  "id": "wf135",
+  "kind": "distance",
+  "subject": "police-park",
+  "fact": "The Police Station is about 267 map units from the Park (centre to centre)."
+ },
+ {
+  "id": "wf136",
+  "kind": "distance",
+  "subject": "bank-city_hall",
+  "fact": "The Bank is about 226 map units from the City Hall (centre to centre)."
+ },
+ {
+  "id": "wf137",
+  "kind": "distance",
+  "subject": "restaurant-hospital",
+  "fact": "The Restaurant is about 218 map units from the Hospital (centre to centre)."
+ },
+ {
+  "id": "wf138",
+  "kind": "distance",
+  "subject": "office-garage",
+  "fact": "The Tech Office is about 180 map units from the Auto Garage (centre to centre)."
+ },
+ {
+  "id": "wf139",
+  "kind": "distance",
+  "subject": "gym-school",
+  "fact": "The Gym is about 250 map units from the School (centre to centre)."
+ },
+ {
+  "id": "wf140",
+  "kind": "distance",
+  "subject": "cafe-supermarket",
+  "fact": "The Caf\u00e9 is about 225 map units from the Supermarket (centre to centre)."
+ },
+ {
+  "id": "wf141",
+  "kind": "location",
+  "subject": "Caf\u00e9",
+  "fact": "The Caf\u00e9 is at map position (20,20)."
+ },
+ {
+  "id": "wf142",
+  "kind": "location",
+  "subject": "Auto Garage",
+  "fact": "The Auto Garage is at map position (240,220)."
+ },
+ {
+  "id": "wf143",
+  "kind": "location",
+  "subject": "Library",
+  "fact": "The Library is at map position (690,20)."
+ },
+ {
+  "id": "wf144",
+  "kind": "location",
+  "subject": "Hospital",
+  "fact": "The Hospital is at map position (860,20)."
+ }
+]

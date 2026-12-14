@@ -1,0 +1,786 @@
+{
+ "cafe": {
+  "npc": "cathy",
+  "title": "Ask me about the Café",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "latte",
+    "price": 4.5,
+    "price_text": "$4.50",
+    "unit": "cup",
+    "in_stock": true
+   },
+   {
+    "name": "cappuccino",
+    "price": 4.25,
+    "price_text": "$4.25",
+    "unit": "cup",
+    "in_stock": true
+   },
+   {
+    "name": "drip coffee",
+    "price": 3.0,
+    "price_text": "$3",
+    "unit": "cup",
+    "in_stock": true
+   },
+   {
+    "name": "croissant",
+    "price": 3.75,
+    "price_text": "$3.75",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "blueberry muffin",
+    "price": 3.5,
+    "price_text": "$3.50",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "cinnamon roll",
+    "price": 4.0,
+    "price_text": "$4",
+    "unit": "each",
+    "in_stock": false
+   },
+   {
+    "name": "turkey sandwich",
+    "price": 8.5,
+    "price_text": "$8.50",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "iced tea",
+    "price": 3.25,
+    "price_text": "$3.25",
+    "unit": "cup",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The Café opened in 2009.",
+   "Cathy Morgan bought it in 2018 from her aunt.",
+   "It is open 07:00-19:00.",
+   "Pastries are baked fresh each morning."
+  ]
+ },
+ "supermarket": {
+  "npc": "dennis",
+  "title": "Ask me about the Supermarket",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "milk",
+    "price": 3.89,
+    "price_text": "$3.89",
+    "unit": "gallon",
+    "in_stock": true
+   },
+   {
+    "name": "bread loaf",
+    "price": 2.99,
+    "price_text": "$2.99",
+    "unit": "loaf",
+    "in_stock": true
+   },
+   {
+    "name": "eggs",
+    "price": 3.49,
+    "price_text": "$3.49",
+    "unit": "dozen",
+    "in_stock": true
+   },
+   {
+    "name": "bananas",
+    "price": 0.59,
+    "price_text": "$0.59",
+    "unit": "lb",
+    "in_stock": true
+   },
+   {
+    "name": "apples",
+    "price": 1.79,
+    "price_text": "$1.79",
+    "unit": "lb",
+    "in_stock": true
+   },
+   {
+    "name": "chicken breast",
+    "price": 4.99,
+    "price_text": "$4.99",
+    "unit": "lb",
+    "in_stock": true
+   },
+   {
+    "name": "salmon fillet",
+    "price": 11.99,
+    "price_text": "$11.99",
+    "unit": "lb",
+    "in_stock": false
+   },
+   {
+    "name": "coffee beans",
+    "price": 8.99,
+    "price_text": "$8.99",
+    "unit": "12 oz",
+    "in_stock": true
+   },
+   {
+    "name": "rice",
+    "price": 6.49,
+    "price_text": "$6.49",
+    "unit": "5 lb",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The Supermarket opened in 1998.",
+   "It has 12 checkout lanes.",
+   "It is open 07:00-19:00.",
+   "The meat and fish counter is at the back."
+  ]
+ },
+ "city_hall": {
+  "npc": "laura",
+  "title": "Ask me about City Hall",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "parking permit",
+    "price": 60,
+    "price_text": "$60",
+    "unit": "year",
+    "in_stock": true
+   },
+   {
+    "name": "dog licence",
+    "price": 25,
+    "price_text": "$25",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "business licence",
+    "price": 150,
+    "price_text": "$150",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "building permit",
+    "price": 120,
+    "price_text": "$120",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "marriage licence",
+    "price": 50,
+    "price_text": "$50",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "copy of a birth certificate",
+    "price": 15,
+    "price_text": "$15",
+    "unit": "each",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The city council meets on the first Tuesday of the month.",
+   "Mayor Susan Bennett chairs the meetings.",
+   "The council has 7 seats and the mayor holds the casting vote.",
+   "Permits and licences are handled at the clerk's desk."
+  ]
+ },
+ "library": {
+  "npc": "richard",
+  "title": "Ask me about the Library",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "library card",
+    "price": 0,
+    "price_text": "free",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "printing",
+    "price": 0.15,
+    "price_text": "$0.15",
+    "unit": "page",
+    "in_stock": true
+   },
+   {
+    "name": "late fee",
+    "price": 0.25,
+    "price_text": "$0.25",
+    "unit": "day",
+    "in_stock": true
+   },
+   {
+    "name": "meeting room",
+    "price": 10,
+    "price_text": "$10",
+    "unit": "hour",
+    "in_stock": true
+   },
+   {
+    "name": "paperback from the sale shelf",
+    "price": 1.0,
+    "price_text": "$1",
+    "unit": "each",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The Library opened in 1961.",
+   "It holds 52,000 items.",
+   "It is open 07:00-19:00.",
+   "The sale shelf is by the front desk."
+  ]
+ },
+ "hospital": {
+  "npc": "monica",
+  "title": "Ask me about the Hospital",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "urgent-care visit",
+    "price": 75,
+    "price_text": "$75",
+    "unit": "visit",
+    "in_stock": true
+   },
+   {
+    "name": "emergency room copay",
+    "price": 150,
+    "price_text": "$150",
+    "unit": "visit",
+    "in_stock": true
+   },
+   {
+    "name": "flu shot",
+    "price": 30,
+    "price_text": "$30",
+    "unit": "shot",
+    "in_stock": true
+   },
+   {
+    "name": "X-ray",
+    "price": 120,
+    "price_text": "$120",
+    "unit": "each",
+    "in_stock": false
+   },
+   {
+    "name": "GP visit",
+    "price": 40,
+    "price_text": "$40",
+    "unit": "visit",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The Hospital opened in 1974.",
+   "It has 60 beds.",
+   "Flu shots are free for seniors.",
+   "The emergency room is open around the clock."
+  ]
+ },
+ "gym": {
+  "npc": "tim",
+  "title": "Ask me about the Gym",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "monthly membership",
+    "price": 39,
+    "price_text": "$39",
+    "unit": "month",
+    "in_stock": true
+   },
+   {
+    "name": "annual membership",
+    "price": 390,
+    "price_text": "$390",
+    "unit": "year",
+    "in_stock": true
+   },
+   {
+    "name": "day pass",
+    "price": 12,
+    "price_text": "$12",
+    "unit": "day",
+    "in_stock": true
+   },
+   {
+    "name": "personal training session",
+    "price": 55,
+    "price_text": "$55",
+    "unit": "session",
+    "in_stock": true
+   },
+   {
+    "name": "child swim lesson",
+    "price": 20,
+    "price_text": "$20",
+    "unit": "lesson",
+    "in_stock": true
+   },
+   {
+    "name": "towel rental",
+    "price": 2,
+    "price_text": "$2",
+    "unit": "each",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The Gym opened in 2005.",
+   "It has a 25-metre pool.",
+   "There are 40 machines on the floor.",
+   "Staff passes for the Café team are billed monthly."
+  ]
+ },
+ "garage": {
+  "npc": "joshua",
+  "title": "Ask me about the Auto Garage",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "oil change",
+    "price": 49.99,
+    "price_text": "$49.99",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "tyre rotation",
+    "price": 25,
+    "price_text": "$25",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "brake pads",
+    "price": 180,
+    "price_text": "$180",
+    "unit": "axle",
+    "in_stock": true
+   },
+   {
+    "name": "car battery",
+    "price": 140,
+    "price_text": "$140",
+    "unit": "each",
+    "in_stock": false
+   },
+   {
+    "name": "state inspection",
+    "price": 35,
+    "price_text": "$35",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "diagnostic check",
+    "price": 80,
+    "price_text": "$80",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "wheel alignment",
+    "price": 90,
+    "price_text": "$90",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "labour",
+    "price": 95,
+    "price_text": "$95",
+    "unit": "hour",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The Auto Garage has been open since 1988.",
+   "Joshua Reed took over from his father in 2016.",
+   "State inspections are done while you wait.",
+   "Labour is billed by the hour."
+  ]
+ },
+ "restaurant": {
+  "npc": "paul",
+  "title": "Ask me about the Restaurant",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "burger",
+    "price": 14,
+    "price_text": "$14",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "margherita pizza",
+    "price": 15,
+    "price_text": "$15",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "pasta",
+    "price": 16,
+    "price_text": "$16",
+    "unit": "plate",
+    "in_stock": true
+   },
+   {
+    "name": "steak",
+    "price": 29,
+    "price_text": "$29",
+    "unit": "plate",
+    "in_stock": true
+   },
+   {
+    "name": "house salad",
+    "price": 9,
+    "price_text": "$9",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "soda",
+    "price": 3,
+    "price_text": "$3",
+    "unit": "glass",
+    "in_stock": true
+   },
+   {
+    "name": "beer",
+    "price": 6,
+    "price_text": "$6",
+    "unit": "glass",
+    "in_stock": true
+   },
+   {
+    "name": "dessert",
+    "price": 8,
+    "price_text": "$8",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "kids' meal",
+    "price": 7,
+    "price_text": "$7",
+    "unit": "each",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The Restaurant opened in 2001.",
+   "It has 48 seats.",
+   "It is open 07:00-19:00.",
+   "The kids' meal comes with a soda."
+  ]
+ },
+ "park": {
+  "npc": "ryan",
+  "title": "Ask me about the Park",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "park entry",
+    "price": 0,
+    "price_text": "free",
+    "unit": "visit",
+    "in_stock": true
+   },
+   {
+    "name": "picnic shelter",
+    "price": 40,
+    "price_text": "$40",
+    "unit": "day",
+    "in_stock": true
+   },
+   {
+    "name": "kayak rental",
+    "price": 20,
+    "price_text": "$20",
+    "unit": "hour",
+    "in_stock": true
+   },
+   {
+    "name": "fishing permit",
+    "price": 15,
+    "price_text": "$15",
+    "unit": "year",
+    "in_stock": true
+   },
+   {
+    "name": "parking",
+    "price": 3,
+    "price_text": "$3",
+    "unit": "day",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "Maple Pond is 4 acres.",
+   "There are 3.2 miles of trails.",
+   "There is an off-leash dog area.",
+   "Kayaks are rented from the pond hut."
+  ]
+ },
+ "bank": {
+  "npc": "michael",
+  "title": "Ask me about the Bank",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "checking account fee",
+    "price": 5,
+    "price_text": "$5",
+    "unit": "month",
+    "in_stock": true
+   },
+   {
+    "name": "savings rate",
+    "price": 3.5,
+    "price_text": "3.5% APY",
+    "unit": "% APY",
+    "in_stock": true
+   },
+   {
+    "name": "outgoing wire",
+    "price": 25,
+    "price_text": "$25",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "cashier's cheque",
+    "price": 10,
+    "price_text": "$10",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "safe-deposit box",
+    "price": 60,
+    "price_text": "$60",
+    "unit": "year",
+    "in_stock": true
+   },
+   {
+    "name": "currency exchange fee",
+    "price": 2,
+    "price_text": "2%",
+    "unit": "%",
+    "in_stock": true
+   },
+   {
+    "name": "personal loan rate",
+    "price": 9.5,
+    "price_text": "9.5% APR",
+    "unit": "% APR",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The checking fee is waived with a $1,500 balance.",
+   "The savings rate is 3.5% APY.",
+   "Personal loans are 9.5% APR.",
+   "Currency exchange costs 2%."
+  ]
+ },
+ "office": {
+  "npc": "helen",
+  "title": "Ask me about the Tech Office",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "coworking day pass",
+    "price": 20,
+    "price_text": "$20",
+    "unit": "day",
+    "in_stock": true
+   },
+   {
+    "name": "desk",
+    "price": 250,
+    "price_text": "$250",
+    "unit": "month",
+    "in_stock": true
+   },
+   {
+    "name": "meeting room",
+    "price": 30,
+    "price_text": "$30",
+    "unit": "hour",
+    "in_stock": true
+   },
+   {
+    "name": "3D-printer time",
+    "price": 5,
+    "price_text": "$5",
+    "unit": "hour",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The Tech Office is a small software company with a coworking space.",
+   "There are 18 desks.",
+   "Helen Brooks is the software lead.",
+   "It is open 07:00-19:00."
+  ]
+ },
+ "theatre": {
+  "npc": "robert",
+  "title": "Ask me about the Theatre",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "adult ticket",
+    "price": 18,
+    "price_text": "$18",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "child ticket",
+    "price": 10,
+    "price_text": "$10",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "senior ticket",
+    "price": 12,
+    "price_text": "$12",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "popcorn",
+    "price": 6,
+    "price_text": "$6",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "season pass",
+    "price": 120,
+    "price_text": "$120",
+    "unit": "each",
+    "in_stock": false
+   }
+  ],
+  "notes": [
+   "The Theatre opened in 1931 as a cinema.",
+   "It became the community theatre in 1987.",
+   "It has 312 seats.",
+   "Popcorn is sold at the lobby counter."
+  ]
+ },
+ "police": {
+  "npc": "karen",
+  "title": "Ask me about the Police Station",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "police-clearance letter",
+    "price": 25,
+    "price_text": "$25",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "accident report copy",
+    "price": 10,
+    "price_text": "$10",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "fingerprinting",
+    "price": 20,
+    "price_text": "$20",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "bike registration",
+    "price": 0,
+    "price_text": "free",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "parking fine",
+    "price": 45,
+    "price_text": "$45",
+    "unit": "each",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The non-emergency number is 555-0142.",
+   "The station has 1 sergeant and 8 officers.",
+   "For emergencies call 911.",
+   "Bike registration is free."
+  ]
+ },
+ "school": {
+  "npc": "julie",
+  "title": "Ask me about the School",
+  "hours": "07:00-19:00",
+  "items": [
+   {
+    "name": "school lunch",
+    "price": 3.75,
+    "price_text": "$3.75",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "bus pass",
+    "price": 30,
+    "price_text": "$30",
+    "unit": "month",
+    "in_stock": true
+   },
+   {
+    "name": "yearbook",
+    "price": 35,
+    "price_text": "$35",
+    "unit": "each",
+    "in_stock": true
+   },
+   {
+    "name": "polo uniform shirt",
+    "price": 14,
+    "price_text": "$14",
+    "unit": "each",
+    "in_stock": true
+   }
+  ],
+  "notes": [
+   "The School has 640 students.",
+   "The school year starts on the first Monday of September.",
+   "The science fair is held each March.",
+   "The School combines elementary and high school."
+  ]
+ }
+}

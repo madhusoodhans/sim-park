@@ -1,0 +1,547 @@
+[
+ {
+  "id": "ev01_power_outage",
+  "title": "Power outage on Elm Street",
+  "description": "A transformer blows at dusk and Elm Street goes dark; the Caf\u00e9, the Supermarket and the Library lose power.",
+  "places": [
+   "cafe",
+   "supermarket",
+   "library"
+  ],
+  "involves_roles": [
+   "caf\u00e9 owner",
+   "store manager",
+   "head librarian",
+   "police officer"
+  ],
+  "stakes": "Frozen food could spoil and the Library's server may crash."
+ },
+ {
+  "id": "ev02_coffee_machine",
+  "title": "The Caf\u00e9 espresso machine breaks",
+  "description": "Cathy's espresso machine dies on a Saturday morning with a queue to the door.",
+  "places": [
+   "cafe",
+   "garage"
+  ],
+  "involves_roles": [
+   "caf\u00e9 owner",
+   "barista",
+   "mechanic",
+   "pastry chef"
+  ],
+  "stakes": "No lattes, no sales, and no money to pay Tim the $180 she owes."
+ },
+ {
+  "id": "ev03_trophy_missing",
+  "title": "The Gold Beaker trophy goes missing",
+  "description": "The Science Fair trophy vanishes from the School display case the night before the judging.",
+  "places": [
+   "school",
+   "police"
+  ],
+  "involves_roles": [
+   "school principal",
+   "science teacher",
+   "caretaker",
+   "community officer",
+   "student"
+  ],
+  "stakes": "The fair could be cancelled and a student may be wrongly blamed."
+ },
+ {
+  "id": "ev04_software_bug",
+  "title": "A release bug at the Tech Office",
+  "description": "A new release of the Library catalogue app deletes loan records; Rachel finds the bug, Ben pushed the change.",
+  "places": [
+   "office",
+   "library"
+  ],
+  "involves_roles": [
+   "software lead",
+   "junior developer",
+   "qa engineer",
+   "freelance developer"
+  ],
+  "stakes": "Ben could lose his internship and the Library loses its records."
+ },
+ {
+  "id": "ev05_road_works",
+  "title": "Road works on the main road",
+  "description": "Elm Street is dug up for pipes; the shuttle bus is rerouted and the Supermarket deliveries are late.",
+  "places": [
+   "supermarket",
+   "city_hall",
+   "park"
+  ],
+  "involves_roles": [
+   "shuttle driver",
+   "city clerk",
+   "store manager",
+   "events coordinator"
+  ],
+  "stakes": "Shops lose customers and deliveries are delayed."
+ },
+ {
+  "id": "ev06_flu_outbreak",
+  "title": "A winter flu spreads",
+  "description": "Three children in the School run a high fever and the Hospital runs low on medicine.",
+  "places": [
+   "hospital",
+   "school",
+   "homes"
+  ],
+  "involves_roles": [
+   "doctor",
+   "nurse",
+   "midwife",
+   "school principal"
+  ],
+  "stakes": "A shortage could turn a bad flu into a bigger outbreak."
+ },
+ {
+  "id": "ev07_price_dispute",
+  "title": "Supermarket price dispute",
+  "description": "A customer says the salmon fillet was charged above the shelf price; Janet comes to test the scales.",
+  "places": [
+   "supermarket",
+   "city_hall"
+  ],
+  "involves_roles": [
+   "trading standards inspector",
+   "store manager",
+   "butcher",
+   "announcer"
+  ],
+  "stakes": "A wrong scale means fines and a scandal for the store."
+ },
+ {
+  "id": "ev08_book_sale",
+  "title": "The Library book sale",
+  "description": "The first weekend of November: paperbacks sell for $1.00 and the Library hall is packed.",
+  "places": [
+   "library",
+   "park"
+  ],
+  "involves_roles": [
+   "head librarian",
+   "library assistant",
+   "retired teacher",
+   "events coordinator"
+  ],
+  "stakes": "A rare donated book may be sold by mistake."
+ },
+ {
+  "id": "ev09_pool_closed",
+  "title": "The Gym pool is closed",
+  "description": "The health inspector closes the 25-metre pool after a failed water test.",
+  "places": [
+   "gym",
+   "city_hall"
+  ],
+  "involves_roles": [
+   "gym owner",
+   "health inspector",
+   "swim coach",
+   "personal trainer"
+  ],
+  "stakes": "Swim lessons stop and the Gym loses income."
+ },
+ {
+  "id": "ev10_theatre_power_cut",
+  "title": "Power cut at the Theatre",
+  "description": "The lights go out ten minutes before curtain on a sold-out night of 312 seats.",
+  "places": [
+   "theatre",
+   "police"
+  ],
+  "involves_roles": [
+   "theatre manager",
+   "stage technician",
+   "musician",
+   "police officer"
+  ],
+  "stakes": "A panic could injure someone and the refund bill is large."
+ },
+ {
+  "id": "ev11_lost_dog",
+  "title": "A lost dog in the Park",
+  "description": "A golden retriever slips its leash at the off-leash dog area and runs for the road.",
+  "places": [
+   "park",
+   "police",
+   "homes"
+  ],
+  "involves_roles": [
+   "park ranger",
+   "groundskeeper",
+   "community officer",
+   "retired pilot"
+  ],
+  "stakes": "The dog could be hit on Elm Street and its owner is distraught."
+ },
+ {
+  "id": "ev12_parking_dispute",
+  "title": "Parking dispute at the Caf\u00e9",
+  "description": "Two neighbours argue over one parking space outside the Caf\u00e9 and call the Police Station.",
+  "places": [
+   "cafe",
+   "police",
+   "city_hall"
+  ],
+  "involves_roles": [
+   "caf\u00e9 owner",
+   "permits officer",
+   "police officer",
+   "barista"
+  ],
+  "stakes": "A $45 fine and a feud between neighbours."
+ },
+ {
+  "id": "ev13_budget_vote",
+  "title": "Council budget vote",
+  "description": "The city council votes on the $38 million budget; the Library and the Park both ask for more.",
+  "places": [
+   "city_hall",
+   "library",
+   "park"
+  ],
+  "involves_roles": [
+   "mayor",
+   "council secretary",
+   "city clerk",
+   "editor"
+  ],
+  "stakes": "A failed vote leaves the budget stuck until July."
+ },
+ {
+  "id": "ev14_gazette_scoop",
+  "title": "The Gazette prints a rumour",
+  "description": "The Gazette prints that the city budget is short of cash; Susan demands a correction.",
+  "places": [
+   "city_hall",
+   "bank"
+  ],
+  "involves_roles": [
+   "editor",
+   "reporter",
+   "mayor",
+   "bank manager"
+  ],
+  "stakes": "A rumour could cause residents to withdraw savings."
+ },
+ {
+  "id": "ev15_card_fraud",
+  "title": "Bank card-fraud alert",
+  "description": "The Bank sees strange card charges at the Supermarket; Oliver flags 14 accounts.",
+  "places": [
+   "bank",
+   "supermarket",
+   "police"
+  ],
+  "involves_roles": [
+   "compliance officer",
+   "bank manager",
+   "teller",
+   "police sergeant"
+  ],
+  "stakes": "Customers lose money and trust in the Bank."
+ },
+ {
+  "id": "ev16_garage_recall",
+  "title": "Garage recall notice",
+  "description": "A car maker recalls a brake part; the Garage has 22 cars to check this week.",
+  "places": [
+   "garage",
+   "bank"
+  ],
+  "involves_roles": [
+   "mechanic",
+   "apprentice mechanic",
+   "accountant"
+  ],
+  "stakes": "Delays could leave customers without a car."
+ },
+ {
+  "id": "ev17_bake_sale",
+  "title": "The School bake sale",
+  "description": "The School bake sale needs 40 trays of muffins and the oven at the Caf\u00e9 is booked.",
+  "places": [
+   "school",
+   "cafe",
+   "supermarket"
+  ],
+  "involves_roles": [
+   "teacher",
+   "pastry chef",
+   "student",
+   "store manager"
+  ],
+  "stakes": "The school bus fund could fall short."
+ },
+ {
+  "id": "ev18_park_concert",
+  "title": "Summer Concert in the Park",
+  "description": "The last Saturday of July: Leo plays by Maple Pond and the shelter is fully booked.",
+  "places": [
+   "park",
+   "theatre",
+   "restaurant"
+  ],
+  "involves_roles": [
+   "musician",
+   "park ranger",
+   "events coordinator",
+   "stage technician"
+  ],
+  "stakes": "Rain could cancel it and the food stalls lose a day of sales."
+ },
+ {
+  "id": "ev19_health_inspection",
+  "title": "Restaurant health inspection",
+  "description": "Greg finds a fridge at 8 degrees at the Restaurant and gives Paul three days to fix it.",
+  "places": [
+   "restaurant",
+   "city_hall"
+  ],
+  "involves_roles": [
+   "health inspector",
+   "restaurant owner",
+   "chef"
+  ],
+  "stakes": "A failed re-inspection closes the Restaurant."
+ },
+ {
+  "id": "ev20_freight_delay",
+  "title": "Supermarket delivery delay",
+  "description": "The produce truck is delayed and the Supermarket runs out of milk and eggs.",
+  "places": [
+   "supermarket",
+   "garage"
+  ],
+  "involves_roles": [
+   "store manager",
+   "foods buyer",
+   "mechanic"
+  ],
+  "stakes": "Prices spike and customers panic-buy."
+ },
+ {
+  "id": "ev21_tourist_arrival",
+  "title": "A stranger asks for the old Whitaker house",
+  "description": "A stranger with a locked suitcase arrives at the Restaurant and asks about the Whitaker farmhouse.",
+  "places": [
+   "restaurant",
+   "library",
+   "police"
+  ],
+  "involves_roles": [
+   "restaurant owner",
+   "reporter",
+   "records clerk",
+   "shuttle driver"
+  ],
+  "stakes": "The suitcase may hold something that upsets the town."
+ },
+ {
+  "id": "ev22_missing_page",
+  "title": "Someone asks for the missing record",
+  "description": "A visitor asks the Library for the 1952 incorporation file, but one page is missing.",
+  "places": [
+   "library",
+   "city_hall"
+  ],
+  "involves_roles": [
+   "head librarian",
+   "records clerk",
+   "library assistant",
+   "mayor"
+  ],
+  "stakes": "The page protects an old family secret; revealing it hurts the Mayor."
+ },
+ {
+  "id": "ev23_remembrance_day",
+  "title": "Storm remembrance evening",
+  "description": "On the anniversary of the Big Storm of 1996 the town gathers in the Park and names the volunteers.",
+  "places": [
+   "park",
+   "city_hall"
+  ],
+  "involves_roles": [
+   "park ranger",
+   "retired pilot",
+   "mayor",
+   "reporter"
+  ],
+  "stakes": "A retired volunteer may be too moved to speak."
+ },
+ {
+  "id": "ev24_love_letters",
+  "title": "Anonymous love letters",
+  "description": "Lily receives another anonymous letter at the Restaurant; the Gazette gossip column hints at who sent it.",
+  "places": [
+   "restaurant",
+   "cafe"
+  ],
+  "involves_roles": [
+   "waitress",
+   "lifestyle blogger",
+   "reporter",
+   "editor"
+  ],
+  "stakes": "A broken heart and a lost friendship."
+ },
+ {
+  "id": "ev25_oven_failure",
+  "title": "The Caf\u00e9 oven fails inspection",
+  "description": "Greg finds the Caf\u00e9 oven unsafe and gives Cathy a week to repair it.",
+  "places": [
+   "cafe",
+   "garage"
+  ],
+  "involves_roles": [
+   "health inspector",
+   "caf\u00e9 owner",
+   "pastry chef"
+  ],
+  "stakes": "No baking, no income, and no way to pay Tim."
+ },
+ {
+  "id": "ev26_debt_call",
+  "title": "Tim asks about the $180",
+  "description": "Tight on cash after repairs, Tim finally asks Cathy for the $180 for her staff's gym passes.",
+  "places": [
+   "gym",
+   "cafe"
+  ],
+  "involves_roles": [
+   "gym owner",
+   "caf\u00e9 owner",
+   "barista"
+  ],
+  "stakes": "A friendship could break or be saved."
+ },
+ {
+  "id": "ev27_permit_lottery",
+  "title": "Park permit lottery",
+  "description": "The Park has four picnic shelters for a holiday weekend and ten families apply.",
+  "places": [
+   "park",
+   "city_hall"
+  ],
+  "involves_roles": [
+   "permits officer",
+   "park ranger",
+   "city clerk"
+  ],
+  "stakes": "Favouritism would anger the families."
+ },
+ {
+  "id": "ev28_karaoke_night",
+  "title": "Open-mic night at the Restaurant",
+  "description": "Leo and three locals compete for a free dinner on open-mic night.",
+  "places": [
+   "restaurant",
+   "theatre"
+  ],
+  "involves_roles": [
+   "musician",
+   "restaurant owner",
+   "waitress"
+  ],
+  "stakes": "A fight over the judging could close the night for good."
+ },
+ {
+  "id": "ev29_clock_stops",
+  "title": "The City Hall clock stops at noon",
+  "description": "The tower clock stops, and Ben offers to repair it alone.",
+  "places": [
+   "city_hall",
+   "office"
+  ],
+  "involves_roles": [
+   "junior developer",
+   "software lead",
+   "city clerk"
+  ],
+  "stakes": "An unsupervised repair could break the clock for good."
+ },
+ {
+  "id": "ev30_scoreboard_bug",
+  "title": "The School scoreboard shows wrong scores",
+  "description": "The new School scoreboard app shows the wrong score at the basketball game and the crowd boos.",
+  "places": [
+   "school",
+   "office"
+  ],
+  "involves_roles": [
+   "freelance developer",
+   "caretaker",
+   "principal",
+   "software lead"
+  ],
+  "stakes": "A contract with the Tech Office could be lost."
+ },
+ {
+  "id": "ev31_cellar_meeting",
+  "title": "Late-night meeting at the Restaurant",
+  "description": "Lights are on at the Restaurant long after closing; Paul says it is only the cleaners.",
+  "places": [
+   "restaurant",
+   "police"
+  ],
+  "involves_roles": [
+   "restaurant owner",
+   "night officer",
+   "police sergeant"
+  ],
+  "stakes": "A secret deal may be exposed."
+ },
+ {
+  "id": "ev32_lost_teen",
+  "title": "Mia does not come home",
+  "description": "Mia is not at the School office after her errands; the town searches until dusk.",
+  "places": [
+   "homes",
+   "school",
+   "park"
+  ],
+  "involves_roles": [
+   "student",
+   "community officer",
+   "principal",
+   "midwife"
+  ],
+  "stakes": "The search may expose a family secret."
+ },
+ {
+  "id": "ev33_founders_day",
+  "title": "Founders' Day speech",
+  "description": "Susan must give a speech about the Whitaker brothers, but Richard wants to correct the date.",
+  "places": [
+   "city_hall",
+   "library"
+  ],
+  "involves_roles": [
+   "mayor",
+   "head librarian",
+   "council secretary"
+  ],
+  "stakes": "A historical error could embarrass the Mayor in public."
+ },
+ {
+  "id": "ev34_loan_audit",
+  "title": "Surprise audit at the Bank",
+  "description": "Oliver announces a full audit of the Bank's loans for the quarter.",
+  "places": [
+   "bank"
+  ],
+  "involves_roles": [
+   "compliance officer",
+   "bank manager",
+   "accountant",
+   "teller"
+  ],
+  "stakes": "Michael's undeclared loan to his brother may come to light."
+ }
+]

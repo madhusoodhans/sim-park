@@ -1,0 +1,61 @@
+day,entry_id,customer,type,direction,amount_usd
+1,B001,Carl Dixon,deposit,in,2500
+1,B002,Tim Baker,deposit,in,350
+1,B003,Richard Coleman,deposit,in,200
+2,B004,Maria Santos,cashier cheque fee,out,10
+2,B005,Maria Santos,deposit,in,1200
+3,B006,Laura Mitchell,deposit,in,200
+3,B007,Laura Mitchell,wire fee,out,25
+4,B008,Rebecca Doyle,deposit,in,350
+4,B009,Olivia Price,deposit,in,500
+5,B010,Emma Collins,deposit,in,500
+5,B011,Laura Mitchell,cashier cheque fee,out,10
+6,B012,Monica Hayes,withdrawal,out,100
+6,B013,Jessica Lane,interest,in,14
+7,B014,Leo Grant,deposit,in,2500
+7,B015,Lucy Hunt,interest,in,11
+8,B016,Joshua Reed,withdrawal,out,600
+8,B017,Cathy Morgan,deposit,in,500
+9,B018,Sarah Kelly,deposit,in,350
+9,B019,Olivia Price,deposit,in,200
+10,B020,Danny Brown,wire fee,out,25
+10,B021,Lily Henderson,wire fee,out,25
+11,B022,Richard Coleman,deposit,in,2500
+11,B023,Lily Henderson,cashier cheque fee,out,10
+12,B024,Leo Grant,wire fee,out,25
+12,B025,Robert Hill,cashier cheque fee,out,10
+13,B026,Laura Mitchell,deposit,in,500
+13,B027,Richard Coleman,wire fee,out,25
+14,B028,Michael Price,interest,in,11
+14,B029,Nancy Gray,wire fee,out,25
+15,B030,Tim Baker,interest,in,26
+15,B031,Rachel Evans,withdrawal,out,400
+16,B032,George Allen,interest,in,39
+16,B033,Richard Coleman,deposit,in,800
+17,B034,Rebecca Doyle,wire fee,out,25
+17,B035,Paul Henderson,deposit,in,2500
+18,B036,Tim Baker,deposit,in,2500
+18,B037,Jessica Lane,withdrawal,out,100
+19,B038,Rachel Evans,interest,in,21
+19,B039,Steve Murphy,withdrawal,out,100
+20,B040,Rachel Evans,deposit,in,200
+20,B041,Maria Santos,deposit,in,200
+21,B042,Anna Wright,withdrawal,out,100
+21,B043,Donna Fisher,withdrawal,out,600
+22,B044,Sarah Kelly,wire fee,out,25
+22,B045,Nick Parker,deposit,in,200
+23,B046,Ryan Stark,deposit,in,2500
+23,B047,Carl Dixon,wire fee,out,25
+24,B048,Tim Baker,deposit,in,500
+24,B049,Emma Collins,deposit,in,1200
+25,B050,Maria Santos,interest,in,29
+25,B051,Danny Brown,deposit,in,500
+26,B052,Cathy Morgan,deposit,in,1200
+26,B053,Richard Coleman,deposit,in,2500
+27,B054,Robert Hill,deposit,in,200
+27,B055,Julie Adams,withdrawal,out,300
+28,B056,Steve Murphy,interest,in,12
+28,B057,Danny Brown,cashier cheque fee,out,10
+29,B058,Leo Grant,withdrawal,out,600
+29,B059,Robert Hill,cashier cheque fee,out,10
+30,B060,Rebecca Doyle,wire fee,out,25

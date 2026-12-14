@@ -1,0 +1,51 @@
+day,permit,customer,units,fee_usd,paid
+2,kayak rental,Cathy Morgan,4,80,no
+2,picnic shelter,Rebecca Doyle,3,120,no
+2,fishing permit,Michael Price,1,15,yes
+3,kayak rental,Mark Thompson,1,20,no
+5,kayak rental,Jessica Lane,1,20,yes
+5,picnic shelter,Paul Henderson,1,40,yes
+6,picnic shelter,Kevin Ward,3,120,yes
+6,kayak rental,Danny Brown,1,20,yes
+6,fishing permit,Maria Santos,1,15,yes
+7,parking,Carl Dixon,5,15,yes
+7,parking,Maria Santos,4,12,yes
+7,fishing permit,Danny Brown,1,15,yes
+7,picnic shelter,Anna Wright,2,80,no
+7,parking,Kevin Ward,5,15,yes
+9,kayak rental,Robert Hill,4,80,yes
+9,parking,Nancy Gray,3,9,yes
+10,picnic shelter,Nina Wells,3,120,yes
+10,kayak rental,Donna Fisher,4,80,yes
+10,picnic shelter,Danny Brown,3,120,yes
+10,parking,Richard Coleman,3,9,yes
+12,kayak rental,Cathy Morgan,3,60,yes
+12,picnic shelter,Tim Baker,2,80,yes
+12,parking,Michael Price,2,6,no
+12,picnic shelter,Mark Thompson,3,120,yes
+13,picnic shelter,Jessica Lane,1,40,yes
+13,parking,Monica Hayes,3,9,yes
+14,picnic shelter,Cathy Morgan,2,80,no
+14,kayak rental,Hannah Reed,1,20,no
+16,fishing permit,Nancy Gray,1,15,yes
+17,kayak rental,Tim Baker,2,40,yes
+17,picnic shelter,Laura Mitchell,1,40,yes
+17,picnic shelter,Carl Dixon,3,120,yes
+18,parking,Cathy Morgan,5,15,yes
+18,picnic shelter,Laura Mitchell,3,120,yes
+19,kayak rental,Donna Fisher,4,80,yes
+22,kayak rental,Karen Walsh,2,40,no
+22,parking,Nina Wells,2,6,yes
+22,parking,George Allen,4,12,no
+23,kayak rental,Olivia Price,1,20,no
+23,parking,John Carter,4,12,yes
+24,kayak rental,Leo Grant,2,40,no
+25,parking,Diana Shaw,2,6,no
+26,kayak rental,Maria Santos,2,40,yes
+26,fishing permit,Ryan Stark,1,15,no
+26,picnic shelter,Leo Grant,2,80,yes
+27,kayak rental,Frank Mason,3,60,no
+27,fishing permit,Frank Mason,1,15,yes
+29,kayak rental,Robert Hill,2,40,yes
+29,parking,Rebecca Doyle,1,3,yes
+30,parking,Anna Wright,5,15,yes

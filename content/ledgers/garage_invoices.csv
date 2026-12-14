@@ -1,0 +1,46 @@
+invoice_id,customer,service,qty,unit_price,status
+INV001,Hannah Reed,diagnostic check,1,80,paid
+INV002,Nancy Gray,oil change,1,49.99,paid
+INV003,Dennis Clark,car battery,1,140,pending
+INV004,Nina Wells,brake pads (per axle),1,180,paid
+INV005,Michael Price,wheel alignment,1,90,cancelled
+INV006,Kevin Ward,labour (hours),3,95,paid
+INV007,Monica Hayes,tyre rotation,1,25,cancelled
+INV008,Frank Mason,tyre rotation,1,25,paid
+INV009,Paul Henderson,labour (hours),3,95,cancelled
+INV010,Steve Murphy,labour (hours),4,95,pending
+INV011,Cathy Morgan,brake pads (per axle),1,180,pending
+INV012,Sarah Kelly,diagnostic check,2,80,cancelled
+INV013,Dennis Clark,brake pads (per axle),1,180,cancelled
+INV014,Richard Coleman,labour (hours),4,95,paid
+INV015,Leo Grant,labour (hours),5,95,paid
+INV016,Tim Baker,diagnostic check,1,80,paid
+INV017,Karen Walsh,tyre rotation,1,25,pending
+INV018,Ben Cooper,wheel alignment,2,90,paid
+INV019,Nick Parker,car battery,2,140,cancelled
+INV020,Karen Walsh,wheel alignment,1,90,paid
+INV021,Carl Dixon,state inspection,1,35,pending
+INV022,Kevin Ward,labour (hours),1,95,paid
+INV023,Laura Mitchell,diagnostic check,1,80,paid
+INV024,Hannah Reed,car battery,2,140,paid
+INV025,Laura Mitchell,state inspection,1,35,pending
+INV026,Kevin Ward,tyre rotation,2,25,pending
+INV027,Donna Fisher,tyre rotation,1,25,paid
+INV028,Olivia Price,wheel alignment,1,90,pending
+INV029,Anna Wright,state inspection,1,35,paid
+INV030,Nick Parker,diagnostic check,1,80,paid
+INV031,Olivia Price,diagnostic check,2,80,paid
+INV032,Ben Cooper,brake pads (per axle),1,180,cancelled
+INV033,Rebecca Doyle,state inspection,1,35,pending
+INV034,Nancy Gray,brake pads (per axle),1,180,pending
+INV035,Carl Dixon,state inspection,1,35,cancelled
+INV036,Rebecca Doyle,oil change,1,49.99,pending
+INV037,Ryan Stark,wheel alignment,1,90,paid
+INV038,Paul Henderson,oil change,1,49.99,paid
+INV039,Donna Fisher,oil change,1,49.99,paid
+INV040,Monica Hayes,diagnostic check,1,80,cancelled
+INV041,George Allen,state inspection,1,35,pending
+INV042,Lucy Hunt,brake pads (per axle),2,180,cancelled
+INV043,Karen Walsh,labour (hours),5,95,cancelled
+INV044,Steve Murphy,wheel alignment,1,90,paid
+INV045,Maria Santos,brake pads (per axle),1,180,pending
