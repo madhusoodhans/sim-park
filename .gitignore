@@ -1,0 +1,19 @@
+# runtime state
+data/
+logs/
+.venv/
+__pycache__/
+calib/data/
+# Hermes install, profiles and per-NPC state (contains .env / auth files)
+hermes/
+# vLLM-SR stack state and downloaded router models
+router/.vllm-sr/
+router/models/
+# UI
+ui/node_modules/
+ui/.access-key
+# local tools
+bin/
+# vLLM-SR bench state (contains service tokens)
+router/.sr-bench/
+.venv-sr/

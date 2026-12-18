@@ -1,0 +1,156 @@
+{
+ "name": "Sim Park",
+ "start_day": 1,
+ "places": [
+  {
+   "id": "cafe",
+   "name": "Caf\u00e9",
+   "kind": "shop",
+   "x": 20,
+   "y": 20,
+   "w": 150,
+   "h": 140,
+   "description": "A cosy corner caf\u00e9 with a pastry case, an espresso bar and a few small tables."
+  },
+  {
+   "id": "supermarket",
+   "name": "Supermarket",
+   "kind": "shop",
+   "x": 190,
+   "y": 20,
+   "w": 260,
+   "h": 160,
+   "description": "A big supermarket with 12 checkout lanes, a deli counter and a wall of aisles."
+  },
+  {
+   "id": "city_hall",
+   "name": "City Hall",
+   "kind": "civic",
+   "x": 470,
+   "y": 20,
+   "w": 200,
+   "h": 160,
+   "description": "Brick municipal building with the mayor's office, the city clerk's counter and the council chamber."
+  },
+  {
+   "id": "library",
+   "name": "Library",
+   "kind": "civic",
+   "x": 690,
+   "y": 20,
+   "w": 150,
+   "h": 140,
+   "description": "Quiet public library with reading rooms, a records room and a locked local-history cabinet."
+  },
+  {
+   "id": "hospital",
+   "name": "Hospital",
+   "kind": "civic",
+   "x": 860,
+   "y": 20,
+   "w": 120,
+   "h": 140,
+   "description": "Sixty-bed hospital with an urgent-care desk, an emergency room and a pharmacy."
+  },
+  {
+   "id": "gym",
+   "name": "Gym",
+   "kind": "industry",
+   "x": 20,
+   "y": 220,
+   "w": 200,
+   "h": 170,
+   "description": "Fitness centre with a 25-metre pool, forty machines and a group-class studio."
+  },
+  {
+   "id": "garage",
+   "name": "Auto Garage",
+   "kind": "industry",
+   "x": 240,
+   "y": 220,
+   "w": 150,
+   "h": 150,
+   "description": "Family-run garage with three service bays and a wall of tools."
+  },
+  {
+   "id": "office",
+   "name": "Tech Office",
+   "kind": "industry",
+   "x": 410,
+   "y": 220,
+   "w": 170,
+   "h": 150,
+   "description": "Small software company and coworking space with 18 desks and a 3D printer."
+  },
+  {
+   "id": "bank",
+   "name": "Bank",
+   "kind": "civic",
+   "x": 600,
+   "y": 220,
+   "w": 170,
+   "h": 150,
+   "description": "Local bank branch with a teller line, a currency exchange window and a loan office."
+  },
+  {
+   "id": "restaurant",
+   "name": "Restaurant",
+   "kind": "shop",
+   "x": 790,
+   "y": 220,
+   "w": 190,
+   "h": 170,
+   "description": "Family restaurant with 48 seats, an open kitchen and a back office."
+  },
+  {
+   "id": "school",
+   "name": "School",
+   "kind": "civic",
+   "x": 20,
+   "y": 430,
+   "w": 300,
+   "h": 240,
+   "description": "Combined elementary and high school with 640 students, a science lab and sports fields."
+  },
+  {
+   "id": "homes",
+   "name": "Homes",
+   "kind": "homes",
+   "x": 340,
+   "y": 580,
+   "w": 160,
+   "h": 100,
+   "description": "A tree-lined street of houses and townhouses where most residents live."
+  },
+  {
+   "id": "police",
+   "name": "Police Station",
+   "kind": "civic",
+   "x": 340,
+   "y": 430,
+   "w": 160,
+   "h": 130,
+   "description": "Police station with a front desk, two holding rooms and a dispatch office."
+  },
+  {
+   "id": "park",
+   "name": "Park",
+   "kind": "landmark",
+   "x": 520,
+   "y": 430,
+   "w": 320,
+   "h": 250,
+   "description": "Sim Park Park with Maple Pond, 3.2 miles of trails, a picnic shelter and a ranger booth."
+  },
+  {
+   "id": "theatre",
+   "name": "Theatre",
+   "kind": "landmark",
+   "x": 860,
+   "y": 450,
+   "w": 120,
+   "h": 200,
+   "description": "Historic 312-seat theatre, a cinema until 1987, now the community stage."
+  }
+ ]
+}

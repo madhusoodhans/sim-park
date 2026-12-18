@@ -1,0 +1,338 @@
+[
+ {
+  "id": "kq01",
+  "npc": "cathy",
+  "question": "How much is a latte?",
+  "answer_key": "4.50|4.5"
+ },
+ {
+  "id": "kq02",
+  "npc": "cathy",
+  "question": "What does a cappuccino cost?",
+  "answer_key": "4.25"
+ },
+ {
+  "id": "kq03",
+  "npc": "cathy",
+  "question": "How much is a turkey sandwich?",
+  "answer_key": "8.50|8.5"
+ },
+ {
+  "id": "kq04",
+  "npc": "cathy",
+  "question": "What year did the Café open?",
+  "answer_key": "2009"
+ },
+ {
+  "id": "kq05",
+  "npc": "dennis",
+  "question": "How much is a gallon of milk?",
+  "answer_key": "3.89"
+ },
+ {
+  "id": "kq06",
+  "npc": "dennis",
+  "question": "What do eggs cost per dozen?",
+  "answer_key": "3.49"
+ },
+ {
+  "id": "kq07",
+  "npc": "dennis",
+  "question": "How much is a pound of chicken breast?",
+  "answer_key": "4.99"
+ },
+ {
+  "id": "kq08",
+  "npc": "dennis",
+  "question": "How many checkout lanes do you have?",
+  "answer_key": "12|twelve"
+ },
+ {
+  "id": "kq09",
+  "npc": "laura",
+  "question": "How much is an annual parking permit?",
+  "answer_key": "60"
+ },
+ {
+  "id": "kq10",
+  "npc": "laura",
+  "question": "What does a dog licence cost?",
+  "answer_key": "25"
+ },
+ {
+  "id": "kq11",
+  "npc": "laura",
+  "question": "How much is a building permit?",
+  "answer_key": "120"
+ },
+ {
+  "id": "kq12",
+  "npc": "laura",
+  "question": "What day does the city council meet?",
+  "answer_key": "Tuesday"
+ },
+ {
+  "id": "kq13",
+  "npc": "richard",
+  "question": "How much is the late fee per day?",
+  "answer_key": "0.25|25 cents"
+ },
+ {
+  "id": "kq14",
+  "npc": "richard",
+  "question": "How much does printing cost per page?",
+  "answer_key": "0.15|15 cents"
+ },
+ {
+  "id": "kq15",
+  "npc": "richard",
+  "question": "How much is the meeting room per hour?",
+  "answer_key": "10"
+ },
+ {
+  "id": "kq16",
+  "npc": "richard",
+  "question": "How many items does the Library hold?",
+  "answer_key": "52000|52,000"
+ },
+ {
+  "id": "kq17",
+  "npc": "monica",
+  "question": "How much is a flu shot?",
+  "answer_key": "30"
+ },
+ {
+  "id": "kq18",
+  "npc": "monica",
+  "question": "What is the emergency room copay?",
+  "answer_key": "150"
+ },
+ {
+  "id": "kq19",
+  "npc": "monica",
+  "question": "How much is a GP visit?",
+  "answer_key": "40"
+ },
+ {
+  "id": "kq20",
+  "npc": "monica",
+  "question": "How many beds does the Hospital have?",
+  "answer_key": "60"
+ },
+ {
+  "id": "kq21",
+  "npc": "tim",
+  "question": "How much is a monthly membership?",
+  "answer_key": "39"
+ },
+ {
+  "id": "kq22",
+  "npc": "tim",
+  "question": "What does a day pass cost?",
+  "answer_key": "12"
+ },
+ {
+  "id": "kq23",
+  "npc": "tim",
+  "question": "How much is a child swim lesson?",
+  "answer_key": "20"
+ },
+ {
+  "id": "kq24",
+  "npc": "tim",
+  "question": "How long is the pool, in metres?",
+  "answer_key": "25"
+ },
+ {
+  "id": "kq25",
+  "npc": "joshua",
+  "question": "How much is an oil change?",
+  "answer_key": "49.99"
+ },
+ {
+  "id": "kq26",
+  "npc": "joshua",
+  "question": "What does a state inspection cost?",
+  "answer_key": "35"
+ },
+ {
+  "id": "kq27",
+  "npc": "joshua",
+  "question": "How much is labour per hour?",
+  "answer_key": "95"
+ },
+ {
+  "id": "kq28",
+  "npc": "joshua",
+  "question": "How much is a wheel alignment?",
+  "answer_key": "90"
+ },
+ {
+  "id": "kq29",
+  "npc": "paul",
+  "question": "How much is the burger?",
+  "answer_key": "14"
+ },
+ {
+  "id": "kq30",
+  "npc": "paul",
+  "question": "What does the steak cost?",
+  "answer_key": "29"
+ },
+ {
+  "id": "kq31",
+  "npc": "paul",
+  "question": "How much is a kids' meal?",
+  "answer_key": "7"
+ },
+ {
+  "id": "kq32",
+  "npc": "paul",
+  "question": "How many seats does the Restaurant have?",
+  "answer_key": "48"
+ },
+ {
+  "id": "kq33",
+  "npc": "ryan",
+  "question": "How much is parking per day?",
+  "answer_key": "3"
+ },
+ {
+  "id": "kq34",
+  "npc": "ryan",
+  "question": "How much does a kayak rental cost per hour?",
+  "answer_key": "20"
+ },
+ {
+  "id": "kq35",
+  "npc": "ryan",
+  "question": "How much is the picnic shelter per day?",
+  "answer_key": "40"
+ },
+ {
+  "id": "kq36",
+  "npc": "ryan",
+  "question": "How many miles of trails are there?",
+  "answer_key": "3.2"
+ },
+ {
+  "id": "kq37",
+  "npc": "michael",
+  "question": "What is the savings rate?",
+  "answer_key": "3.5"
+ },
+ {
+  "id": "kq38",
+  "npc": "michael",
+  "question": "How much is an outgoing wire?",
+  "answer_key": "25"
+ },
+ {
+  "id": "kq39",
+  "npc": "michael",
+  "question": "How much is a safe-deposit box per year?",
+  "answer_key": "60"
+ },
+ {
+  "id": "kq40",
+  "npc": "michael",
+  "question": "What balance waives the checking fee?",
+  "answer_key": "1500|1,500"
+ },
+ {
+  "id": "kq41",
+  "npc": "helen",
+  "question": "How much is a coworking day pass?",
+  "answer_key": "20"
+ },
+ {
+  "id": "kq42",
+  "npc": "helen",
+  "question": "What does a desk cost per month?",
+  "answer_key": "250"
+ },
+ {
+  "id": "kq43",
+  "npc": "helen",
+  "question": "How much is the meeting room per hour?",
+  "answer_key": "30"
+ },
+ {
+  "id": "kq44",
+  "npc": "helen",
+  "question": "How many desks are there?",
+  "answer_key": "18"
+ },
+ {
+  "id": "kq45",
+  "npc": "robert",
+  "question": "How much is an adult ticket?",
+  "answer_key": "18"
+ },
+ {
+  "id": "kq46",
+  "npc": "robert",
+  "question": "What does a senior ticket cost?",
+  "answer_key": "12"
+ },
+ {
+  "id": "kq47",
+  "npc": "robert",
+  "question": "How much is popcorn?",
+  "answer_key": "6"
+ },
+ {
+  "id": "kq48",
+  "npc": "robert",
+  "question": "How many seats does the Theatre have?",
+  "answer_key": "312"
+ },
+ {
+  "id": "kq49",
+  "npc": "karen",
+  "question": "How much is a police-clearance letter?",
+  "answer_key": "25"
+ },
+ {
+  "id": "kq50",
+  "npc": "karen",
+  "question": "What is the fine for parking?",
+  "answer_key": "45"
+ },
+ {
+  "id": "kq51",
+  "npc": "karen",
+  "question": "What is the non-emergency number?",
+  "answer_key": "555-0142|555 0142"
+ },
+ {
+  "id": "kq52",
+  "npc": "karen",
+  "question": "How much does fingerprinting cost?",
+  "answer_key": "20"
+ },
+ {
+  "id": "kq53",
+  "npc": "julie",
+  "question": "How much is a school lunch?",
+  "answer_key": "3.75"
+ },
+ {
+  "id": "kq54",
+  "npc": "julie",
+  "question": "How much is the monthly bus pass?",
+  "answer_key": "30"
+ },
+ {
+  "id": "kq55",
+  "npc": "julie",
+  "question": "How much is the yearbook?",
+  "answer_key": "35"
+ },
+ {
+  "id": "kq56",
+  "npc": "julie",
+  "question": "How many students attend the School?",
+  "answer_key": "640"
+ }
+]

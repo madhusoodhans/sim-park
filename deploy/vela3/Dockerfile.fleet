@@ -1,0 +1,4 @@
+# fleet-vela3: fc-vela3 + flash-linear-attention (Triton kernels for the gated-delta-rule layers; same version as the
+# d3-ultra image on this host). Without it transformers falls back to slow reference PyTorch and long inputs hog the GPU.
+FROM fc-vela3:latest
+RUN pip install --no-cache-dir "flash-linear-attention==0.5.2"

@@ -1,0 +1,63 @@
+version: v0.5
+listeners:
+- name: http-8899
+  address: 0.0.0.0
+  port: 8899
+  timeout: 600s
+  apis:
+    chat_completions: {}
+    systemone:
+      models: []
+      schema: vllm-sr/4.0
+providers:
+  defaults:
+    model: qwen4-35b-a3b
+  models:
+  - name: qwen4-35b-a3b
+    provider_model_id: qwen4-35b-a3b
+    description: 'Big NPC brain: Qwen4-35B-A3B FP8 + MTP on vLLM (GPU, container fleet-qwen4)'
+    backend_refs:
+    - name: qwen4-35b-a3b
+      endpoint: fleet-qwen4:8000
+      protocol: http
+      provider: vllm
+      weight: 100
+  - name: vllm-sr/d3-gpu
+    provider_model_id: vllm-sr/vela3.1-pico-150m
+    description: 'Town judge + routing signals: vela3.1-pico-150m decisions on GPU (container fleet-pico)'
+    backend_refs:
+    - name: vllm-sr/d3-gpu
+      endpoint: fleet-pico:8000
+      protocol: http
+      provider: systemone-compatible
+      weight: 100
+    api_format: systemone
+    schema: vllm-sr/4.0
+  - name: vllm-sr/vela-cpu
+    description: 'Town guard: vela3.1-fast guard on CPU (pico-150m guard was a coin flip: 50% catch, 50% false blocks)'
+    deployment: vela-cpu
+    api_format: systemone
+global:
+  model_catalog:
+    deployments:
+      pico-gpu:
+        provider: systemone
+        endpoint: http://fleet-pico:8000/v1/decisions
+        model: vllm-sr/vela3.1-pico-150m
+        schema: vllm-sr/4.0
+        timeout_ms: 3000
+      vela-cpu:
+        artifact: vllm-sr/vela3.1-fast
+        revision: 0ed6ed301fbbf0c312f11a13ad17e3a6f8887262
+        provider: model_runtime
+        device: cpu
+        routing_view:
+          max_tokens: 384
+          head_share: 0.3
+        max_num_seqs: 16
+        batch_window_ms: 4
+    system:
+      decision_model:
+        deployment: pico-gpu
+recipes: []
+entrypoints: []

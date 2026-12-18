@@ -1,0 +1,91 @@
+day,item,qty,unit_price,channel
+1,latte,26,4.5,dine-in
+1,iced tea,16,3.25,delivery
+1,turkey sandwich,19,8.5,takeaway
+2,blueberry muffin,55,3.5,takeaway
+2,croissant,66,3.75,takeaway
+2,cappuccino,53,4.25,takeaway
+3,iced tea,56,3.25,dine-in
+3,turkey sandwich,13,8.5,takeaway
+3,blueberry muffin,45,3.5,dine-in
+4,iced tea,67,3.25,dine-in
+4,drip coffee,36,3.0,dine-in
+4,cinnamon roll,20,4.0,dine-in
+5,turkey sandwich,53,8.5,delivery
+5,croissant,36,3.75,dine-in
+5,drip coffee,9,3.0,dine-in
+6,blueberry muffin,26,3.5,delivery
+6,cappuccino,57,4.25,takeaway
+6,cinnamon roll,38,4.0,takeaway
+7,turkey sandwich,11,8.5,dine-in
+7,drip coffee,13,3.0,delivery
+7,croissant,70,3.75,delivery
+8,turkey sandwich,60,8.5,takeaway
+8,cappuccino,52,4.25,takeaway
+8,cinnamon roll,42,4.0,dine-in
+9,iced tea,57,3.25,dine-in
+9,blueberry muffin,54,3.5,delivery
+9,turkey sandwich,35,8.5,takeaway
+10,blueberry muffin,16,3.5,dine-in
+10,cappuccino,27,4.25,delivery
+10,cinnamon roll,46,4.0,takeaway
+11,latte,19,4.5,takeaway
+11,turkey sandwich,20,8.5,dine-in
+11,croissant,27,3.75,takeaway
+12,cinnamon roll,27,4.0,takeaway
+12,drip coffee,44,3.0,takeaway
+12,cappuccino,12,4.25,takeaway
+13,blueberry muffin,59,3.5,takeaway
+13,turkey sandwich,16,8.5,takeaway
+13,iced tea,14,3.25,dine-in
+14,drip coffee,13,3.0,takeaway
+14,blueberry muffin,37,3.5,takeaway
+14,iced tea,49,3.25,takeaway
+15,croissant,10,3.75,takeaway
+15,latte,39,4.5,takeaway
+15,cappuccino,16,4.25,dine-in
+16,croissant,37,3.75,takeaway
+16,turkey sandwich,56,8.5,dine-in
+16,blueberry muffin,38,3.5,takeaway
+17,blueberry muffin,65,3.5,dine-in
+17,croissant,14,3.75,takeaway
+17,cappuccino,68,4.25,takeaway
+18,blueberry muffin,43,3.5,dine-in
+18,latte,36,4.5,takeaway
+18,drip coffee,48,3.0,delivery
+19,croissant,40,3.75,delivery
+19,blueberry muffin,37,3.5,takeaway
+19,latte,44,4.5,delivery
+20,cappuccino,70,4.25,takeaway
+20,iced tea,8,3.25,dine-in
+20,blueberry muffin,25,3.5,delivery
+21,iced tea,29,3.25,dine-in
+21,drip coffee,41,3.0,takeaway
+21,turkey sandwich,52,8.5,dine-in
+22,croissant,32,3.75,dine-in
+22,turkey sandwich,41,8.5,takeaway
+22,iced tea,34,3.25,takeaway
+23,turkey sandwich,41,8.5,dine-in
+23,cinnamon roll,46,4.0,delivery
+23,iced tea,18,3.25,takeaway
+24,cappuccino,50,4.25,dine-in
+24,croissant,25,3.75,dine-in
+24,drip coffee,17,3.0,takeaway
+25,cinnamon roll,27,4.0,dine-in
+25,latte,46,4.5,dine-in
+25,iced tea,34,3.25,dine-in
+26,drip coffee,35,3.0,takeaway
+26,latte,23,4.5,dine-in
+26,croissant,45,3.75,takeaway
+27,cappuccino,28,4.25,delivery
+27,cinnamon roll,25,4.0,dine-in
+27,latte,29,4.5,dine-in
+28,blueberry muffin,52,3.5,dine-in
+28,cinnamon roll,52,4.0,delivery
+28,cappuccino,46,4.25,takeaway
+29,latte,15,4.5,takeaway
+29,cinnamon roll,27,4.0,delivery
+29,croissant,46,3.75,takeaway
+30,cappuccino,47,4.25,dine-in
+30,blueberry muffin,34,3.5,dine-in
+30,croissant,50,3.75,takeaway

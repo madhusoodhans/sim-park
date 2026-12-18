@@ -1,0 +1,91 @@
+day,item,qty,unit_price
+1,rice (5 lb),147,6.49
+1,apples (lb),130,1.79
+1,salmon fillet (lb),92,11.99
+2,chicken breast (lb),95,4.99
+2,apples (lb),80,1.79
+2,bread loaf,135,2.99
+3,apples (lb),129,1.79
+3,milk (gallon),149,3.89
+3,chicken breast (lb),179,4.99
+4,apples (lb),200,1.79
+4,chicken breast (lb),151,4.99
+4,bread loaf,170,2.99
+5,bread loaf,41,2.99
+5,apples (lb),76,1.79
+5,eggs (dozen),149,3.49
+6,salmon fillet (lb),152,11.99
+6,rice (5 lb),26,6.49
+6,bread loaf,21,2.99
+7,apples (lb),97,1.79
+7,milk (gallon),144,3.89
+7,bananas (lb),26,0.59
+8,salmon fillet (lb),115,11.99
+8,bread loaf,114,2.99
+8,bananas (lb),44,0.59
+9,eggs (dozen),46,3.49
+9,bananas (lb),56,0.59
+9,rice (5 lb),91,6.49
+10,coffee beans (12 oz),27,8.99
+10,eggs (dozen),54,3.49
+10,apples (lb),102,1.79
+11,milk (gallon),91,3.89
+11,bread loaf,162,2.99
+11,chicken breast (lb),130,4.99
+12,chicken breast (lb),143,4.99
+12,milk (gallon),169,3.89
+12,apples (lb),184,1.79
+13,bananas (lb),41,0.59
+13,coffee beans (12 oz),154,8.99
+13,eggs (dozen),91,3.49
+14,rice (5 lb),187,6.49
+14,salmon fillet (lb),93,11.99
+14,apples (lb),32,1.79
+15,apples (lb),160,1.79
+15,milk (gallon),85,3.89
+15,bananas (lb),52,0.59
+16,salmon fillet (lb),129,11.99
+16,chicken breast (lb),20,4.99
+16,coffee beans (12 oz),85,8.99
+17,salmon fillet (lb),21,11.99
+17,apples (lb),179,1.79
+17,bread loaf,199,2.99
+18,eggs (dozen),131,3.49
+18,bananas (lb),114,0.59
+18,milk (gallon),51,3.89
+19,apples (lb),200,1.79
+19,milk (gallon),74,3.89
+19,rice (5 lb),193,6.49
+20,salmon fillet (lb),95,11.99
+20,coffee beans (12 oz),133,8.99
+20,milk (gallon),114,3.89
+21,bananas (lb),131,0.59
+21,rice (5 lb),58,6.49
+21,milk (gallon),139,3.89
+22,salmon fillet (lb),192,11.99
+22,eggs (dozen),53,3.49
+22,rice (5 lb),52,6.49
+23,coffee beans (12 oz),126,8.99
+23,milk (gallon),90,3.89
+23,salmon fillet (lb),40,11.99
+24,chicken breast (lb),124,4.99
+24,milk (gallon),137,3.89
+24,apples (lb),64,1.79
+25,eggs (dozen),182,3.49
+25,coffee beans (12 oz),190,8.99
+25,bread loaf,171,2.99
+26,apples (lb),149,1.79
+26,bananas (lb),76,0.59
+26,milk (gallon),79,3.89
+27,rice (5 lb),32,6.49
+27,salmon fillet (lb),107,11.99
+27,bread loaf,157,2.99
+28,salmon fillet (lb),61,11.99
+28,coffee beans (12 oz),135,8.99
+28,apples (lb),28,1.79
+29,bread loaf,136,2.99
+29,rice (5 lb),65,6.49
+29,eggs (dozen),51,3.49
+30,bananas (lb),69,0.59
+30,apples (lb),192,1.79
+30,coffee beans (12 oz),139,8.99

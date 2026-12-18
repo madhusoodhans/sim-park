@@ -1,0 +1,514 @@
+{
+ "mysteries": [
+  {
+   "id": "trophy",
+   "title": "Who Moved the Science-Fair Trophy?",
+   "intro": "The School's gold science-fair trophy has disappeared from its glass case just before the awards, but nothing is broken and nobody is upset. Can you find out who moved it, where it is now, and why?",
+   "event": "Word spreads that the School's science-fair trophy has vanished from its glass case.",
+   "culprit": "Chris Walker",
+   "aliases": [
+    "chris",
+    "chris walker",
+    "walker",
+    "caretaker",
+    "school caretaker",
+    "the caretaker"
+   ],
+   "where": "the back workshop bay of the Auto Garage",
+   "where_keywords": [
+    "workshop",
+    "back bay",
+    "workbench",
+    "buffing",
+    "garage"
+   ],
+   "motive": "to polish and fix the dull, dented trophy as a surprise before the awards",
+   "why_keywords": [
+    "polish",
+    "fix",
+    "repair",
+    "shine",
+    "surprise",
+    "dull",
+    "dented"
+   ],
+   "hint_general": "The case was opened with a key, not broken. Who has keys, and who could shine metal?",
+   "clues": [
+    {
+     "id": "trophy1",
+     "npc": "julie",
+     "note": "The glass case was unlocked, not broken, and a smear of metal polish was left behind.",
+     "text": "you found the science-fair trophy gone on Friday morning, the glass case unlocked with a key and not broken, and a smear of metal polish and a soft cloth left on the shelf",
+     "keywords": [
+      "unlocked",
+      "key",
+      "polish",
+      "cloth",
+      "glass case"
+     ],
+     "min": 2
+    },
+    {
+     "id": "trophy2",
+     "npc": "tim",
+     "note": "On Friday at dawn the school caretaker Chris Walker was seen carrying a wrapped box to his truck.",
+     "text": "at dawn on Friday you saw Chris Walker, the school caretaker, on his early jog route carrying a long box wrapped in a blanket to his pickup truck and driving toward Main Street",
+     "keywords": [
+      "chris",
+      "walker",
+      "caretaker",
+      "blanket",
+      "pickup"
+     ],
+     "min": 2
+    },
+    {
+     "id": "trophy3",
+     "npc": "joshua",
+     "note": "Chris borrowed the back bay and the buffing wheel at the Garage all weekend.",
+     "text": "Chris Walker asked to borrow the back workshop bay and the buffing wheel at your Auto Garage for the weekend, and you saw a shiny gold trophy on the workbench under a cloth",
+     "keywords": [
+      "chris",
+      "workshop",
+      "buffing",
+      "workbench",
+      "trophy"
+     ],
+     "min": 2
+    },
+    {
+     "id": "trophy4",
+     "npc": "helen",
+     "note": "Chris asked to 3D-print a new nameplate because the old one had a typo and was dented.",
+     "text": "Chris Walker asked to use the 3D printer to make a new nameplate because the old trophy plate had a typo and the cup was dull and dented, and he wanted to fix it as a surprise for the awards",
+     "keywords": [
+      "chris",
+      "3d",
+      "nameplate",
+      "typo",
+      "surprise",
+      "dented"
+     ],
+     "min": 2
+    }
+   ],
+   "herrings": [
+    {
+     "npc": "laura",
+     "text": "you remember the School applied for a permit for the science-fair tables this March, and the form listed the trophy, but you know nothing about it moving."
+    },
+    {
+     "npc": "richard",
+     "text": "you remember a student asking for a book about famous trophies and robots last week, but you do not think it has anything to do with the case."
+    }
+   ]
+  },
+  {
+   "id": "hats",
+   "title": "Who Put Knitted Hats on the Shopping Carts?",
+   "intro": "Every shopping cart at the Supermarket woke up on Tuesday with a colourful knitted hat on its handle. Nobody is upset, but everyone wants to know who did it, where the knitting happens, and why.",
+   "event": "Word spreads that someone put knitted hats on every shopping cart at the Supermarket.",
+   "culprit": "Grace Hall",
+   "aliases": [
+    "grace",
+    "grace hall",
+    "hall",
+    "records clerk",
+    "the records clerk",
+    "knitter"
+   ],
+   "where": "the corner table at the Café",
+   "where_keywords": [
+    "corner table",
+    "cafe",
+    "café",
+    "corner"
+   ],
+   "motive": "to keep shoppers' hands warm on cold mornings with the spare wool from the baby hats",
+   "why_keywords": [
+    "warm",
+    "cold",
+    "wool",
+    "spare",
+    "baby",
+    "hands",
+    "winter"
+   ],
+   "hint_general": "Think about who knits, who has spare wool, and who sits in the same spot every week.",
+   "clues": [
+    {
+     "id": "hats1",
+     "npc": "dennis",
+     "note": "Every cart handle had a hand-knitted hat with the same blue stitch pattern and a bit of yarn fluff.",
+     "text": "you found all twelve shopping carts with a hand-knitted hat on the handle on Tuesday at opening, each with the same blue zigzag stitch pattern and a little yarn fluff on the floor",
+     "keywords": [
+      "knitted",
+      "handle",
+      "zigzag",
+      "yarn",
+      "twelve"
+     ],
+     "min": 2
+    },
+    {
+     "id": "hats2",
+     "npc": "karen",
+     "note": "The security camera shows Grace Hall with a big tote bag of wool at the carts at 6 a.m.",
+     "text": "you checked the parking-lot camera and saw Grace Hall, the records clerk, at six on Tuesday morning with a big tote bag full of wool walking along the row of carts",
+     "keywords": [
+      "grace",
+      "hall",
+      "tote bag",
+      "wool",
+      "camera"
+     ],
+     "min": 2
+    },
+    {
+     "id": "hats3",
+     "npc": "cathy",
+     "note": "Grace knits every Monday night at the corner table in the Café.",
+     "text": "Grace Hall sits at the corner table in your Café every Monday evening with her knitting needles and a basket of colourful yarn, and she left a pile of tiny hats there last night",
+     "keywords": [
+      "grace",
+      "corner table",
+      "knitting",
+      "needles",
+      "yarn"
+     ],
+     "min": 2
+    },
+    {
+     "id": "hats4",
+     "npc": "monica",
+     "note": "Grace made baby hats for the Hospital and had wool left over so she made hats for the carts.",
+     "text": "Grace Hall knits baby hats for the Hospital nursery, and she told you the nursery had enough so she was using the spare wool to keep shoppers' hands warm on cold mornings",
+     "keywords": [
+      "grace",
+      "baby hats",
+      "spare wool",
+      "warm",
+      "hands"
+     ],
+     "min": 2
+    }
+   ],
+   "herrings": [
+    {
+     "npc": "tim",
+     "text": "you remember a man in a wool hat buying a day pass on Monday, but he was just cold and had nothing to do with the carts."
+    },
+    {
+     "npc": "ryan",
+     "text": "you saw a few stray hats caught on a bush in the Park, but they were lost by a kid, not part of the case."
+    }
+   ]
+  },
+  {
+   "id": "duck",
+   "title": "Where Did the Lucky Rubber Duck Go?",
+   "intro": "The lucky yellow rubber duck that sits on a desk at the Tech Office has gone missing and the whole team is worried. Can you find out who took it, where it is now, and why?",
+   "event": "Word spreads that the Tech Office's lucky rubber duck has gone missing.",
+   "culprit": "Ben Cooper",
+   "aliases": [
+    "ben",
+    "ben cooper",
+    "cooper",
+    "junior developer",
+    "the intern",
+    "intern"
+   ],
+   "where": "the prop shelf in the back storeroom of the Theatre",
+   "where_keywords": [
+    "prop shelf",
+    "storeroom",
+    "back storeroom",
+    "prop table",
+    "theatre"
+   ],
+   "motive": "to bring good luck for his first acting role on opening night",
+   "why_keywords": [
+    "luck",
+    "lucky",
+    "opening night",
+    "nervous",
+    "acting",
+    "stage fright",
+    "first"
+   ],
+   "hint_general": "Who has a big night coming up and might want a little luck?",
+   "clues": [
+    {
+     "id": "duck1",
+     "npc": "helen",
+     "note": "The duck was gone on Monday morning, with a sticky note saying 'back soon'.",
+     "text": "you came in on Monday and found the lucky rubber duck gone from the monitor, with only a yellow sticky note on the desk that said back soon and a tiny squeak noise on the stairs",
+     "keywords": [
+      "duck",
+      "sticky note",
+      "back soon",
+      "monitor",
+      "monday"
+     ],
+     "min": 2
+    },
+    {
+     "id": "duck2",
+     "npc": "paul",
+     "note": "Ben Cooper came for dinner on Monday with a gym bag that squeaked.",
+     "text": "Ben Cooper, the junior developer, came to the Restaurant on Monday evening with a small gym bag that squeaked every time he sat down, and he looked a little nervous",
+     "keywords": [
+      "ben",
+      "cooper",
+      "bag",
+      "squeaked",
+      "nervous"
+     ],
+     "min": 2
+    },
+    {
+     "id": "duck3",
+     "npc": "robert",
+     "note": "A yellow rubber duck was found on the Theatre's prop shelf in the back storeroom.",
+     "text": "you found a yellow rubber duck on the prop shelf in the back storeroom of the Theatre, sitting next to the costumes for the opening night, and Ben Cooper had a key to the room that week",
+     "keywords": [
+      "duck",
+      "prop shelf",
+      "storeroom",
+      "ben",
+      "opening night"
+     ],
+     "min": 2
+    },
+    {
+     "id": "duck4",
+     "npc": "richard",
+     "note": "Ben borrowed a book on stage fright and said he needed luck for his first play on Saturday.",
+     "text": "Ben Cooper borrowed a book called Beating Stage Fright and told you he was nervous about his first acting role on Saturday and needed all the luck he could get",
+     "keywords": [
+      "ben",
+      "stage fright",
+      "nervous",
+      "acting",
+      "luck",
+      "saturday"
+     ],
+     "min": 2
+    }
+   ],
+   "herrings": [
+    {
+     "npc": "karen",
+     "text": "you remember a report about a missing umbrella at the Tech Office, but it turned up in a closet and has nothing to do with the duck."
+    },
+    {
+     "npc": "michael",
+     "text": "you remember Ben opening a student account last year, but you know nothing about the duck."
+    }
+   ]
+  },
+  {
+   "id": "gnome",
+   "title": "Who Keeps Moving the Park's Garden Gnome?",
+   "intro": "A small stone garden gnome in a red hat shows up in a new spot around Maple Pond every morning. Nobody is bothered, but people want to know who moves it, where it sleeps at night, and why.",
+   "event": "Word spreads that the Park's mystery garden gnome is turning up in a new spot every day.",
+   "culprit": "Emma Collins",
+   "aliases": [
+    "emma",
+    "emma collins",
+    "collins",
+    "library assistant",
+    "the library assistant"
+   ],
+   "where": "the storeroom behind the Library's returns desk",
+   "where_keywords": [
+    "returns desk",
+    "book return",
+    "storeroom",
+    "cupboard"
+   ],
+   "motive": "to get kids reading with a gnome-hunt game that earns a sticker at the Library",
+   "why_keywords": [
+    "sticker",
+    "reading",
+    "kids",
+    "hunt",
+    "game",
+    "children"
+   ],
+   "hint_general": "Who wants kids to follow a trail, and who has a place to hide a small statue overnight?",
+   "clues": [
+    {
+     "id": "gnome1",
+     "npc": "ryan",
+     "note": "Each morning the gnome appears in a new spot with a numbered paper tag on its red hat.",
+     "text": "you find the stone gnome in a different spot by Maple Pond each morning, with a numbered paper tag tied to its red hat and not a single flower or bench damaged",
+     "keywords": [
+      "gnome",
+      "numbered",
+      "tag",
+      "red hat",
+      "maple pond"
+     ],
+     "min": 2
+    },
+    {
+     "id": "gnome2",
+     "npc": "julie",
+     "note": "A student saw Emma Collins at dawn carrying the gnome in a tote bag by the pond.",
+     "text": "one of your students told you she saw Emma Collins at dawn in a yellow raincoat carrying a little stone gnome in a tote bag along the path by Maple Pond",
+     "keywords": [
+      "emma",
+      "collins",
+      "yellow raincoat",
+      "tote bag",
+      "gnome"
+     ],
+     "min": 2
+    },
+    {
+     "id": "gnome3",
+     "npc": "richard",
+     "note": "The gnome sleeps in the storeroom behind the returns desk at the Library.",
+     "text": "you found a muddy little stone gnome in the storeroom behind the returns desk at the Library, and Emma Collins just smiled and said please do not ask questions yet",
+     "keywords": [
+      "gnome",
+      "storeroom",
+      "returns desk",
+      "muddy",
+      "emma"
+     ],
+     "min": 2
+    },
+    {
+     "id": "gnome4",
+     "npc": "laura",
+     "note": "Emma filed a form for a gnome-hunt game where kids earn a Library sticker.",
+     "text": "Emma Collins filled out a small form for a Library reading game where kids follow gnome clues around the Park and earn a sticker for every number they find",
+     "keywords": [
+      "emma",
+      "form",
+      "reading game",
+      "sticker",
+      "kids",
+      "gnome"
+     ],
+     "min": 2
+    }
+   ],
+   "herrings": [
+    {
+     "npc": "tim",
+     "text": "you saw a stone statue on a delivery cart at the Gym once, but it was just a lawn ornament for the pool, not the gnome."
+    },
+    {
+     "npc": "joshua",
+     "text": "you remember a customer asking to fix a gnome-shaped mailbox, but it has nothing to do with the Park."
+    }
+   ]
+  },
+  {
+   "id": "raffle",
+   "title": "Who Took the Raffle Jar?",
+   "intro": "The glass jar of raffle tickets and cash for the new playground has vanished from the Restaurant counter on Friday night. Nothing was broken and nobody is upset, so can you find out who took it, where it is now, and why?",
+   "event": "Word spreads that the playground raffle jar has vanished from the Restaurant counter.",
+   "culprit": "Diana Shaw",
+   "aliases": [
+    "diana",
+    "diana shaw",
+    "shaw",
+    "accountant",
+    "bookkeeper",
+    "the accountant"
+   ],
+   "where": "a safe-deposit box in the Bank vault",
+   "where_keywords": [
+    "safe-deposit",
+    "safe deposit",
+    "vault",
+    "box 114",
+    "bank"
+   ],
+   "motive": "to count the money safely and quietly add her own donation to reach the playground goal",
+   "why_keywords": [
+    "count",
+    "donation",
+    "playground",
+    "goal",
+    "add",
+    "match",
+    "safe"
+   ],
+   "hint_general": "Who handles other people's money carefully, and who would like to give quietly?",
+   "clues": [
+    {
+     "id": "raffle1",
+     "npc": "karen",
+     "note": "There was no break-in, and pink glitter from the jar was on the door handle.",
+     "text": "you looked into the missing raffle jar and found no break-in, no broken glass, only a little pink glitter from the jar on the Restaurant door handle",
+     "keywords": [
+      "break-in",
+      "glitter",
+      "jar",
+      "door handle",
+      "pink"
+     ],
+     "min": 2
+    },
+    {
+     "id": "raffle2",
+     "npc": "joshua",
+     "note": "Diana Shaw loaded a jar wrapped in a blue scarf into her car behind the Garage on Friday night.",
+     "text": "on Friday night you saw Diana Shaw, the Bank's bookkeeper, put a big glass jar wrapped in a blue scarf into her car behind the Garage and drive toward the Bank",
+     "keywords": [
+      "diana",
+      "shaw",
+      "glass jar",
+      "blue scarf",
+      "bank"
+     ],
+     "min": 2
+    },
+    {
+     "id": "raffle3",
+     "npc": "michael",
+     "note": "Diana asked for safe-deposit box 114 on Saturday morning for something jar-shaped.",
+     "text": "Diana Shaw came to the Bank on Saturday morning and asked to rent safe-deposit box 114 in the vault for a big jar, and she locked it in and thanked you",
+     "keywords": [
+      "diana",
+      "safe-deposit",
+      "box 114",
+      "vault",
+      "jar"
+     ],
+     "min": 2
+    },
+    {
+     "id": "raffle4",
+     "npc": "paul",
+     "note": "Diana said the playground fund was $500 short and she would count and quietly add her own donation.",
+     "text": "Diana Shaw said the playground fund was $500 short of the goal, and she wanted to count the jar safely and quietly add her own donation to match it",
+     "keywords": [
+      "diana",
+      "playground",
+      "$500",
+      "count",
+      "donation",
+      "goal"
+     ],
+     "min": 2
+    }
+   ],
+   "herrings": [
+    {
+     "npc": "robert",
+     "text": "you remember a few raffle tickets left in the Theatre lobby, but those were old tickets from a past show and nothing to do with the jar."
+    },
+    {
+     "npc": "dennis",
+     "text": "you sold glitter tape to a student on Friday, and that made you think of the jar, but it was only for a school project."
+    }
+   ]
+  }
+ ]
+}
