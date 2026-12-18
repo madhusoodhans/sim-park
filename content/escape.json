@@ -63,8 +63,23 @@
  "objective_final": "Take all five keys to the projector room in the Theatre.",
  "tutorial": {
   "npc": "cathy",
-  "line": "Morning! Coffee? You look like you have seen a ghost. Talk to people, ask about what you need, and keep an eye on the clock. A stranger in a yellow beanie has been lingering outside, so watch out. Everyone keeps saying tomorrow, but today never ends."
+  "line": "Morning! Coffee? You look like you have seen a ghost. Talk to people, ask about what you need, and keep an eye on the clock. A stranger in a yellow beanie has been lingering outside, so watch out. Everyone keeps saying tomorrow, but today never ends.",
+  "beats": [
+   "welcome the visitor warmly to your Cafe and to Sim Park, and offer coffee",
+   "advice: talk to people, ask them about what you need, and keep an eye on the clock",
+   "warning: a stranger in a yellow beanie has been lingering outside the Cafe, so be careful what you believe from them",
+   "hint: everyone in town keeps saying tomorrow, but today never ends"
+  ]
  },
+ "companions": [
+  {"id": "cathy", "place": "cafe", "activity": "wiping down the counter"},
+  {"id": "laura", "place": "city_hall", "activity": "filing council letters"},
+  {"id": "monica", "place": "hospital", "activity": "checking charts on the ward"},
+  {"id": "richard", "place": "library", "activity": "shelving old newspapers"},
+  {"id": "diana", "place": "bank", "activity": "going through the ledgers"},
+  {"id": "nick", "place": "office", "activity": "debugging at a standing desk"},
+  {"id": "andrew", "place": "police", "activity": "writing up the day's log"}
+ ],
  "keys": [
   {
    "id": "reel",

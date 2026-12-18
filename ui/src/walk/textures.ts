@@ -8,7 +8,7 @@ function make(key: string, w: number, h: number, draw: (g: CanvasRenderingContex
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   draw(c.getContext("2d")!, w, h);
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 2;
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   cache.set(key, t);
   return t;
@@ -30,7 +30,8 @@ export const cobble = () => make("cobble", 512, 512, (g, w, h) => {
 });
 export const grass = () => make("grass", 256, 256, (g, w, h) => {
   const r = rnd(11); g.fillStyle = "#9cc77a"; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 2600; i++) { const v = r(); g.fillStyle = v < 0.5 ? "rgba(70,130,50,.35)" : "rgba(210,230,140,.30)"; g.fillRect(r() * w, r() * h, 2 + r() * 3, 3 + r() * 5); }
+  for (let i = 0; i < 14; i++) { const x = r() * w, y = r() * h, rr = 30 + r() * 50, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, r() < 0.5 ? "rgba(60,120,40,.28)" : "rgba(225,225,130,.22)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+  for (let i = 0; i < 3200; i++) { const v = r(); g.fillStyle = v < 0.5 ? "rgba(70,130,50,.35)" : "rgba(210,230,140,.30)"; g.fillRect(r() * w, r() * h, 2 + r() * 3, 3 + r() * 5); }
 });
 export const planks = () => make("planks", 256, 256, (g, w, h) => {
   const r = rnd(3); const n = 8, ph = h / n;
@@ -73,13 +74,23 @@ export function repeated(t: THREE.Texture, rx: number, ry: number): THREE.Textur
 }
 
 export const slabs = () => make("slabs", 256, 256, (g, w, h) => {
-  const r = rnd(41); g.fillStyle = "#b8b1a2"; g.fillRect(0, 0, w, h);
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const v = 205 + r() * 30; g.fillStyle = `rgb(${v},${v - 4},${v - 14})`; g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60); }
+  const r = rnd(41); g.fillStyle = "#9d978a"; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    const v = 195 + r() * 40, k = r(); g.fillStyle = `rgb(${v},${v - 4},${v - 14})`; g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${r() < 0.5 ? "90,86,76" : "255,252,240"},${0.05 + r() * 0.07})`; g.fillRect(x * 64 + 2 + r() * 58, y * 64 + 2 + r() * 58, 1 + r() * 3, 1 + r() * 3); }   // grain
+    if (k < 0.12) { g.strokeStyle = "rgba(60,56,48,.45)"; g.lineWidth = 1; g.beginPath(); let cx = x * 64 + 6 + r() * 50, cy = y * 64 + 4; g.moveTo(cx, cy); for (let i = 0; i < 6; i++) { cx += (r() - 0.5) * 10; cy += 9; g.lineTo(cx, Math.min(cy, y * 64 + 62)); } g.stroke(); }   // cracked slab
+    else if (k < 0.2) { g.fillStyle = "rgba(70,64,52,.16)"; g.beginPath(); g.ellipse(x * 64 + 20 + r() * 24, y * 64 + 20 + r() * 24, 6 + r() * 10, 5 + r() * 7, r() * 3, 0, 7); g.fill(); }   // stain
+    else if (k < 0.24) { g.fillStyle = "rgba(235,232,222,.5)"; g.beginPath(); g.arc(x * 64 + 10 + r() * 44, y * 64 + 10 + r() * 44, 1.6, 0, 7); g.fill(); }   // old gum
+  }
 });
 
 export const asphalt = () => make("asphalt", 256, 256, (g, w, h) => {
-  const r = rnd(5); g.fillStyle = "#4a4e55"; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 1400; i++) { const v = 60 + r() * 40; g.fillStyle = `rgba(${v},${v},${v + 4},.5)`; g.fillRect(r() * w, r() * h, 2, 2); }
+  const r = rnd(5); g.fillStyle = "#454950"; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2200; i++) { const v = 55 + r() * 55; g.fillStyle = `rgba(${v},${v},${v + 4},.45)`; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }   // aggregate
+  for (let i = 0; i < 7; i++) { const x = r() * w, y = r() * h, rx = 14 + r() * 30, ry = 8 + r() * 22, gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, `rgba(${r() < 0.5 ? "20,22,26" : "100,104,110"},${0.12 + r() * 0.14})`); gr.addColorStop(1, "rgba(0,0,0,0)"); g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = gr; g.fillRect(x - rx, y - rx, rx * 2, rx * 2); g.restore(); }   // wear, oil and patches of newer tar
+  for (let i = 0; i < 3; i++) { g.fillStyle = "rgba(30,32,36,.1)"; g.fillRect(r() * w * 0.7, r() * h * 0.7, 20 + r() * 30, 12 + r() * 20); }   // repair patches
+  g.strokeStyle = "rgba(18,20,22,.55)"; g.lineWidth = 1.2;
+  for (let i = 0; i < 5; i++) { g.beginPath(); let x = r() * w, y = r() * h; g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += (r() - 0.4) * 16; y += (r() - 0.5) * 12; g.lineTo(x, y); } g.stroke(); }   // cracks
 });
 export const crosswalk = () => make("crosswalk", 128, 128, (g, w, h) => {
   g.clearRect(0, 0, w, h); g.fillStyle = "rgba(244,239,225,.95)";

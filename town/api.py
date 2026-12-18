@@ -254,12 +254,18 @@ def start_routes(e):
     @routes.post("/api/player/near")
     async def player_near(r):
         b = await r.json()
+        if "npcs" in b:      # ambient conversations (town/talk.py): scene / approach for this player
+            return J(await e.talk.near(game.clean_player(r.headers.get("X-Player")), b))
         npc = b.get("npc") or ""
         if not w.state(npc): st = "unknown"
         elif time.time() - e.warmed.get(npc, 0) < 240: st = "recent"
         else:
             st = "warming"; asyncio.create_task(e.warm_npc(npc, 240.0))   # fire and forget: returns at once
         return J({"npc": b.get("npc"), "status": st})
+
+    @routes.get("/api/talk/stats")
+    async def talk_stats(r):
+        return J(e.talk.summary())
 
     @routes.post("/api/player/move")
     async def player_move(r):

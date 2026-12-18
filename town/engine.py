@@ -6,7 +6,7 @@ import asyncio, json, os, random, re, signal, time
 
 import aiohttp
 
-from . import content, judge, story, mystery, game
+from . import content, judge, story, mystery, game, talk
 from .replyclean import ReplyCleaner
 from .world import World, ROOT
 
@@ -53,6 +53,7 @@ class Engine:
         self.sheet_sent = set()              # visitor session ids that already got the compact price sheet
         self.warmed = {}                     # npc id -> last warm-up time
         self.greeted = {}                    # npc id -> player arrival ts they were told about
+        self.talk = talk.Talk(self)
         self.player_busy = {}                # npc id -> asyncio.Lock (one visitor turn at a time per NPC)
 
     def keep_stations(self, force=False):
@@ -367,7 +368,7 @@ class Engine:
         return (f" Your price sheet (hours {sh['hours']}). In stock: {have}." + (f" SOLD OUT today: {out}; never offer or recommend these, say they are sold out if asked." if out else "")
                 + " Facts: " + " ".join(sh["notes"]))
 
-    def visitor_prompt(self, npc, text, first=True, player="local"):
+    def visitor_prompt(self, npc, text, first=True, player="local", approach=None):
         s = self.w.state(npc); c = self.w.clock()
         kp = content.keeper_of(npc)
         shop = ""
@@ -377,9 +378,14 @@ class Engine:
         shop += game.prompt_line(self.w, player, npc)
         gc = game.clock_text(self.w, player)
         day, hhmm = gc if gc else (c['day'], f"{int(c['hour']):02d}:{int((c['hour'] % 1) * 60):02d}")
+        if approach:     # the NPC walks up to the visitor and speaks first (town/talk.py)
+            return (f"[Day {day}, {hhmm}] You are at {content.place_name(s['place'])}.{shop}\n{approach}\n"
+                    "Your whole reply is the one short sentence (at most 20 words) you say aloud as you reach the visitor, in character. "
+                    "No narration, no thinking out loud, no quotation marks, no mention of tools or instructions. Do not use say.")
+        long = game.tutorial_pending(self.w, player, npc)
         return (f"[Day {day}, {hhmm}] You are at {content.place_name(s['place'])}.{shop}\n"
                 f"A visitor (someone from outside the neighbourhood) says to you: \"{text}\"\n"
-                "Your whole reply is the words you speak aloud to the visitor: one or two short sentences, in character. "
+                f"Your whole reply is the words you speak aloud to the visitor: {'three or four short sentences' if long else 'one or two short sentences'}, in character. "
                 "No narration, no thinking out loud, no quotation marks, no mention of tools, instructions or what the visitor asked. "
                 "Do not use say.")
 
@@ -482,6 +488,7 @@ class Engine:
             w.x("update inbox set read=1 where to_id='player' and from_id=?", (npc,))
             row = await asyncio.to_thread(self.meter_row, npc, t0)
             total = time.time() - t_start
+            game.after_turn(w, player, npc, reply)
             earned, gi = await game.judge_turn(w, player, npc, text, reply, (content.npc(npc) or {}).get("name", npc))
             newc = mystery.detect(w, npc, reply)
             myst = {"mystery": {"clue_found": newc[0], "clues_found": newc}} if newc else {}
@@ -489,6 +496,23 @@ class Engine:
                 "decision": row.get("decision"), "guard": gmeta, "tools": tools, "ttft_s": round(ttft, 2) if ttft is not None else None,
                 "total_s": round(total, 2), "decode_tps": row.get("decode_tps"), "prompt_tokens": usage.get("prompt_tokens") or row.get("prompt_tokens"),
                 "session": sid, "filtered": clean.dropped}}
+
+    async def approach_line(self, npc, intent, player):
+        """The opening line of an NPC who walks up to the player: one turn in that NPC's per-player visitor session (so a reply continues it). None when busy."""
+        lock = self.player_busy.setdefault(npc, asyncio.Lock())
+        if lock.locked(): return None
+        async with lock:
+            sid = self.visitor_sid(npc, player)
+            first = sid not in self.sheet_sent
+            self.sheet_sent.add(sid)
+            payload = {"model": npc, "stream": False, "messages": [{"role": "user", "content": self.visitor_prompt(npc, "", first, player, approach=intent)}]}
+            async with self.sess.post(f"{VISITOR_GATEWAY}/p/{npc}/v1/chat/completions", headers={**HDR, "X-Hermes-Session-Id": sid}, json=payload,
+                                      timeout=aiohttp.ClientTimeout(total=90)) as r:
+                if r.status != 200:
+                    raise RuntimeError(f"gateway {r.status}: {(await r.text())[:150]}")
+                j = await r.json()
+            c = ReplyCleaner(); c.feed(j["choices"][0]["message"].get("content") or ""); c.finish()
+            return c.text[:240] or None
 
     async def player_say(self, npc, text, wait=60, player="local"):
         """Non-streaming player line (2D UI): returns dict(blocked, reply[, meta])."""

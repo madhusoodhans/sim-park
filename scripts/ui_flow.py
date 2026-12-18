@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pos = lambda: pg.evaluate("(() => { const p = window.__walk && window.__walk.player; return p ? [p.x, p.z] : null })()")
     shot = lambda n: pg.screenshot(path=os.path.join(OUT, f"flow-{n}.png"))
 
-    pg.goto(f"http://127.0.0.1:8690/?key={key}"); time.sleep(15)
+    pg.goto(f"http://127.0.0.1:8690/?q=low&key={key}")   # low preset: software WebGL is slow; time.sleep(15)
     check(pg.get_by_role("button", name="New game").is_visible(), "title screen shows New game")
     check(game()["status"] == "title", "new player starts at title")
     shot("1-title")
@@ -43,7 +43,12 @@ with sync_playwright() as p:
     g = game(); check(g["status"] == "playing", f"after Skip: status playing ({g['status']})")
     t0 = g["elapsed_s"]; p0 = pos()
     pg.mouse.click(720, 600)   # focus the 3D view
-    pg.keyboard.down("ArrowUp"); time.sleep(4); pg.keyboard.up("ArrowUp"); time.sleep(1)
+    # software WebGL runs at ~1-10 fps and the walk step is clamped per frame: hold until the player moves (max 20 s)
+    pg.keyboard.down("ArrowUp")
+    for _ in range(10):
+        time.sleep(2); p1 = pos()
+        if p0 and p1 and abs(p1[0] - p0[0]) + abs(p1[1] - p0[1]) > 0.5: break
+    pg.keyboard.up("ArrowUp"); time.sleep(1)
     p1 = pos(); g = game()
     check(g["elapsed_s"] > t0 + 2, f"clock runs while playing ({t0:.1f} -> {g['elapsed_s']:.1f} s)")
     moved = p0 and p1 and abs(p1[0] - p0[0]) + abs(p1[1] - p0[1]) > 0.5

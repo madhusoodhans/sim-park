@@ -1,10 +1,13 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor, useProgress } from "@react-three/drei";
-import { Bloom, EffectComposer, HueSaturation, N8AO, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { Rain, SkyDome, skyColors, sunAt } from "./Sky";
 import type { Quality } from "./quality";
+import { EnvMap } from "./gfx/Env";
+import { GradeEffect } from "./gfx/Grade";
+import { PRESETS, autoQuality, initialQuality, installQualityApi, isManualQuality, subscribeQuality } from "./quality";
 import * as THREE from "three";
 import type { Group } from "three";
 import { Check, KeyRound } from "lucide-react";
@@ -19,7 +22,8 @@ import { Avatar } from "../avatar";
 import { TownScene } from "../townart";
 import { first, placeName, town } from "../names";
 import { DECISION_COLOR } from "../ui";
-import { Humanoid, LOOKS } from "./Humanoid";
+import { Humanoid } from "./Humanoid";
+import { Lineup } from "./people/Lineup";
 import type { Anim } from "./Humanoid";
 import { Radar } from "./Radar";
 import { TourCam } from "./Tour";
@@ -30,6 +34,8 @@ import { ICONS, PLACE_LABELS, Scenery, reduced } from "./Scenery";
 import { LabelLayer, LabelProjector, L } from "./Labels";
 import type { LabelSpec } from "./Labels";
 import { WalkChat } from "./Chat";
+import { useTalk } from "./talk/useTalk";
+import { Overheard } from "./talk/Overheard";
 import { PROJECTOR, SPAWN, SPOTS3, clearAlong, edgeFog, layoutPlace, onLand, pastEdge, resolve, route, zoneOf } from "./world";
 import type { Spot } from "./world";
 
@@ -61,37 +67,61 @@ function daylight(hour: number): number { return sunAt(hour).day; }
 function Lighting({ hour, cloud, q }: { hour: number; cloud: number; q: Quality }) {
   const sun = useRef<THREE.DirectionalLight>(null);
   const scene = useThree((st) => st.scene);
+  const P = PRESETS[q];
   const { hor, s } = useMemo(() => skyColors(hour, cloud), [hour, cloud]);
   const warm = new THREE.Color("#fff1d6").lerp(new THREE.Color("#ff9a52"), s.golden);
   const sunI = THREE.MathUtils.smoothstep(s.elev, -0.04, 0.22) * (3.1 - cloud * 1.6) * (0.75 + s.golden * 0.1);
+  const morning = hour < 9 ? THREE.MathUtils.smoothstep(hour, 9, 5.5) : 0;   // low mist at first light
+  const fogNear = (q === "low" ? 35 : 55) - morning * 25, fogFar = (q === "low" ? 120 : 240) - morning * 90;
   useFrame(() => {
     // near the loop edge the roads fade into thick fog
     const f = scene.fog as THREE.Fog | null;
-    if (f) { (S as unknown as { fog: unknown }).fog = [f.near, f.far]; const e = edgeFog(S.player.x, S.player.z), k = e * e * (3 - 2 * e); f.near = (q === "low" ? 35 : 55) * (1 - k) + 2 * k; f.far = (q === "low" ? 120 : 240) * (1 - k) + 28 * k; }
+    if (f) { (S as unknown as { fog: unknown }).fog = [f.near, f.far]; const e = edgeFog(S.player.x, S.player.z), k = e * e * (3 - 2 * e); f.near = fogNear * (1 - k) + 2 * k; f.far = fogFar * (1 - k) + 28 * k; }
     const l = sun.current; if (!l) return;
-    l.position.set(S.player.x + s.dir.x * 70, Math.max(8, s.dir.y * 70), S.player.z + s.dir.z * 70);
-    l.target.position.set(S.player.x, 0, S.player.z); l.target.updateMatrixWorld();
+    // the shadow box follows the player, snapped to shadow texels so edges do not shimmer; low sun keeps its real angle
+    const d = s.dir, up = Math.abs(d.y) > 0.99 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+    const right = new THREE.Vector3().crossVectors(up, d).normalize(), upv = new THREE.Vector3().crossVectors(d, right).normalize();
+    const texel = (2 * P.shadowRange) / Math.max(P.shadowMap, 1), c = new THREE.Vector3(S.player.x, 0, S.player.z);
+    const sx = Math.round(c.dot(right) / texel) * texel, sy = Math.round(c.dot(upv) / texel) * texel;
+    c.addScaledVector(right, sx - c.dot(right)).addScaledVector(upv, sy - c.dot(upv));
+    const dir = new THREE.Vector3(d.x, Math.max(0.1, d.y), d.z).normalize();
+    l.target.position.copy(c); l.position.copy(c).addScaledVector(dir, 90); l.target.updateMatrixWorld();
   });
   return (
     <>
-      <fog attach="fog" args={[hor, q === "low" ? 35 : 55, q === "low" ? 120 : 240]} />
-      <hemisphereLight args={[new THREE.Color("#a8c4ee").lerp(new THREE.Color("#ffd2a0"), s.golden).lerp(new THREE.Color("#4d62b0"), s.night), new THREE.Color("#8fa872").lerp(new THREE.Color("#35456a"), s.night), 0.55 + s.day * 0.3 + s.golden * 0.25 + s.night * 0.3]} />
-      <directionalLight ref={sun} color={warm} intensity={sunI} castShadow={q !== "low" && sunI > 0.2} shadow-mapSize={q === "high" ? [2048, 2048] : [1024, 1024]} shadow-bias={-0.0005} shadow-normalBias={0.05} shadow-camera-left={-34} shadow-camera-right={34} shadow-camera-top={34} shadow-camera-bottom={-34} shadow-camera-near={5} shadow-camera-far={200} />
-      {s.night > 0.05 && <directionalLight position={[-30, 50, 20]} color="#7f9cff" intensity={s.night * 0.9} />}
+      <fog attach="fog" args={[hor, fogNear, fogFar]} />
+      <EnvMap hour={hour} cloud={cloud} q={q} />
+      <hemisphereLight args={[new THREE.Color("#a8c4ee").lerp(new THREE.Color("#ffd2a0"), s.golden).lerp(new THREE.Color("#4d62b0"), s.night), new THREE.Color("#8fa872").lerp(new THREE.Color("#35456a"), s.night), (0.3 + s.day * 0.2 + s.golden * 0.2 + s.night * 0.25) * (P.envSize ? 0.8 : 1.2)]} />
+      <directionalLight key={q} ref={sun} color={warm} intensity={sunI} castShadow={q !== "low" && sunI > 0.2} shadow-mapSize={[P.shadowMap || 512, P.shadowMap || 512]} shadow-bias={-0.0004} shadow-normalBias={0.06} shadow-radius={q === "high" ? 3 : 2} shadow-camera-left={-P.shadowRange} shadow-camera-right={P.shadowRange} shadow-camera-top={P.shadowRange} shadow-camera-bottom={-P.shadowRange} shadow-camera-near={5} shadow-camera-far={190} />
+      {s.night > 0.05 && <directionalLight position={[-25, 55, -30]} color="#7f9cff" intensity={s.night * 1.25} />}
     </>
   );
 }
 
-/** post-processing, dropped step by step when the frame rate is low */
-function Post({ q }: { q: Quality }) {
+/** post-processing, dropped step by step when the frame rate is low: bloom, a light time-of-day grade, vignette, ACES, SMAA; AO on high */
+function Post({ q, hour, cloud }: { q: Quality; hour: number; cloud: number }) {
+  const P = PRESETS[q];
+  const grade = useMemo(() => new GradeEffect(), []);
+  const bloom = useRef<{ intensity: number; luminanceMaterial: { threshold: number } } | null>(null);
+  const { s } = useMemo(() => skyColors(hour, cloud), [hour, cloud]);
+  useEffect(() => {
+    const warm: [number, number, number] = [1.12, 0.98, 0.8], cool: [number, number, number] = [0.8, 0.92, 1.2], one: [number, number, number] = [1, 1, 1];
+    const mix = (a: [number, number, number], b: [number, number, number], t: number) => a.map((v, i) => v + (b[i] - v) * t) as [number, number, number];
+    const earlyMorning = hour < 8.5 ? THREE.MathUtils.smoothstep(hour, 8.5, 6) : 0;
+    let tint = mix(one, warm, Math.min(1, s.golden * 0.9 + earlyMorning * 0.35));
+    tint = mix(tint, cool, s.night * 0.9);
+    grade.set(tint, 1.04 + s.golden * 0.12 - s.night * 0.2, 1.05 + s.night * 0.06, 0);
+    if (bloom.current) { bloom.current.intensity = 0.22 + s.night * 0.9 + s.golden * 0.25; bloom.current.luminanceMaterial.threshold = 1.0 - s.night * 0.4; }
+  }, [grade, s, hour]);
   if (q === "low") return null;
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      {q === "high" ? <N8AO aoRadius={2.2} intensity={2.4} distanceFalloff={1.2} quality="medium" /> : <></>}
-      <Bloom intensity={0.7} luminanceThreshold={0.82} luminanceSmoothing={0.25} mipmapBlur />
-      <HueSaturation saturation={0.08} />
+      {P.ssao ? <N8AO aoRadius={2.2} intensity={2.4} distanceFalloff={1.2} quality="medium" /> : <></>}
+      <Bloom ref={bloom as never} intensity={0.5} luminanceThreshold={1} luminanceSmoothing={0.2} mipmapBlur radius={0.75} />
+      <primitive object={grade} />
       <Vignette offset={0.3} darkness={0.5} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      {P.smaa ? <SMAA /> : <></>}
     </EffectComposer>
   );
 }
@@ -106,6 +136,7 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
   const spawned = useRef(false);
   const camDist = useRef(10);
   const boostRef = useRef(0);
+  const wasTalk = useRef(false);
   useEffect(() => {
     const el = gl.domElement;
     let drag = false, lx = 0, ly = 0;
@@ -161,6 +192,7 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
     }
     if (sp > 0.3) p.yaw += angDiff(p.yaw, Math.atan2(p.vx, p.vz)) * (1 - Math.exp(-dt * 12));
     p.sp = sp; p.moving = sp > 0.3;
+    { const tk = S.talk.id != null && S.talk.until > Date.now(); if (tk && !wasTalk.current) anim.current.greet = performance.now(); wasTalk.current = tk; }   // the traveller waves when a chat starts
     anim.current.speed = sp; anim.current.paused = S.paused;
     if (!S.edge && pastEdge(p.x, p.z)) { S.edge = 1; onEdge(); }
     if (g.current) { g.current.position.set(p.x, 0, p.z); g.current.rotation.y = p.yaw; }
@@ -209,6 +241,7 @@ function Npc({ n, target, ui }: { n: J; target: Spot; ui: NpcUi }) {
   const anim = useRef<Anim>({ walk: 0, speed: 0, talk: false, paused: false });
   const ph = useMemo(() => (n.id as string).split("").reduce((a: number, c: string) => a + c.charCodeAt(0), 0), [n.id]);
   const st = useRef<{ x: number; z: number; yaw: number; path: { x: number; z: number }[]; tx: number; tz: number; init: boolean; want: { x: number; z: number } }>({ x: target.x, z: target.z, yaw: 0, path: [], tx: target.x, tz: target.z, init: false, want: { x: target.x, z: target.z } });
+  const wasHolding = useRef(false);
   const face = useRef({ x: target.fx, z: target.fz }); face.current = { x: target.fx, z: target.fz };
   useEffect(() => {
     const s = st.current;
@@ -220,6 +253,8 @@ function Npc({ n, target, ui }: { n: J; target: Spot; ui: NpcUi }) {
     if (S.paused) { anim.current.speed = 0; anim.current.paused = true; return; }
     let walking = false, wantYaw: number | null = null;
     const holding = S.talk.id === n.id && S.talk.until > Date.now();
+    if (holding && !wasHolding.current) anim.current.greet = performance.now();   // wave when a chat starts
+    wasHolding.current = holding;
     if (!holding && Math.hypot(s.want.x - s.tx, s.want.z - s.tz) > 0.05) { s.tx = s.want.x; s.tz = s.want.z; s.path = route({ x: s.x, z: s.z }, s.want); }
     if (holding) {
       wantYaw = Math.atan2(S.player.x - s.x, S.player.z - s.z) + (reduced ? 0 : Math.sin(clock.elapsedTime * 1.1 + ph) * 0.06);
@@ -309,16 +344,21 @@ function Loading() {
 }
 
 /** picks a quality preset from the measured frame rate: starts medium, drops AO/shadows/bloom when slow */
-function AutoQuality({ setQ }: { setQ: (f: (q: Quality) => Quality) => void }) {
+function AutoQuality({ q }: { q: Quality }) {
   const t = useRef({ n: 0, acc: 0, done: 0 });
+  const curQ = useRef(q); curQ.current = q;
+  const gl0 = useThree((st) => st.gl);
+  useEffect(() => { gl0.info.autoReset = false; return () => { gl0.info.autoReset = true; }; }, [gl0]);
+  useFrame(({ gl }) => { gl.info.reset(); }, -100);   // count the whole frame (shadow, scene, post passes)
+  useEffect(() => { (window as unknown as Record<string, unknown>).__gfx = () => { const i = gl0.info; return { calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries, quality: curQ.current }; }; }, [gl0]);
   useFrame(({ gl }, dt) => {
     (S as unknown as { info: unknown }).info = { calls: gl.info.render.calls, tris: gl.info.render.triangles };
     const a = t.current; a.n++; a.acc += dt;
     if (a.acc > 4) {
       const fps = a.n / a.acc; a.n = 0; a.acc = 0; a.done++;
-      if (new URLSearchParams(location.search).get("q")) return;
-      if (fps < 27) setQ((q) => (q === "high" ? "medium" : "low"));
-      else if (fps > 58 && a.done < 4) setQ((q) => (q === "low" ? "medium" : "high"));
+      if (isManualQuality()) return;
+      if (fps < 27) autoQuality(curQ.current === "high" ? "medium" : "low");
+      else if (fps > 58 && a.done < 4) autoQuality(curQ.current === "low" ? "medium" : "high");
     }
   });
   return null;
@@ -353,7 +393,8 @@ function WalkInner() {
   useEffect(() => { if (SIDE_CASES && ms.data?.active && !mOpen && !ms.ended) { const t = setInterval(() => { void refreshMystery(); }, 15000); return () => clearInterval(t); } }, [ms.data?.active, mOpen, ms.ended]);
   const [youSay, setYouSay] = useState<{ text: string; until: number } | null>(null);
   const [thought, setThought] = useState<string | null>(null);
-  const [q, setQ] = useState<Quality>(() => { const v = new URLSearchParams(location.search).get("q"); return v === "high" || v === "low" ? v : "medium"; });
+  const [q, setQ] = useState<Quality>(initialQuality);
+  useEffect(() => { installQualityApi(); return subscribeQuality(setQ); }, []);
   const [zone, setZone] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [mind, setMind] = useState<Record<string, string>>({});
@@ -370,13 +411,19 @@ function WalkInner() {
 
   const nmap = useMemo(() => new Map((npcs.data ?? []).map((x) => [x.id, x])), [npcs.data]);
   const active = useMemo(() => (npcs.data ?? []).filter((n) => n.active && n.place), [npcs.data]);
+  // ambient talk (G): scene bubbles, "Overheard", and the NPC who walks up to the player (client-side only, the shared town is unchanged)
+  const talk = useTalk({
+    player: () => S.player, npcPos: () => S.npc, paused: () => S.paused, chatId, nameOf: (id) => String(nmap.get(id)?.name ?? id), events, seenAt,
+    onApproach: (name) => { setToast(`${first(name)} walks up to you. Press Space to answer`); setTimeout(() => setToast(null), 7000); },
+  });
   const targets = useMemo(() => {
     const by = new Map<string, string[]>();
     for (const n of active) (by.get(n.place) ?? by.set(n.place, []).get(n.place)!).push(n.id);
     const t = new Map<string, Spot>();
     for (const [pid, ids] of by) for (const [id, sp] of layoutPlace(pid, ids)) t.set(id, sp);
+    if (talk.spot && t.has(talk.spot.id)) t.set(talk.spot.id, { x: talk.spot.x, z: talk.spot.z, fx: talk.spot.fx, fz: talk.spot.fz });
     return t;
-  }, [active]);
+  }, [active, talk.spot?.id, talk.spot?.x, talk.spot?.z]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // keepers (404 tolerated)
   useEffect(() => {
@@ -651,30 +698,31 @@ function WalkInner() {
       if (b && talkBubble?.id !== n.id) out.push({ key: "b:" + n.id, kind: "bubble", prio: 80, npc: n.id, dy: 3.1, node: <div className="w3-bubble"><b>{first(n.name)}</b><span className="w3-clamp">{b}</span></div> });
 
     }
+    for (const [id, b] of talk.bubbles) if (talkBubble?.id !== id && nmap.has(id)) out.push({ key: "s:" + id, kind: "bubble", prio: 85, npc: id, dy: 3.1, node: <div key={b.key} className="w3-bubble w3-fadeb" style={{ "--ms": `${b.ms}ms` } as React.CSSProperties}><b>{first(nmap.get(id)?.name ?? "")}</b><span className="w3-clamp">{clip(b.text, 140)}</span></div> });
     if (talkBubble) out.push({ key: "c:" + talkBubble.id, kind: "conv", prio: 120, npc: talkBubble.id, dy: 3.2, node: <div className="w3-speech"><b>{first(nmap.get(talkBubble.id)?.name ?? "")}</b><div className="w3-speech-t"><p>{talkBubble.text}</p></div></div> });
     if (youSay) out.push({ key: "ys", kind: "yousay", prio: 120, dy: 3.0, node: <div className="w3-speech you"><b>You</b><div className="w3-speech-t"><p>{youSay.text}</p></div></div> });
     return out;
-  }, [ui, keepers, chatId, talkBubble, youSay, thought, nmap, gTick]);
+  }, [ui, keepers, chatId, talkBubble, youSay, thought, nmap, gTick, talk.sig]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="walk" data-fps={S.fps} ref={rootRef}>
       <Canvas dpr={dpr} shadows={q !== "low" ? "soft" : false} camera={{ fov: 50, near: 0.1, far: 700, position: [-8, 8, 18] }} gl={{ antialias: q === "low" ? false : true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}>
-        <PerformanceMonitor flipflops={3} onDecline={() => setQ((x) => (x === "high" ? "medium" : "low"))} />
+        <PerformanceMonitor flipflops={3} onDecline={() => { if (!isManualQuality()) setQ((x) => (x === "high" ? "medium" : "low")); }} />
         {q === "low" ? <color attach="background" args={[skyColors(qHour, cloud).hor.clone().lerp(skyColors(qHour, cloud).zen, 0.45)]} /> : <SkyDome hour={qHour} cloud={cloud} />}
         <Lighting hour={qHour} cloud={cloud} q={q} />
         <Suspense fallback={null}>
           <Scenery night={night} anim={!reduced} hour={qHour} wet={raining ? 1 : 0} shadows={q !== "low"} low={q === "low"} />
           <Rain on={raining} />
-          {dbg.get("lineup") && Object.keys(LOOKS).map((id, i) => <group key={id} position={[-52 + (i % 5) * 1.6, 0, 2 + Math.floor(i / 5) * 2]} rotation={[0, Math.PI, 0]}><Humanoid id={id} role="resident" anim={{ current: { walk: 0, speed: 0, talk: false, paused: false } }} /></group>)}
+          {dbg.get("lineup") && <Lineup mode={dbg.get("lineup")!} x={Number(dbg.get("lx") ?? -52)} z={Number(dbg.get("lz") ?? 2)} talk={dbg.get("talk")} greet={dbg.get("greet")} />}
           <Player chatOpen={chatId != null} onEdge={onEdge} onFrame={() => { L.player.x = S.player.x; L.player.z = S.player.z; L.player.yaw = S.player.yaw; }} />
           {active.map((n) => {
             const t = targets.get(n.id);
             return t ? <Npc key={n.id} n={n} target={t} ui={{ live: liveAgents[n.id], low: q === "low" }} /> : null;
           })}
         </Suspense>
-        <Post q={q} />
+        <Post q={q} hour={qHour} cloud={cloud} />
         <LabelProjector root={rootRef} />
-        <AutoQuality setQ={setQ} />
+        <AutoQuality q={q} />
         <TourCam active={tour} getPlan={getPlan} getNpc={(id) => S.npc.get(id)} onShot={(i, shot) => setTourShot({ i, shot })} />
         <LowMaterials low={q === "low"} />
       </Canvas>
@@ -697,6 +745,7 @@ function WalkInner() {
             );
           })}
         </div>
+        <Overheard lines={talk.over} />
       </div>
 
       <div className="w3-top">

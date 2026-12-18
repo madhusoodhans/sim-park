@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { glow } from "./textures";
+import { useQuality } from "./quality";
 import { BUILDINGS, PROJECTOR, WELCOME } from "./world";
 import type { Box } from "./world";
 
@@ -41,7 +42,7 @@ function Board({ tex, w, h, night, glowAmt = 0.8 }: { tex: THREE.Texture; w: num
     <mesh castShadow>
       <boxGeometry args={[w, h, 0.12]} />
       <meshStandardMaterial attach="material-0" color="#2a2a30" /><meshStandardMaterial attach="material-1" color="#2a2a30" /><meshStandardMaterial attach="material-2" color="#2a2a30" /><meshStandardMaterial attach="material-3" color="#2a2a30" />
-      <meshStandardMaterial attach="material-4" map={tex} emissiveMap={tex} emissive="#ffffff" emissiveIntensity={0.1 + night * glowAmt} roughness={0.6} />
+      <meshStandardMaterial attach="material-4" map={tex} emissiveMap={tex} emissive="#ffffff" emissiveIntensity={0.08 + night * glowAmt * 2.4} roughness={0.6} />
       <meshStandardMaterial attach="material-5" color="#2a2a30" />
     </mesh>
   );
@@ -62,7 +63,7 @@ function WelcomeSign({ night }: { night: number }) {
         </group>
       ))}
       {/* two small lamps that light the board after dark */}
-      {[-2.2, 2.2].map((x) => <mesh key={x} position={[x, 4.3, 0.45]}><sphereGeometry args={[0.1, 8, 6]} /><meshBasicMaterial color={night > 0.4 ? "#ffe7a8" : "#9a9a8a"} /></mesh>)}
+      {[-2.2, 2.2].map((x) => <mesh key={x} position={[x, 4.3, 0.45]}><sphereGeometry args={[0.1, 8, 6]} /><meshBasicMaterial color={night > 0.4 ? [3, 2.5, 1.4] : [0.35, 0.35, 0.3]} /></mesh>)}
     </group>
   );
 }
@@ -93,12 +94,12 @@ function ProjectorBooth({ night }: { night: number }) {
         <Board tex={marquee} w={3.1} h={0.82} night={night} glowAmt={0.9} />
         {bulbs.map((x, i) => (
           <group key={i}>
-            <mesh position={[x, 0.46, 0.04]}><sphereGeometry args={[0.045, 6, 4]} /><meshBasicMaterial color={(i + (night > 0.4 ? 1 : 0)) % 2 ? "#ffd75e" : "#fff4c9"} /></mesh>
-            <mesh position={[x, -0.46, 0.04]}><sphereGeometry args={[0.045, 6, 4]} /><meshBasicMaterial color={(i + (night > 0.4 ? 0 : 1)) % 2 ? "#ffd75e" : "#fff4c9"} /></mesh>
+            <mesh position={[x, 0.46, 0.04]}><sphereGeometry args={[0.045, 6, 4]} /><meshBasicMaterial color={(i + (night > 0.4 ? 1 : 0)) % 2 ? [night > 0.3 ? 3.2 : 1, night > 0.3 ? 2.4 : 0.8, night > 0.3 ? 0.8 : 0.3] : [night > 0.3 ? 3 : 1, night > 0.3 ? 2.9 : 0.95, night > 0.3 ? 2.4 : 0.8]} /></mesh>
+            <mesh position={[x, -0.46, 0.04]}><sphereGeometry args={[0.045, 6, 4]} /><meshBasicMaterial color={(i + (night > 0.4 ? 0 : 1)) % 2 ? [night > 0.3 ? 3.2 : 1, night > 0.3 ? 2.4 : 0.8, night > 0.3 ? 0.8 : 0.3] : [night > 0.3 ? 3 : 1, night > 0.3 ? 2.9 : 0.95, night > 0.3 ? 2.4 : 0.8]} /></mesh>
           </group>
         ))}
       </group>
-      <mesh position={[-0.75, 1.45, P.d / 2 + 0.02]}><planeGeometry args={[1.0, 0.8]} /><meshStandardMaterial color="#ffd27a" emissive="#ffb347" emissiveIntensity={0.9 + night * 0.9} /></mesh>
+      <mesh position={[-0.75, 1.45, P.d / 2 + 0.02]}><planeGeometry args={[1.0, 0.8]} /><meshStandardMaterial color="#ffd27a" emissive="#ffb347" emissiveIntensity={0.9 + night * 2.2} /></mesh>
       <mesh position={[0.75, 1.0, P.d / 2 + 0.02]}><planeGeometry args={[0.9, 1.7]} /><meshStandardMaterial color="#2b1d26" roughness={0.7} /></mesh>
       <mesh position={[0.45, 1.0, P.d / 2 + 0.05]}><sphereGeometry args={[0.05, 6, 6]} /><meshStandardMaterial color="#e0b43e" metalness={0.6} roughness={0.3} /></mesh>
       {/* a soft beam from the window to the pavement, and a glow where the player stands to use it */}
@@ -148,9 +149,24 @@ function Diner({ night }: { night: number }) {
   );
 }
 
+/** real coloured light from the neon, high preset only; medium relies on emissive + bloom */
+function NeonLights({ night }: { night: number }) {
+  const q = useQuality();
+  if (q !== "high") return null;
+  const d = nb("restaurant"), m = nb("gym"), [dx, dz] = front(d, 0, 1.6), [mx, mz] = front(m, 3.6, 1.8);
+  return (
+    <>
+      <pointLight position={[dx, d.h + 1.6, dz]} color="#ff7ab8" intensity={night * 45} distance={16} decay={2} />
+      <pointLight position={[mx, 4.2, mz]} color="#ff5a5a" intensity={night * 45} distance={13} decay={2} />
+      <pointLight position={[PROJECTOR.x, 2.8, PROJECTOR.z + 2.4]} color="#ffc060" intensity={night * 40} distance={12} decay={2} />
+    </>
+  );
+}
+
 export function Landmarks({ night }: { night: number }) {
   return (
     <group>
+      <NeonLights night={night} />
       <WelcomeSign night={night} />
       <ProjectorBooth night={night} />
       <Motel night={night} />

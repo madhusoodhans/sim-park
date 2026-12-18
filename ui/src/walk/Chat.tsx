@@ -12,6 +12,12 @@ export interface ChatMsg { id: number; from: "you" | "npc" | "guard"; text: stri
 const threads = new Map<string, ChatMsg[]>();
 let mid = 0;
 
+/** An NPC spoke first (walked up to the player): the line opens that NPC's thread so the chat continues from it. */
+export function seedThread(id: string, text: string) {
+  const t = threads.get(id) ?? [];
+  if (!t.some((m) => m.from === "npc" && m.text === text)) threads.set(id, [...t, { id: ++mid, from: "npc", text }]);
+}
+
 const TOOL_WORDS: Record<string, string> = { shop_info: "looking up prices", look_around: "looking around", read_ledger: "checking the ledger", read_book: "reading a book", trade: "working out a trade", move_to: "deciding where to go" };
 
 async function askStream(npc: string, text: string, on: { status: (s: string) => void; token: (t: string) => void; done: (m: ChatMsg) => void }, nm: string, signal: AbortSignal) {

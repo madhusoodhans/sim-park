@@ -213,4 +213,6 @@ def stations():
     out = {k["holder"]: {"place": k["place"], "activity": k.get("holder_activity") or f"minding the {place_name(k['place'])}"} for k in e.get("keys", [])}
     for v in e.get("villains", []):
         out[v["id"]] = {"place": v["place"], "activity": v.get("activity") or "keeping busy"}
+    for c in e.get("companions", []):     # helpers who stand at a place so that every key place has 2+ people (ambient scenes)
+        out.setdefault(c["id"], {"place": c["place"], "activity": c.get("activity") or "keeping busy"})
     return out

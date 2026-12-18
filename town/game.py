@@ -282,20 +282,39 @@ def prompt_line(w, player, npc):
     v = villain(npc)
     if v:
         return " " + v["line"]
-    t = E().get("tutorial") or {}
-    if npc == t.get("npc") and not st["flags"].get("tutorial"):
-        return " This visitor has just arrived and it is their first morning. In your first reply welcome them and pass on this advice, in your own words: " + t["line"]
+    if tutorial_pending_st(st, npc):
+        t = E()["tutorial"]
+        beats = t.get("beats") or [t["line"]]
+        return (" This visitor has just arrived and it is their first morning. Whatever they say first, your reply is a short welcome that covers ALL of these points, in your own words, "
+                "in three or four short sentences, none left out: " + " ".join(f"({i + 1}) {b}." for i, b in enumerate(beats)) + " The warning about the stranger in the yellow beanie is the most important point.")
     return ""
+
+
+def tutorial_pending_st(st, npc):
+    t = E().get("tutorial") or {}
+    return bool(t) and npc == t.get("npc") and not st["flags"].get("tutorial")
+
+
+def tutorial_pending(w, player, npc):
+    st = get(w, player)
+    return active(st) and tutorial_pending_st(st, npc)
+
+
+def after_turn(w, player, npc, reply):
+    """After a reply: the tutorial counts as given once Cathy mentioned the beanie (or after her second reply, so it never loops)."""
+    st = get(w, player)
+    if not active(st) or not tutorial_pending_st(st, npc): return
+    n = st["flags"].get("tutorial_n", 0) + 1
+    st["flags"]["tutorial_n"] = n
+    if "beanie" in (reply or "").lower() or n >= 2:
+        st["flags"]["tutorial"] = True
+    save(w, player, st)
 
 
 def begin_turn(w, player, npc):
     """Before the NPC answers: a first talk with a key holder starts the key. Returns the started key id or None."""
     st = get(w, player)
     if not active(st): return None
-    t = E().get("tutorial") or {}
-    if npc == t.get("npc") and not st["flags"].get("tutorial"):
-        st["flags"]["tutorial"] = True
-        save(w, player, st)
     k = key_of_holder(npc)
     if k and st["keys"][k["id"]] == "locked":
         st["keys"][k["id"]] = "in_progress"

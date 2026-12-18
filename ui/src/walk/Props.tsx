@@ -77,7 +77,7 @@ export function Props({ night, anim, low = false }: { night: number; wet?: numbe
   const blooms = useMemo<Item[]>(() => fboxes.flatMap((f, i) => [-1, -0.5, 0, 0.5, 1].map((dx, k) => ({ p: V3(f.p[0] + Math.cos(f.ry ?? 0) * dx, f.p[1] + 0.3, f.p[2] - Math.sin(f.ry ?? 0) * dx), c: COLORS[(i + k) % COLORS.length] }))), [fboxes]);
   const pools = useMemo<Item[]>(() => LAMPS.map(([x, z]) => ({ p: V3(x, 0.09, z), s: V3(9, 1, 9) })), []);
   const glowMat = useMemo(() => new THREE.MeshBasicMaterial({ map: glow(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }), []);
-  glowMat.opacity = Math.min(0.9, night * 0.95);
+  glowMat.opacity = Math.min(0.9, night * 0.95) * 0.4;
   const birds = useRef<Group>(null);
   useFrame(({ clock }) => {
     if (!anim || reducedMotion || !birds.current) return;

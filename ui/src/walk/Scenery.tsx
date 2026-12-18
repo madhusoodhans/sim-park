@@ -10,6 +10,9 @@ import { Props } from "./Props";
 import { asphalt, grass, repeated, slabs, crosswalk } from "./textures";
 import { BUILDINGS, EAST_X, HOMES, LAMPS, PARK, POND, PROJECTOR, WEST_X } from "./world";
 import { Landmarks } from "./Landmarks";
+import { Furniture } from "./gfx/Furniture";
+import { LampGlow, NearLamps, lampRy } from "./gfx/Lamps";
+import { Atmosphere } from "./gfx/Particles";
 void Anchor; void Bank;
 
 export const ICONS: Record<string, LucideIcon> = {
@@ -30,7 +33,8 @@ export const Scenery = memo(function Scenery({ night, anim = true, hour, wet = 0
   const mats = useRef(new Map<string, THREE.MeshStandardMaterial>());
   const tex = (key: string, t: THREE.Texture, rx: number, ry: number, c = "#ffffff", rough = 0.85) => { const k = `${key}:${rx}:${ry}:${c}`; let m = mats.current.get(k); if (!m) { m = new THREE.MeshStandardMaterial({ color: c, map: repeated(t, rx, ry), roughness: rough }); mats.current.set(k, m); } m.roughness = rough - wet * 0.45; return m; };
   const lamp = useKitMesh("roads/light-square");
-  const lampItems = useMemo<Item[]>(() => LAMPS.map(([x, z]) => ({ p: [x, 0, z], s: [8, 8, 8], ry: z > 0 && Math.abs(z) < 8 ? Math.PI : z < 0 && Math.abs(z) < 8 ? 0 : x > 0 ? Math.PI / 2 : -Math.PI / 2 })), []);
+  const lampMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#3a3f47", metalness: 0.55, roughness: 0.42 }), []);
+  const lampItems = useMemo<Item[]>(() => LAMPS.map(([x, z]) => ({ p: [x, 0, z], s: [8, 8, 8], ry: lampRy(x, z) })), []);
   const marks = useMemo<Item[]>(() => {
     const out: Item[] = [];
     for (let x = -74; x < 74; x += 6) out.push({ p: [x, 0.075, 0], s: [3, 0.02, 0.18] });                          // high street centre line
@@ -59,9 +63,13 @@ export const Scenery = memo(function Scenery({ night, anim = true, hour, wet = 0
       {/* buildings, homes and parked cars */}
       {[...BUILDINGS, ...HOMES].map((b) => <KitBuilding key={b.kind} b={b} night={night} shadows={shadows} />)}
       {/* trees and street lights */}
-      <Inst geo={lamp.geo} mat={lamp.mat} items={lampItems} />
+      <Inst geo={lamp.geo} mat={lampMat} items={lampItems} cast />
       <Landmarks night={night} />
       <Props night={night} wet={wet} low={low} anim={anim} />
+      <Furniture anim={anim} />
+      <NearLamps night={night} />
+      <LampGlow night={night} />
+      <Atmosphere night={night} />
     </group>
   );
 });
