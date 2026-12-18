@@ -19,6 +19,7 @@ META = re.compile(
     r"they'?re speaking (directly|to me)|speaking directly|my (reply|answer|response)\b|this (reply|answer|response)|"
     r"(one|two) short sentences?|system prompt|persona says|as (mira|an npc|a character))\b", re.I)
 QUOTES = '"“”'
+STAMP = re.compile(r"^(\[(day|Day) \d+[^\]]*\]\s*)+")
 
 
 def is_meta(sentence):
@@ -34,6 +35,7 @@ class ReplyCleaner:
     def _emit(self, t):
         if not t: return ""
         if not self.started:
+            t = STAMP.sub("", t.lstrip())   # the model sometimes echoes the prompt's "[Day 1, 06:57]" stamp
             t0 = t.lstrip(); t = t0.lstrip(QUOTES).lstrip()
             self.lead_q = len(t0) - len(t0.lstrip(QUOTES))
             if not t: return ""

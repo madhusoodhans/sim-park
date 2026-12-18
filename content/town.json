@@ -4,13 +4,13 @@
  "places": [
   {
    "id": "cafe",
-   "name": "Caf\u00e9",
+   "name": "Café",
    "kind": "shop",
    "x": 20,
    "y": 20,
    "w": 150,
    "h": 140,
-   "description": "A cosy corner caf\u00e9 with a pastry case, an espresso bar and a few small tables."
+   "description": "A cosy corner café with a pastry case, an espresso bar and a few small tables."
   },
   {
    "id": "supermarket",
@@ -54,13 +54,13 @@
   },
   {
    "id": "gym",
-   "name": "Gym",
+   "name": "Motel",
    "kind": "industry",
    "x": 20,
    "y": 220,
    "w": 200,
    "h": 170,
-   "description": "Fitness centre with a 25-metre pool, forty machines and a group-class studio."
+   "description": "The Motel: a front desk, a row of numbered rooms (you slept in room 6) and the old fitness centre with its 25-metre pool."
   },
   {
    "id": "garage",
@@ -94,13 +94,13 @@
   },
   {
    "id": "restaurant",
-   "name": "Restaurant",
+   "name": "Diner",
    "kind": "shop",
    "x": 790,
    "y": 220,
    "w": 190,
    "h": 170,
-   "description": "Family restaurant with 48 seats, an open kitchen and a back office."
+   "description": "The Diner: 48 seats, a long counter, an open kitchen and a back office. Open late for gossip."
   },
   {
    "id": "school",
@@ -150,7 +150,7 @@
    "y": 450,
    "w": 120,
    "h": 200,
-   "description": "Historic 312-seat theatre, a cinema until 1987, now the community stage."
+   "description": "Historic 312-seat theatre, a cinema until 1987, now the community stage. A locked projector room sits above the balcony."
   }
  ]
 }

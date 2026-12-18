@@ -199,3 +199,18 @@ DAY_START, DAY_END = 7.0, 19.0
 
 def is_day(hour):
     return DAY_START <= hour < DAY_END
+
+
+# ---- Escape Sim Park (content/escape.json)
+@functools.lru_cache(None)
+def escape():
+    return load("escape.json", {"keys": [], "villains": []})
+
+
+def stations():
+    """npc id -> {"place", "activity"} for key holders and villains: they stay at their place all game long."""
+    e = escape()
+    out = {k["holder"]: {"place": k["place"], "activity": k.get("holder_activity") or f"minding the {place_name(k['place'])}"} for k in e.get("keys", [])}
+    for v in e.get("villains", []):
+        out[v["id"]] = {"place": v["place"], "activity": v.get("activity") or "keeping busy"}
+    return out

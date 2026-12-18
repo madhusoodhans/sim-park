@@ -33,15 +33,28 @@ export function cueFor(role: string): Cue {
   return { label: "casual", torso: "#8c8f99" };
 }
 
+/** Escape Sim Park: the same villain and key-holder looks as the 3D view (torso, hair, hat), keyed by person id. */
+const beanie = <g><path d="M-8.8 -25 Q0 -38 8.8 -25 Z" fill="#f2c21b" /><rect x="-9.4" y="-26.6" width="18.8" height="3" rx="1.5" fill="#d9a50f" /><circle cx="0" cy="-35.5" r="2" fill="#f2c21b" /></g>;
+const pcap = <g><path d="M-8.5 -27 Q0 -37 8.5 -27 Z" fill="#1b2a4a" /><rect x="-9" y="-28" width="19" height="2.4" rx="1.2" fill="#111a30" /></g>;
+const ID_CUES: Record<string, { torso: string; hair?: string; hat?: ReactNode; face?: ReactNode }> = {
+  gideon: { torso: "#8b8e95", hair: "#9a9aa0", face: <path d="M-1.6 -14.5 L0 -10 L1.6 -14.5 Z" fill="#d6a21a" /> },
+  dolly: { torso: "#1f9a98", hair: "#c9b79a" },
+  pip: { torso: "#4b73ad", hair: "#5a3a22", hat: beanie },
+  marguerite: { torso: "#7e4fb0", hair: "#e4e2e6", face: <circle cx="-3" cy="-13" r="1.2" fill="#f6f1e6" /> },
+  grace: { torso: "#3f8f5d" }, michael: { torso: "#243a63", face: <path d="M-1.6 -14.5 L0 -10 L1.6 -14.5 Z" fill="#b3262b" /> }, helen: { torso: "#6a4fb0" },
+  george: { torso: "#a9c8e6", hair: "#e6e6ea" }, karen: { torso: "#22385f", hat: pcap },
+};
+
 export interface AvatarProps { id: string; role: string; director?: boolean; visitor?: boolean }
 
 /** Drawn with its feet at (0,0), about 44 units tall. */
 export function Avatar({ id, role, director, visitor }: AvatarProps) {
   const h = hash(id);
   const skin = SKIN[h % SKIN.length];
-  const hair = HAIR[(h >> 4) % HAIR.length];
+  const idc = ID_CUES[id];
+  const hair = idc?.hair ?? HAIR[(h >> 4) % HAIR.length];
   const style = (h >> 8) % 6;
-  const cue = visitor ? { torso: "#5b6b4f", label: "visitor" } as Cue : director ? ({ torso: "#1f2a44", label: "director" } as Cue) : cueFor(role);
+  const cue = visitor ? { torso: "#5b6b4f", label: "visitor" } as Cue : director ? ({ torso: "#1f2a44", label: "director" } as Cue) : idc ? ({ ...cueFor(role), torso: idc.torso, hat: idc.hat, face: idc.face } as Cue) : cueFor(role);
   const hairBack = style === 1 ? <path d="M-9.5 -22 Q-10 -34 0 -34 Q10 -34 9.5 -22 L9.5 -12 Q6 -14 6 -22 L-6 -22 Q-6 -14 -9.5 -12 Z" fill={hair} /> : null;
   const hairTop =
     style === 0 ? <path d="M-8.6 -23 Q-9 -32.5 0 -32.5 Q9 -32.5 8.6 -23 Q4 -28 -2 -27.5 Q-6 -27 -8.6 -23Z" fill={hair} /> :

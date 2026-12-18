@@ -18,9 +18,9 @@ Chicken breast costs $4.99 per pound and salmon fillet costs $11.99 per pound.
 
 A 12 oz bag of coffee beans costs $8.99, and a 5 lb bag of rice costs $6.49.
 
-At the Restaurant a burger costs $14 and a steak costs $29.
+At the Diner a burger costs $14 and a steak costs $29.
 
-The Restaurant sells a margherita pizza for $15, pasta for $16, and a kids' meal for $7.
+The Diner sells a margherita pizza for $15, pasta for $16, and a kids' meal for $7.
 
 At the Garage an oil change costs $49.99 and labour costs $95 per hour.
 

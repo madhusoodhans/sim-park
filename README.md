@@ -17,7 +17,7 @@ This copy runs **next to** the live Sim Park demo and shares its GPU models. It 
 | vLLM-SR stack | `fleet`, offset 3000, :11899 | `escape`, offset 7000, :15899 (dashboard :15700) |
 | GPU: Qwen4 :8680, pico :8682 | owner | shared client (`fleet-qwen4` and `fleet-pico` are also attached to `escape-vllm-sr-network`) |
 
-The dev town is capped at 8 NPCs (default 6) so the live town keeps >= 50 tok/s per NPC. Cookies are `escape_*`, separate from the live UI.
+The dev town is capped at 8 NPCs (default 3, 8 s pause between turns: 6 busy NPCs took ~37% of the shared GPU requests) so the live town keeps >= 50 tok/s per NPC. Cookies are `escape_*`, separate from the live UI.
 
 ---
 

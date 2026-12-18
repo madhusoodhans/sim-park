@@ -67,7 +67,7 @@
  {
   "id": "lq008",
   "book": "01_chronicle.md",
-  "question": "How many seats does the Restaurant have?",
+  "question": "How many seats does the Diner have?",
   "answer": "48 seats",
   "accept": [
    "(?i)48\\ seats",
@@ -77,7 +77,7 @@
  {
   "id": "lq009",
   "book": "01_chronicle.md",
-  "question": "By how many votes did the Gym bond measure pass?",
+  "question": "By how many votes did the Motel bond measure pass?",
   "answer": "112 votes",
   "accept": [
    "(?i)112\\ votes",
@@ -303,7 +303,7 @@
  {
   "id": "lq033",
   "book": "04_gym.md",
-  "question": "In which year did the Gym open?",
+  "question": "In which year did the Motel open?",
   "answer": "2005",
   "accept": [
    "(?i)2005"
@@ -312,7 +312,7 @@
  {
   "id": "lq034",
   "book": "04_gym.md",
-  "question": "How long is the Gym pool?",
+  "question": "How long is the Motel pool?",
   "answer": "25 metres",
   "accept": [
    "(?i)25\\ metres",
@@ -342,7 +342,7 @@
  {
   "id": "lq037",
   "book": "04_gym.md",
-  "question": "In which year did Tim Baker buy the Gym?",
+  "question": "In which year did Tim Baker buy the Motel?",
   "answer": "2011",
   "accept": [
    "(?i)2011"
@@ -387,7 +387,7 @@
  {
   "id": "lq042",
   "book": "04_gym.md",
-  "question": "What is the Gym record for the 400-metre swim?",
+  "question": "What is the Motel record for the 400-metre swim?",
   "answer": "4 minutes 52 seconds",
   "accept": [
    "(?i)4\\ minutes\\ 52\\ seconds",

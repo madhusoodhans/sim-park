@@ -6,7 +6,7 @@ import type { J } from "../api";
 import { useStore } from "../store";
 import { DECISION_COLOR, DECISION_LABEL, Empty, Panel, PollState } from "../ui";
 
-const ORDER = ["director", "think", "story", "chatter"];
+const ORDER = ["director", "think", "scheme", "weigh", "menace", "fear", "bargain", "emergency", "trade", "plan", "chatter", "story"];
 const modelName = (m: string) => (m === "qwen4-35b-a3b" ? "Qwen4-35B-A3B" : m);
 
 function Sankey({ flows, thinking }: { flows: J[]; thinking: Record<string, boolean> }) {

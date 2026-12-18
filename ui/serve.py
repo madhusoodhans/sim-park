@@ -72,7 +72,9 @@ async def proxy(req: web.Request):
     body = await req.read() if req.can_read_body else None
     if req.match_info["svc"] == "w":
         log_action(req, req.match_info["rest"], body)
-    hdrs = {k: v for k, v in req.headers.items() if k.lower() not in HOP}
+    hdrs = {k: v for k, v in req.headers.items() if k.lower() not in HOP and k.lower() != "x-player"}
+    if req.match_info["svc"] == "w":
+        hdrs["X-Player"] = req.cookies.get("escape_vid", "") or "local"  # per-player game state (client-sent X-Player is never trusted)
     sess: aiohttp.ClientSession = req.app["sess"]
     try:
         async with sess.request(req.method, url, params=req.query, data=body, headers=hdrs) as up:

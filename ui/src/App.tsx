@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { CircleHelp, Moon, Sun } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/arc/tabs/tabs";
 import { Button } from "@/components/arc/button/button";
@@ -10,6 +10,8 @@ import { useTheme } from "./ui";
 import { Town } from "./views/Town";
 import { Npcs } from "./views/Npcs";
 import { NpcPanel } from "./views/Person";
+import { GameProvider, useGame } from "./game/state";
+import { Intro, PauseMenu, Title, TopBar, Toasts, Won } from "./game/screens";
 
 const Walk = lazy(() => import("./walk/Walk"));
 const Machine = lazy(() => import("./views/Machine").then((m) => ({ default: m.Machine })));
@@ -81,28 +83,24 @@ function Header({ theme, toggle }: { theme: string; toggle: () => void }) {
   );
 }
 
-function Shell() {
-  const [theme, toggle] = useTheme();
-  const initial = (new URLSearchParams(location.search).get("view") || location.hash.slice(1)) || "walk";
-  const [view, setView] = useState(VIEWS.some(([v]) => v === initial) ? initial : "walk");
-  useEffect(() => {
-    const h = () => { const v = location.hash.slice(1); if (VIEWS.some(([x]) => x === v)) setView(v); };
-    window.addEventListener("hashchange", h);
-    return () => window.removeEventListener("hashchange", h);
-  }, []);
-  const go = (v: string) => { setView(v); history.replaceState(null, "", `#${v}`); };
-  useEffect(() => { const h = (e: Event) => go((e as CustomEvent<string>).detail); window.addEventListener("go-tab", h); return () => window.removeEventListener("go-tab", h); });
+const HOOD_VIEWS = VIEWS.filter(([v]) => v !== "walk");
+
+function Hood({ theme, toggle }: { theme: string; toggle: () => void }) {
+  const { hood, openHood, closeHood, status } = useGame();
+  const view = HOOD_VIEWS.some(([v]) => v === hood) ? (hood as string) : "town";
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { const prev = document.activeElement as HTMLElement | null; ref.current?.focus(); return () => prev?.focus?.(); }, []);
   return (
-    <div className="app">
+    <div className="hood app-hood" role="dialog" aria-modal="true" aria-label="Under the hood" ref={ref} tabIndex={-1}>
       <Header theme={theme} toggle={toggle} />
       <nav className="nav" aria-label="Views">
-        <Tabs value={view} onValueChange={go}>
-          <TabsList>{VIEWS.map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}</TabsList>
+        <Tabs value={view} onValueChange={(v) => openHood(v)}>
+          <TabsList>{HOOD_VIEWS.map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}</TabsList>
         </Tabs>
+        <Button variant="secondary" size="sm" onClick={closeHood}>{status === "playing" || status === "paused" ? "Back to the game" : "Back"}</Button>
       </nav>
       <main className="main">
         <Suspense fallback={<div className="page note">Loading view</div>}>
-          {view === "walk" && <Walk />}
           {view === "town" && <Town />}
           {view === "npcs" && <Npcs />}
           {view === "machine" && <Machine />}
@@ -113,11 +111,28 @@ function Shell() {
           {view === "models" && <Models />}
         </Suspense>
       </main>
-      {view !== "town" && view !== "walk" && <NpcPanel />}
+      {view !== "town" && <NpcPanel />}
+    </div>
+  );
+}
+
+function Shell() {
+  const [theme, toggle] = useTheme();
+  const { status, menu, hood } = useGame();
+  return (
+    <div className="stage">
+      <Suspense fallback={<div className="page note">Loading the town</div>}><Walk /></Suspense>
+      {(status === "playing" || status === "paused") && <TopBar />}
+      {status === "title" && <Title theme={theme} toggle={toggle} />}
+      {status === "intro" && <Intro />}
+      {status === "won" && <Won />}
+      {menu !== null && (status === "playing" || status === "paused") && <PauseMenu theme={theme} toggle={toggle} />}
+      {hood !== null && <Hood theme={theme} toggle={toggle} />}
+      <Toasts />
     </div>
   );
 }
 
 export default function App() {
-  return <StoreProvider><Shell /></StoreProvider>;
+  return <StoreProvider><GameProvider><Shell /></GameProvider></StoreProvider>;
 }

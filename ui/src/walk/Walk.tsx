@@ -7,29 +7,30 @@ import { Rain, SkyDome, skyColors, sunAt } from "./Sky";
 import type { Quality } from "./quality";
 import * as THREE from "three";
 import type { Group } from "three";
-import { CircleHelp, Map as MapIcon, X } from "lucide-react";
+import { Check, KeyRound } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { Badge } from "@/components/arc/badge/badge";
 import { W, fmt, getJSON, postJSON } from "../api";
+import { EV, G, emit, on } from "../game/bus";
+import "./walk.css";
 import type { J } from "../api";
 import { useStore } from "../store";
 import { Avatar } from "../avatar";
 import { TownScene } from "../townart";
 import { first, placeName, town } from "../names";
 import { DECISION_COLOR } from "../ui";
-import { Humanoid } from "./Humanoid";
+import { Humanoid, LOOKS } from "./Humanoid";
 import type { Anim } from "./Humanoid";
 import { Radar } from "./Radar";
 import { TourCam } from "./Tour";
 import type { TourShot } from "./Tour";
 import { CasePicker, CaseCard, MysteryButton, SolveForm, SuccessScreen } from "./Mystery";
 import { abandonCase, dismissEnd, loadIds, refresh as refreshMystery, solveCase, startCase, useMystery, worthIds, askChips, setGuide } from "../mystery";
-import { idle } from "../idle";
 import { ICONS, PLACE_LABELS, Scenery, reduced } from "./Scenery";
 import { LabelLayer, LabelProjector, L } from "./Labels";
 import type { LabelSpec } from "./Labels";
 import { WalkChat } from "./Chat";
-import { SPAWN, SPOTS3, clearAlong, layoutPlace, onLand, resolve, route, zoneOf } from "./world";
+import { PROJECTOR, SPAWN, SPOTS3, clearAlong, edgeFog, layoutPlace, onLand, pastEdge, resolve, route, zoneOf } from "./world";
 import type { Spot } from "./world";
 
 /* ---------- shared mutable state (read by HUD at 4 Hz, written per frame) ---------- */
@@ -37,6 +38,8 @@ const S = {
   player: { x: SPAWN.x, z: SPAWN.z, yaw: SPAWN.yaw, moving: false, sp: 0, vx: 0, vz: 0 },
   cam: { yaw: SPAWN.yaw + Math.PI, pitch: 0.22, dist: 7.5, orbitAt: 0, nudged: false },
   paused: false,
+  edge: 0,
+  snap: false,
   tourOn: false,
   npc: new Map<string, { x: number; z: number; walking: boolean }>(),
   keys: new Set<string>(),
@@ -44,7 +47,12 @@ const S = {
   run: 0,
   talk: { id: null as string | null, until: 0 },
 };
-(window as unknown as { __walk: unknown }).__walk = S;
+(window as unknown as { __walk: unknown; __G: unknown }).__walk = S;
+(window as unknown as { __G: unknown }).__G = { G, emit };   // debug hook: write G, then emit("game-state")
+/** side cases (the old mysteries) come back in Medium; the code paths stay, switched off */
+const SIDE_CASES = false;
+/** the loop clock (06:00-24:00) onto the sun clock: dusk about 20:30, dark by 21:30, lamps on */
+function sunHourOf(h: number): number { return h <= 20.5 ? 5.6 + ((h - 6) * (19.4 - 5.6)) / 14.5 : 19.4 + ((h - 20.5) * (22.5 - 19.4)) / 3.5; }
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
 
 function daylight(hour: number): number { return sunAt(hour).day; }
@@ -52,10 +60,14 @@ function daylight(hour: number): number { return sunAt(hour).day; }
 /** sun, moon, fill light and a shadow map that follows the player */
 function Lighting({ hour, cloud, q }: { hour: number; cloud: number; q: Quality }) {
   const sun = useRef<THREE.DirectionalLight>(null);
+  const scene = useThree((st) => st.scene);
   const { hor, s } = useMemo(() => skyColors(hour, cloud), [hour, cloud]);
   const warm = new THREE.Color("#fff1d6").lerp(new THREE.Color("#ff9a52"), s.golden);
   const sunI = THREE.MathUtils.smoothstep(s.elev, -0.04, 0.22) * (3.1 - cloud * 1.6) * (0.75 + s.golden * 0.1);
   useFrame(() => {
+    // near the loop edge the roads fade into thick fog
+    const f = scene.fog as THREE.Fog | null;
+    if (f) { (S as unknown as { fog: unknown }).fog = [f.near, f.far]; const e = edgeFog(S.player.x, S.player.z), k = e * e * (3 - 2 * e); f.near = (q === "low" ? 35 : 55) * (1 - k) + 2 * k; f.far = (q === "low" ? 120 : 240) * (1 - k) + 28 * k; }
     const l = sun.current; if (!l) return;
     l.position.set(S.player.x + s.dir.x * 70, Math.max(8, s.dir.y * 70), S.player.z + s.dir.z * 70);
     l.target.position.set(S.player.x, 0, S.player.z); l.target.updateMatrixWorld();
@@ -86,7 +98,7 @@ function Post({ q }: { q: Quality }) {
 
 /* ---------- player ---------- */
 const angDiff = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
-function Player({ chatOpen, onFrame }: { chatOpen: boolean; onFrame: () => void }) {
+function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () => void; onEdge: () => void }) {
   void chatOpen;
   const g = useRef<Group>(null);
   const anim = useRef<Anim>({ walk: 0, speed: 0, talk: false, paused: false });
@@ -120,7 +132,8 @@ function Player({ chatOpen, onFrame }: { chatOpen: boolean; onFrame: () => void 
     if (k.has("KeyD")) { c.yaw -= dt * 1.8; c.orbitAt = now; }
     if (k.has("KeyW")) { c.pitch = Math.max(0.04, c.pitch - dt * 0.9); c.orbitAt = now; }
     if (k.has("KeyS")) { c.pitch = Math.min(1.2, c.pitch + dt * 0.9); c.orbitAt = now; }
-    const paused = S.paused;
+    const paused = S.paused || G.status !== "playing" || S.edge > 0;   // paused, on a title/intro/won screen, or fading at the edge
+    if (S.snap) { S.snap = false; spawned.current = false; smooth.current.set(p.x, 1.5, p.z); }
     // camera-relative walking: Up goes away from the camera, Down toward it, Left and Right sideways. The character turns to face where it goes.
     let fwd = 0, sd = 0;
     if (!paused) {
@@ -148,7 +161,8 @@ function Player({ chatOpen, onFrame }: { chatOpen: boolean; onFrame: () => void 
     }
     if (sp > 0.3) p.yaw += angDiff(p.yaw, Math.atan2(p.vx, p.vz)) * (1 - Math.exp(-dt * 12));
     p.sp = sp; p.moving = sp > 0.3;
-    anim.current.speed = sp; anim.current.paused = paused;
+    anim.current.speed = sp; anim.current.paused = S.paused;
+    if (!S.edge && pastEdge(p.x, p.z)) { S.edge = 1; onEdge(); }
     if (g.current) { g.current.position.set(p.x, 0, p.z); g.current.rotation.y = p.yaw; }
     // the camera follows behind the walking direction: while walking away from it, and gently after the keys are released
     if (!paused && now - c.orbitAt > 900) {
@@ -252,7 +266,7 @@ function LowMaterials({ low }: { low: boolean }) {
       if (low && cur.isMeshStandardMaterial) {
         const st = cur as THREE.MeshStandardMaterial;
         let l = cache.current.get(st.uuid);
-        if (!l) { l = new THREE.MeshLambertMaterial({ color: st.color, map: st.map, emissive: st.emissive, emissiveIntensity: st.emissiveIntensity, vertexColors: st.vertexColors, transparent: st.transparent, opacity: st.opacity, side: st.side }); l.userData.orig = st; cache.current.set(st.uuid, l); }
+        if (!l) { l = new THREE.MeshLambertMaterial({ color: st.color, map: st.map, emissive: st.emissive, emissiveMap: st.emissiveMap, emissiveIntensity: st.emissiveIntensity, vertexColors: st.vertexColors, transparent: st.transparent, opacity: st.opacity, side: st.side }); l.userData.orig = st; cache.current.set(st.uuid, l); }
         m.material = l;
       } else if (!low && (cur as THREE.MeshLambertMaterial).isMeshLambertMaterial && cur.userData.orig) m.material = cur.userData.orig as THREE.Material;
     });
@@ -324,22 +338,22 @@ export default function Walk() {
 function WalkInner() {
   const { world, npcs, overview, events, seenAt, now, kpi, reqs, routerConfig } = useStore();
   const [, setTick] = useState(0);
-  const [ui, setUi] = useState<{ near: J[]; tags: Set<string>; focus: string | null; bubbles: Map<string, string> }>({ near: [], tags: new Set(), focus: null, bubbles: new Map() });
+  const [ui, setUi] = useState<{ near: J[]; tags: Set<string>; focus: string | null; bubbles: Map<string, string>; proj: boolean }>({ near: [], tags: new Set(), focus: null, bubbles: new Map(), proj: false });
   const [chatId, setChatId] = useState<string | null>(null);
   const [talkBubble, setTalkBubble] = useState<{ id: string; text: string } | null>(null);
-  const [paused, setPaused] = useState(false);
+  const [fade, setFade] = useState(0);
+  const [gTick, setGTick] = useState(0);
   const [tour, setTour] = useState(false);
   const [tourShot, setTourShot] = useState<{ i: number; shot: TourShot } | null>(null);
   const ms = useMystery();
   const [mOpen, setMOpen] = useState(false);
   const [solving, setSolving] = useState(false);
-  useEffect(() => { void refreshMystery(); void loadIds(); }, []);
-  useEffect(() => { if (!mOpen) return; const t = setInterval(() => { void refreshMystery(); }, 5000); return () => clearInterval(t); }, [mOpen]);
-  useEffect(() => { if (ms.data?.active && !mOpen && !ms.ended) { const t = setInterval(() => { void refreshMystery(); }, 15000); return () => clearInterval(t); } }, [ms.data?.active, mOpen, ms.ended]);
+  useEffect(() => { if (SIDE_CASES) { void refreshMystery(); void loadIds(); } }, []);
+  useEffect(() => { if (!SIDE_CASES || !mOpen) return; const t = setInterval(() => { void refreshMystery(); }, 5000); return () => clearInterval(t); }, [mOpen]);
+  useEffect(() => { if (SIDE_CASES && ms.data?.active && !mOpen && !ms.ended) { const t = setInterval(() => { void refreshMystery(); }, 15000); return () => clearInterval(t); } }, [ms.data?.active, mOpen, ms.ended]);
   const [youSay, setYouSay] = useState<{ text: string; until: number } | null>(null);
   const [thought, setThought] = useState<string | null>(null);
   const [q, setQ] = useState<Quality>(() => { const v = new URLSearchParams(location.search).get("q"); return v === "high" || v === "low" ? v : "medium"; });
-  const [intro, setIntro] = useState(() => { try { return !localStorage.getItem("simpark-walk-intro"); } catch { return true; } });
   const [zone, setZone] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [mind, setMind] = useState<Record<string, string>>({});
@@ -348,9 +362,10 @@ function WalkInner() {
   const focusIdx = useRef(0);
   const nearSent = useRef(new Map<string, number>());
   const dbg = useMemo(() => new URLSearchParams(location.search), []);
-  const hour = dbg.get("hour") ? Number(dbg.get("hour")) : world.data?.hour ?? 12;
+  const hour = dbg.get("hour") ? Number(dbg.get("hour")) : G.hour != null ? sunHourOf(G.hour) : world.data?.hour ?? 12;
   useMemo(() => { const at = dbg.get("at"); if (at) { const [x, z] = at.split(",").map(Number); S.player.x = x; S.player.z = z; } const yw = dbg.get("yaw"); if (yw) { S.cam.yaw = Number(yw); S.player.yaw = Number(yw) + Math.PI; } const pt = dbg.get("pitch"); if (pt) S.cam.pitch = Number(pt); const dist = dbg.get("dist"); if (dist) S.cam.dist = Number(dist); return 0; }, [dbg]);
   const night = Math.round((1 - daylight(hour)) * 10) / 10;
+  void gTick;
   const qHour = Math.round(hour * 4) / 4;
 
   const nmap = useMemo(() => new Map((npcs.data ?? []).map((x) => [x.id, x])), [npcs.data]);
@@ -438,7 +453,8 @@ function WalkInner() {
     }
     for (const [id, g] of Object.entries(greet)) if (nowMs - g.at < 10000 && nearIds.has(id)) bubbles.set(id, clip(g.text, 110));
     if (talkBubble) bubbles.set(talkBubble.id, clip(talkBubble.text, 160));
-    setUi({ near, tags, focus, bubbles });
+    const proj = G.status === "playing" && !S.paused && Math.hypot(p.x - PROJECTOR.useX, p.z - PROJECTOR.useZ) < PROJECTOR.reach;
+    setUi({ near, tags, focus, bubbles, proj });
   }, [active, events, seenAt, greet, talkBubble]);
   useEffect(() => { const t = setInterval(recompute, 250); return () => clearInterval(t); }, [recompute]);
 
@@ -460,8 +476,25 @@ function WalkInner() {
     return () => { stop = true; clearInterval(t); };
   }, [targetId]);
 
-  useEffect(() => { const wp = !!world.data?.paused; if (wp !== S.paused) { S.paused = wp; setPaused(wp); S.keys.clear(); } }, [world.data?.paused]);
-  useEffect(() => () => { S.paused = false; }, []);
+  // game shell events: pause freezes the player and the NPC animation; state changes (clock, status, keys) re-render the lighting and markers
+  useEffect(() => {
+    let sig = "";
+    const read = () => {
+      const s2 = `${G.status}|${G.paused}|${G.hour == null ? "" : Math.round(G.hour * 4)}|${(G.game?.keys ?? []).map((k: J) => k.status).join(",")}`;
+      if (S.paused !== G.paused) { S.paused = G.paused; S.keys.clear(); }
+      if (s2 !== sig) { sig = s2; S.keys.clear(); setGTick((t) => t + 1); if (G.status === "title" || G.status === "intro" || G.status === "won") setChatId(null); }
+    };
+    read();
+    const off = [on(EV.pause, (d) => { S.paused = !!d.paused; S.keys.clear(); setGTick((t) => t + 1); }), on(EV.state, read)];
+    return () => { off.forEach((f) => f()); S.paused = false; };
+  }, []);
+  // the loop edge: fade out, back to the welcome sign facing into town, fade in
+  const onEdge = useCallback(() => {
+    setChatId(null); S.keys.clear(); setFade(1);
+    setTimeout(() => { const p = S.player; p.x = SPAWN.x; p.z = SPAWN.z; p.yaw = SPAWN.yaw; p.vx = 0; p.vz = 0; S.cam.yaw = SPAWN.yaw + Math.PI; S.cam.pitch = 0.22; S.snap = true; emit(EV.edge); }, 700);
+    setTimeout(() => setFade(0), 1000);
+    setTimeout(() => { S.edge = 0; }, 1500);
+  }, []);
 
   // talking: freeze the NPC, face each other, tell the backend
   useEffect(() => {
@@ -482,25 +515,20 @@ function WalkInner() {
   // movement is integrated per frame in Player, so nothing depends on key-repeat events.
   const chatNpc = chatId ? nmap.get(chatId) : null;
   const talkable = useMemo(() => ui.near.filter((n) => n.d < 6), [ui.near]);
-  const keyState = useRef({ talkable, focus: ui.focus, chatId, recompute });
-  keyState.current = { talkable, focus: ui.focus, chatId, recompute };
-  const togglePause = useCallback(() => {
-    const next = !S.paused;
-    S.paused = next; setPaused(next); S.keys.clear();
-    postJSON(`${W}/api/control`, { paused: next }).catch(() => {});
-  }, []);
+  const keyState = useRef({ talkable, focus: ui.focus, chatId, recompute, proj: ui.proj });
+  keyState.current = { talkable, focus: ui.focus, chatId, recompute, proj: ui.proj };
   useEffect(() => {
-    const NAV = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyE", "KeyQ", "KeyP", "Escape"]);
+    const NAV = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyE", "KeyQ"]);
     const focusInput = () => setTimeout(() => document.querySelector<HTMLInputElement>(".w3-chat input")?.focus(), 80);
     const down = (e: KeyboardEvent) => {
-      if (isTyping(e.target)) { if (e.code === "Escape") (e.target as HTMLElement).blur(); return; }   // typing: keys go to the input only
+      if (isTyping(e.target)) { if (e.code === "Escape") { const el = e.target as HTMLElement; setTimeout(() => el.blur(), 0); } return; }   // typing: keys go to the input only; Esc releases focus (the shell ignores that Esc, it opens the menu otherwise)
       if (e.ctrlKey || e.metaKey || e.altKey || !NAV.has(e.code)) return;
       e.preventDefault(); e.stopPropagation();
       const ks = keyState.current;
       if (e.repeat) return;
-      if (e.code === "KeyP") { togglePause(); return; }
-      if (S.paused) return;
+      if (S.paused || G.status !== "playing" || S.edge) return;
       if (e.code === "Space") {
+        if (ks.proj && !ks.chatId) { emit(EV.projector); return; }   // near the projector Space uses it instead of talking
         const t = ks.chatId ?? ks.focus ?? ks.talkable[0]?.id;
         if (!t) { setToast("Nobody close enough. Walk up to someone."); setTimeout(() => setToast(null), 2500); return; }
         setChatId(t); focusInput(); return;
@@ -513,7 +541,7 @@ function WalkInner() {
         if (ks.chatId) { setChatId(next.id); focusInput(); } else ks.recompute();
         return;
       }
-      if (e.code === "KeyQ" || e.code === "Escape") { setChatId(null); return; }
+      if (e.code === "KeyQ") { setChatId(null); return; }
       S.keys.add(e.code);
     };
     const up = (e: KeyboardEvent) => { if (isTyping(e.target) || !NAV.has(e.code)) return; e.preventDefault(); S.keys.delete(e.code); };
@@ -523,14 +551,13 @@ function WalkInner() {
     window.addEventListener("keydown", down, true); window.addEventListener("keyup", up, true); window.addEventListener("blur", clear); document.addEventListener("visibilitychange", vis); window.addEventListener("pointerdown", click);
     (document.activeElement as HTMLElement | null)?.blur?.();       // the tab trigger that was clicked must not keep keyboard focus
     return () => { window.removeEventListener("keydown", down, true); window.removeEventListener("keyup", up, true); window.removeEventListener("blur", clear); document.removeEventListener("visibilitychange", vis); window.removeEventListener("pointerdown", click); S.keys.clear(); };
-  }, [togglePause]);
+  }, []);
   // leaving the chat NPC's range closes the chat
   useEffect(() => { if (chatId && !ui.near.some((n) => n.id === chatId && n.d < 14)) setChatId(null); }, [ui.near, chatId]);
 
   const onStream = useCallback((id: string, text: string | null) => setTalkBubble(text ? { id, text } : null), []);
   const onSay = useCallback((text: string) => setYouSay({ text, until: Date.now() + 7000 }), []);
   useEffect(() => { if (!youSay) return; const t = setTimeout(() => setYouSay(null), Math.max(0, youSay.until - Date.now())); return () => clearTimeout(t); }, [youSay]);
-  const closeIntro = () => { setIntro(false); try { localStorage.setItem("simpark-walk-intro", "1"); } catch { /* ignore */ } };
   // ---- booth tour: starts after 60 s without input or from the button; any key or click exits
   const mOpenRef = useRef(false); mOpenRef.current = mOpen && (ms.data?.active === true) && solving;
   const tourData = useRef<J>({});
@@ -588,13 +615,11 @@ function WalkInner() {
     window.addEventListener("keydown", exit, true); window.addEventListener("pointerdown", exit, true); window.addEventListener("wheel", exit, { capture: true, passive: false });
     return () => { window.removeEventListener("keydown", exit, true); window.removeEventListener("pointerdown", exit, true); window.removeEventListener("wheel", exit, true); };
   }, [tour, stopTour]);
-  useEffect(() => {
-    const t = setInterval(() => { if (!S.tourOn && !S.paused && !chatId && !mOpenRef.current && Date.now() - idle.last > 60000) startTour(); }, 5000);
-    return () => { clearInterval(t); S.tourOn = false; };
-  }, [chatId, startTour]);
+  // the booth tour (button and 60 s idle start) is off in the game; startTour stays for Medium and the other demos
+  useEffect(() => () => { S.tourOn = false; }, []);
+  void startTour;
 
   const liveAgents: Record<string, J> = overview?.live?.agents ?? {};
-  const generating = overview?.live?.generating ?? Math.round(overview?.servers?.qwen4?.running ?? 0);
   const focusN = ui.focus ? nmap.get(ui.focus) : null;
   const keeperSign = (id: string) => { const k = keepers.get(id); return k ? String(k.title ?? `Ask me about the ${placeName(k.place ?? nmap.get(id)?.place).toLowerCase()}`) : undefined; };
   const suggestions = (() => { const k = chatId ? keepers.get(chatId) : null; const s = k?.suggestions ?? k?.questions; if (Array.isArray(s) && s.length) return s.slice(0, 4).map(String); if (k?.items?.length) return [`How much is a ${k.items[0].name}?`, "What's on sale today?", "What's new in town?"]; return PLACE_Q[chatNpc?.place ?? ""] ?? DEFAULT_Q; })();
@@ -602,11 +627,15 @@ function WalkInner() {
   const dpr = q === "high" ? 1.25 : q === "medium" ? 1 : 0.6;
   const dbgRain = useMemo(() => new URLSearchParams(location.search).get("rain"), []);
   const day = world.data?.day ?? 1;
-  const raining = dbgRain ? dbgRain === "1" : day % 4 === 3 && hour > 13 && hour < 19;
+  const raining = dbgRain ? dbgRain === "1" : G.hour == null && day % 4 === 3 && hour > 13 && hour < 19;
   const cloud = raining ? 0.9 : 0.35;
   const rootRef = useRef<HTMLDivElement>(null);
   const labels = useMemo<LabelSpec[]>(() => {
     const out: LabelSpec[] = PLACE_LABELS.map((pl) => { const Icon = ICONS[pl.id]; return { key: "p:" + pl.id, kind: "place" as const, prio: 20, pos: pl.pos, node: <div className="w3-label"><Icon size={18} strokeWidth={1.75} />{placeName(pl.id)}</div> }; });
+    for (const k of ((G.game?.keys as J[] | undefined) ?? [])) {
+      const pl = PLACE_LABELS.find((x) => x.id === k.place); if (!pl) continue;
+      out.push({ key: "km:" + k.id, kind: "place", prio: 30, pos: [pl.pos[0], pl.pos[1] + 2.6, pl.pos[2]], node: k.status === "earned" ? <div className="w3-keymark done" title="Key earned"><Check size={14} strokeWidth={2.25} /></div> : <div className={`w3-keymark ${k.status === "in_progress" ? "live" : ""}`} title="A key is held here"><KeyRound size={15} strokeWidth={2} /></div> });
+    }
     out.push({ key: "you", kind: "you", prio: 95, dy: 2.7, node: <div className="w3-tag you">You</div> });
     const nearIds = ui.near.slice(0, 12);
     let tags = 0, keepersShown = 0;
@@ -625,7 +654,7 @@ function WalkInner() {
     if (talkBubble) out.push({ key: "c:" + talkBubble.id, kind: "conv", prio: 120, npc: talkBubble.id, dy: 3.2, node: <div className="w3-speech"><b>{first(nmap.get(talkBubble.id)?.name ?? "")}</b><div className="w3-speech-t"><p>{talkBubble.text}</p></div></div> });
     if (youSay) out.push({ key: "ys", kind: "yousay", prio: 120, dy: 3.0, node: <div className="w3-speech you"><b>You</b><div className="w3-speech-t"><p>{youSay.text}</p></div></div> });
     return out;
-  }, [ui, keepers, chatId, talkBubble, youSay, thought, nmap]);
+  }, [ui, keepers, chatId, talkBubble, youSay, thought, nmap, gTick]);
 
   return (
     <div className="walk" data-fps={S.fps} ref={rootRef}>
@@ -636,7 +665,8 @@ function WalkInner() {
         <Suspense fallback={null}>
           <Scenery night={night} anim={!reduced} hour={qHour} wet={raining ? 1 : 0} shadows={q !== "low"} low={q === "low"} />
           <Rain on={raining} />
-          <Player chatOpen={chatId != null} onFrame={() => { L.player.x = S.player.x; L.player.z = S.player.z; L.player.yaw = S.player.yaw; }} />
+          {dbg.get("lineup") && Object.keys(LOOKS).map((id, i) => <group key={id} position={[-52 + (i % 5) * 1.6, 0, 2 + Math.floor(i / 5) * 2]} rotation={[0, Math.PI, 0]}><Humanoid id={id} role="resident" anim={{ current: { walk: 0, speed: 0, talk: false, paused: false } }} /></group>)}
+          <Player chatOpen={chatId != null} onEdge={onEdge} onFrame={() => { L.player.x = S.player.x; L.player.z = S.player.z; L.player.yaw = S.player.yaw; }} />
           {active.map((n) => {
             const t = targets.get(n.id);
             return t ? <Npc key={n.id} n={n} target={t} ui={{ live: liveAgents[n.id], low: q === "low" }} /> : null;
@@ -652,17 +682,9 @@ function WalkInner() {
 
       {/* HUD */}
       <div className="w3-hud">
-        <div className="w3-card">
-          <div className="w3-gen"><b className="num">{generating}</b><span className="muted small"> of {world.data?.n_active ?? 16} generating now</span></div>
-          <dl className="w3-kv small">
-            <div><dt className="muted">Output</dt><dd className="num">{fmt(overview?.totals?.tokens?.gen_tps ?? overview?.servers?.qwen4?.gen_tps, 0)} tok/s</dd></div>
-            <div><dt className="muted">Per NPC</dt><dd className="num">{fmt(kpi.decodeMed, 0)} tok/s</dd></div>
-            <div><dt className="muted">GPU busy</dt><dd className="num">{fmt(overview?.gpu?.busy_pct, 0)}%</dd></div>
-          </dl>
-          <div className="small">You are at: <b>{zone ? placeName(zone) : "Out and about"}</b></div>
-        </div>
         <div className="w3-card w3-near">
           <b className="small">People near you</b>
+          <span className="muted small">You are at: <b>{zone ? placeName(zone) : "Out and about"}</b></span>
           {ui.near.length === 0 && <span className="muted small">Nobody within 15 m. Head for the square.</span>}
           {ui.near.slice(0, 3).map((n) => {
             const live = liveAgents[n.id];
@@ -679,15 +701,13 @@ function WalkInner() {
 
       <div className="w3-top">
         <Badge tone="neutral" size="sm">{q} quality</Badge>
-        <Button size="sm" variant={tour ? "primary" : "secondary"} onClick={() => (tour ? stopTour() : startTour())}>{tour ? "Stop tour" : "Tour"}</Button>
-        <MysteryButton active={mOpen && ms.data?.active === true} onClick={() => { setMOpen((o) => !o); void refreshMystery(); }} />
-        <Button size="sm" variant="secondary" onClick={() => setIntro(true)}><CircleHelp size={14} strokeWidth={1.75} aria-hidden="true" /> Controls</Button>
         <span className="muted small num">{S.fps} fps</span>
       </div>
 
-      <Radar heading={() => S.player.yaw} keeperIds={new Set(keepers.keys())} targetId={chatId ?? ui.focus} liveIds={new Set(Object.keys(liveAgents))} worthIds={worthIds(ms)} guideId={ms.guide} />
+      <Radar heading={() => S.player.yaw} keeperIds={new Set(keepers.keys())} targetId={chatId ?? ui.focus} liveIds={new Set(Object.keys(liveAgents))} worthIds={SIDE_CASES ? worthIds(ms) : new Set<string>()} guideId={SIDE_CASES ? ms.guide : null} keys={((G.game?.keys as J[] | undefined) ?? []).map((k) => ({ place: k.place as string, status: k.status as string }))} />
 
-      {focusN && !chatId && (
+      {ui.proj && !chatId && <div className="w3-prompt" role="status"><kbd>Space</kbd> use the projector</div>}
+      {focusN && !chatId && !ui.proj && G.status === "playing" && (
         <div className="w3-prompt" role="status"><kbd>Space</kbd> Talk to {first(focusN.name)}, the {focusN.role}{talkable.length > 1 && <span className="muted small"> (<kbd>E</kbd> for the next person)</span>}</div>
       )}
       {toast && <div className="w3-toast" role="status">{toast}</div>}
@@ -700,42 +720,14 @@ function WalkInner() {
           <span className="small muted">Press any key or click to take control</span>
         </div>
       )}
-      {ms.toast && <div className="w3-toast clue" role="status">{ms.toast}</div>}
-      {mOpen && !ms.ended && !solving && (ms.data?.active
+      {SIDE_CASES && ms.toast && <div className="w3-toast clue" role="status">{ms.toast}</div>}
+      {SIDE_CASES && mOpen && !ms.ended && !solving && (ms.data?.active
         ? <CaseCard c={ms.data} visited={ms.visited} guide={ms.guide} onGuide={setGuide} busy={ms.busy} onSolve={() => setSolving(true)} onGiveUp={() => void abandonCase()} onClose={() => setMOpen(false)} />
         : <CasePicker ids={ms.ids} cases={ms.data?.cases} busy={ms.busy} onStart={(id) => void startCase(id)} onClose={() => setMOpen(false)} />)}
-      {solving && ms.data?.active && <div className="w3-pause"><div><SolveForm busy={ms.busy} result={ms.lastResult} onCancel={() => setSolving(false)} onSubmit={async (a) => { const r = await solveCase(a); if (r?.result === "correct") setSolving(false); }} /></div></div>}
-      {ms.ended && ms.data && <SuccessScreen solved={ms.ended === "solved"} title={ms.data.title ?? ""} reveal={ms.data.reveal} elapsed={ms.data.elapsed_s ?? 0} attempts={ms.data.attempts ?? 0} onClose={() => { dismissEnd(); setSolving(false); setMOpen(false); }} />}
+      {SIDE_CASES && solving && ms.data?.active && <div className="w3-pause"><div><SolveForm busy={ms.busy} result={ms.lastResult} onCancel={() => setSolving(false)} onSubmit={async (a) => { const r = await solveCase(a); if (r?.result === "correct") setSolving(false); }} /></div></div>}
+      {SIDE_CASES && ms.ended && ms.data && <SuccessScreen solved={ms.ended === "solved"} title={ms.data.title ?? ""} reveal={ms.data.reveal} elapsed={ms.data.elapsed_s ?? 0} attempts={ms.data.attempts ?? 0} onClose={() => { dismissEnd(); setSolving(false); setMOpen(false); }} />}
       <Loading />
-      {paused && (
-        <div className="w3-pause" role="dialog" aria-label="Paused">
-          <div>
-            <h2>Paused</h2>
-            <p>Press <kbd>P</kbd> to resume. The town's agents are paused too.</p>
-            <ul className="keys">
-              <li><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> walk, hold for a second to run</li>
-              <li><kbd>A</kbd><kbd>D</kbd> orbit the camera, <kbd>W</kbd><kbd>S</kbd> tilt it</li>
-              <li><kbd>Space</kbd> talk, <kbd>E</kbd> next person, <kbd>Q</kbd> close chat, <kbd>P</kbd> pause</li>
-            </ul>
-          </div>
-        </div>
-      )}
-      {intro && (
-        <div className="intro" role="dialog" aria-label="How to walk the town">
-          <div className="intro-card">
-            <button className="intro-x" onClick={closeIntro} aria-label="Close"><X size={18} strokeWidth={1.75} /></button>
-            <h2>Walk the town</h2>
-            <p>You are a visitor in {town.name}. Every person you meet is a live AI agent running on one AMD GPU. <b>Walk with the arrow keys. Walk up to anyone and press Space to talk.</b></p>
-            <ul className="keys">
-              <li><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> walk away from, toward and to the sides of the camera. Hold for about a second to run. Follow the signposts and the high street.</li>
-              <li><kbd>A</kbd> <kbd>D</kbd> nudge the camera round, <kbd>W</kbd> <kbd>S</kbd> tilt it (it settles back by itself). Mouse drag and scroll also work.</li>
-              <li><kbd>Space</kbd> talk to the nearest person, <kbd>E</kbd> switch to the next person nearby, <kbd>Q</kbd> close the chat</li>
-              <li><kbd>P</kbd> pause or resume the town. While you type in the chat, no key moves you; press <kbd>Esc</kbd> or click outside to take control back.</li>
-            </ul>
-            <Button onClick={closeIntro}>Start walking</Button>
-          </div>
-        </div>
-      )}
+      <div className="w3-edgefade" style={{ opacity: fade }} aria-hidden="true" />
       <span hidden>{now}{onLand(0, 0) ? "" : ""}{setTick.length}</span>
     </div>
   );

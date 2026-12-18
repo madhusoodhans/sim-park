@@ -133,7 +133,7 @@
  },
  {
   "id": "ev09_pool_closed",
-  "title": "The Gym pool is closed",
+  "title": "The Motel pool is closed",
   "description": "The health inspector closes the 25-metre pool after a failed water test.",
   "places": [
    "gym",
@@ -145,7 +145,7 @@
    "swim coach",
    "personal trainer"
   ],
-  "stakes": "Swim lessons stop and the Gym loses income."
+  "stakes": "Swim lessons stop and the Motel loses income."
  },
  {
   "id": "ev10_theatre_power_cut",
@@ -298,8 +298,8 @@
  },
  {
   "id": "ev19_health_inspection",
-  "title": "Restaurant health inspection",
-  "description": "Greg finds a fridge at 8 degrees at the Restaurant and gives Paul three days to fix it.",
+  "title": "Diner health inspection",
+  "description": "Greg finds a fridge at 8 degrees at the Diner and gives Paul three days to fix it.",
   "places": [
    "restaurant",
    "city_hall"
@@ -309,7 +309,7 @@
    "restaurant owner",
    "chef"
   ],
-  "stakes": "A failed re-inspection closes the Restaurant."
+  "stakes": "A failed re-inspection closes the Diner."
  },
  {
   "id": "ev20_freight_delay",
@@ -329,7 +329,7 @@
  {
   "id": "ev21_tourist_arrival",
   "title": "A stranger asks for the old Whitaker house",
-  "description": "A stranger with a locked suitcase arrives at the Restaurant and asks about the Whitaker farmhouse.",
+  "description": "A stranger with a locked suitcase arrives at the Diner and asks about the Whitaker farmhouse.",
   "places": [
    "restaurant",
    "library",
@@ -378,7 +378,7 @@
  {
   "id": "ev24_love_letters",
   "title": "Anonymous love letters",
-  "description": "Lily receives another anonymous letter at the Restaurant; the Gazette gossip column hints at who sent it.",
+  "description": "Lily receives another anonymous letter at the Diner; the Gazette gossip column hints at who sent it.",
   "places": [
    "restaurant",
    "cafe"
@@ -438,7 +438,7 @@
  },
  {
   "id": "ev28_karaoke_night",
-  "title": "Open-mic night at the Restaurant",
+  "title": "Open-mic night at the Diner",
   "description": "Leo and three locals compete for a free dinner on open-mic night.",
   "places": [
    "restaurant",
@@ -484,8 +484,8 @@
  },
  {
   "id": "ev31_cellar_meeting",
-  "title": "Late-night meeting at the Restaurant",
-  "description": "Lights are on at the Restaurant long after closing; Paul says it is only the cleaners.",
+  "title": "Late-night meeting at the Diner",
+  "description": "Lights are on at the Diner long after closing; Paul says it is only the cleaners.",
   "places": [
    "restaurant",
    "police"

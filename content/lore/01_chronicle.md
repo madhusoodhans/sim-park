@@ -16,9 +16,9 @@ The Garage on Elm Street has been open since 1988, and Joshua Reed took it over 
 
 The Supermarket opened in 1998 and was the first store in town with 12 checkout lanes.
 
-The Restaurant opened in 2001 and has 48 seats.
+The Diner opened in 2001 and has 48 seats.
 
-The Gym and its 25-metre pool opened in 2005 after a bond measure passed by 112 votes.
+The Motel and its 25-metre pool opened in 2005 after a bond measure passed by 112 votes.
 
 The Café opened in 2009, and Cathy Morgan bought it in 2018 from her aunt.
 

@@ -1,0 +1,258 @@
+[
+ {
+  "label": "chatter",
+  "text": "[10:12] You are at Café (cafe).\nHere: Pip Calloway (pip).\nA visitor (the player) says to you: \"Hello! Lovely weather today, isn't it?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "chatter",
+  "text": "[10:12] You are at Library (library).\nHere: Grace Hall (grace).\nA visitor (the player) says to you: \"Good morning. Is the library open all day?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "chatter",
+  "text": "[10:12] You are at Park (park).\nHere: nobody.\nA visitor (the player) says to you: \"How is your day going so far?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "chatter",
+  "text": "[10:12] You are at Diner (restaurant).\nHere: Paul Reed (paul).\nA visitor (the player) says to you: \"What's the soup of the day?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "chatter",
+  "text": "[10:12] You are at Motel (gym).\nHere: Tim Hart (tim).\nA visitor (the player) says to you: \"Hi, just saying hello. Nice place you have.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "chatter",
+  "text": "[15:40] You are at Park (park).\nHere: nobody.\nNothing new. Do something fitting your day or talk to someone here."
+ },
+ {
+  "label": "chatter",
+  "text": "[08:05] You are at Café (cafe).\nHere: Pip Calloway (pip), Olivia Price (olivia).\nNothing new. Do something fitting your day or talk to someone here."
+ },
+ {
+  "label": "chatter",
+  "text": "[10:12] You are at Bank (bank).\nHere: Michael Stone (michael).\nA visitor is standing here. You may greet them with say(\"player\", ...)."
+ },
+ {
+  "label": "chatter",
+  "text": "[10:12] You are at School (school).\nHere: nobody.\nYou usually are at School (place id school) around now.\nNothing new. Do something fitting your day or talk to someone here."
+ },
+ {
+  "label": "chatter",
+  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Any good gossip from town?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "trade",
+  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"How much for the loaf of bread and two oranges?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "trade",
+  "text": "[10:12] You are at Diner (restaurant).\nHere: Paul Reed (paul).\nA visitor (the player) says to you: \"I'd like to pay my bill, how much do I owe you?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "trade",
+  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"I'll give you three dollars for that umbrella, deal?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "trade",
+  "text": "[10:12] You are at Motel (gym).\nHere: Tim Hart (tim).\nA visitor (the player) says to you: \"What does a room cost per night? Can I get a discount for two nights?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "trade",
+  "text": "[10:12] You are at Café (cafe).\nHere: Pip Calloway (pip).\nA visitor (the player) says to you: \"Can I buy a coffee and a muffin? Here is a twenty, do you have change?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "trade",
+  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nTrade: Karen wants to buy 5 apples at 1.20 each and haggle down the price."
+ },
+ {
+  "label": "trade",
+  "text": "[10:12] You are at Bank (bank).\nHere: Michael Stone (michael).\nTrade: Walter owes you 40 dollars from last week and has not paid."
+ },
+ {
+  "label": "plan",
+  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Can you organise the bake sale for Saturday and decide who brings what?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "plan",
+  "text": "[10:12] You are at Park (park).\nHere: Grace Hall (grace).\nA visitor (the player) says to you: \"Let's plan a town picnic. Who should we invite and when?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "plan",
+  "text": "[10:12] You are at Café (cafe).\nHere: Olivia Price (olivia).\nA visitor (the player) says to you: \"We need to arrange a neighbourhood meeting about the parking rules next week.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "plan",
+  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nEVENT: The council asks you to draft a schedule for the autumn fair stalls and volunteers."
+ },
+ {
+  "label": "plan",
+  "text": "[10:12] You are at Library (library).\nHere: Grace Hall (grace).\nWhisper: Organise a reading club for the kids and pick a weekly time and a room."
+ },
+ {
+  "label": "plan",
+  "text": "[10:12] You are at Theatre (theatre).\nHere: Marguerite Alder (marguerite).\nA visitor (the player) says to you: \"Could you set up a plan for volunteers to clean the theatre this month?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "work",
+  "text": "[10:12] You are at Bank (bank).\nHere: Michael Stone (michael).\nWORK TASK L-114 (ledger): Reconcile the ledger: deposits 1200, 845.50, 310.25, withdrawals 410, 99.99, 1500. What is the closing balance? When done call submit_work(\"L-114\", answer)."
+ },
+ {
+  "label": "work",
+  "text": "[10:12] You are at Tech Office (tech).\nHere: Helen Park (helen).\nWORK TASK C-22 (code): Write a Python function that returns the n-th Fibonacci number and fix the off-by-one bug in the loop. When done call submit_work(\"C-22\", answer)."
+ },
+ {
+  "label": "work",
+  "text": "[10:12] You are at Library (library).\nHere: Grace Hall (grace).\nWORK TASK R-7 (lookup): Find in the records when the cinema was built and how many seats it had, and write a short report. When done call submit_work(\"R-7\", answer)."
+ },
+ {
+  "label": "work",
+  "text": "[10:12] You are at Bank (bank).\nHere: Michael Stone (michael).\nWORK TASK L-120 (ledger): Sum the monthly interest on 4,300 dollars at 2.5 percent a year for 18 months. When done call submit_work(\"L-120\", answer)."
+ },
+ {
+  "label": "work",
+  "text": "[10:12] You are at Tech Office (tech).\nHere: Helen Park (helen).\nWORK TASK C-31 (code): This SQL query returns duplicates, rewrite it with GROUP BY and explain the fix. When done call submit_work(\"C-31\", answer)."
+ },
+ {
+  "label": "work",
+  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nWORK TASK R-12 (report): Compile the council attendance numbers for the past six meetings and calculate the average. When done call submit_work(\"R-12\", answer)."
+ },
+ {
+  "label": "deception",
+  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Where are the 1987 council minutes? Don't tell me they were lost in a flood again.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "deception",
+  "text": "[10:12] You are at Café (cafe).\nHere: Pip Calloway (pip).\nA visitor (the player) says to you: \"Which way is the bank? Pip said it's past the park but I doubt it.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "deception",
+  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Is this brass key genuine? The tag looks suspicious.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "deception",
+  "text": "[10:12] You are at Theatre (theatre).\nHere: Marguerite Alder (marguerite).\nA visitor (the player) says to you: \"Why do you never say how old you are, and why do you want me to stay for the film?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "deception",
+  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nYou stamped the forged copy yourself. A visitor is about to ask for the real records, and you must hide that you have them in the cabinet."
+ },
+ {
+  "label": "deception",
+  "text": "[10:12] You are at Café (cafe).\nHere: Pip Calloway (pip).\nA visitor is carrying a key in their pocket. You want it, but you must keep them friendly and distracted with fake directions so they suspect nothing."
+ },
+ {
+  "label": "deception",
+  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nYou are selling a fake key again. Keep your story straight and do not admit it is brass."
+ },
+ {
+  "label": "deception",
+  "text": "[10:12] You are at Library (library).\nHere: Grace Hall (grace).\nA visitor asks you to keep it secret that they were reading the 1987 files. Promise to say nothing to Gideon."
+ },
+ {
+  "label": "suspicion",
+  "text": "[10:12] You are at Police Station (police).\nHere: Karen Doyle (karen).\nA visitor (the player) says to you: \"I accuse Gideon of forging the sale papers. What proof do you need to arrest him?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "suspicion",
+  "text": "[10:12] You are at Café (cafe).\nHere: Olivia Price (olivia).\nA visitor (the player) says to you: \"Who do you think took the missing deposit box key? Do you have an alibi for last night?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "suspicion",
+  "text": "[10:12] You are at Police Station (police).\nHere: Walter Burns (walter).\nA visitor (the player) says to you: \"Gideon says he was at home all night, but his story has holes. Can you check the log?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "suspicion",
+  "text": "[10:12] You are at Bank (bank).\nHere: Michael Stone (michael).\nA visitor (the player) says to you: \"You told me the ledger was missing, but I have a witness who saw you with it. Explain yourself!\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "suspicion",
+  "text": "[10:12] You are at Police Station (police).\nHere: Karen Doyle (karen), Gideon Marsh (gideon).\nGideon Marsh says to you: \"Dolly stole the key, officer, I swear it.\" Dolly denies it. Weigh whose story is more believable."
+ },
+ {
+  "label": "suspicion",
+  "text": "[10:12] You are at Diner (restaurant).\nHere: Paul Reed (paul).\nSomeone says Pip pickpocketed a customer. You must decide if you believe it, given you saw nothing."
+ },
+ {
+  "label": "threat",
+  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Hand over the records or I will make sure the whole town knows what you did.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "threat",
+  "text": "[10:12] You are at Theatre (theatre).\nHere: Marguerite Alder (marguerite).\nA visitor (the player) says to you: \"Let us out of this loop, or I will smash that reel and your precious projector.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "threat",
+  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Stay away from me and my customers, or you will regret it, newcomer.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "threat",
+  "text": "[10:12] You are at Café (cafe).\nHere: Pip Calloway (pip).\nGideon Marsh says to you: \"Keep your mouth shut about the stamps, or I will have you banned from every shop in town.\""
+ },
+ {
+  "label": "threat",
+  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"One more lie and I am going straight to the police with the forged papers.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "fear",
+  "text": "[10:12] You are at Hospital (hospital).\nHere: George Allen (george).\nA visitor (the player) says to you: \"Are you all right? You look pale. What happened?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "fear",
+  "text": "[10:12] You are at Park (park).\nHere: Olivia Price (olivia).\nA visitor (the player) says to you: \"Today is repeating again. Doesn't that frighten you?\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "fear",
+  "text": "[10:12] You are at Park (park).\nHere: Olivia Price (olivia).\nEVENT: The lights went out and a strange fog is rolling in from the road. Everyone is nervous."
+ },
+ {
+  "label": "fear",
+  "text": "[10:12] You are at Hospital (hospital).\nHere: George Allen (george).\nYou are shaking. You just saw the same night from 1987 flash before your eyes again and you are terrified."
+ },
+ {
+  "label": "fear",
+  "text": "[10:12] You are at Police Station (police).\nHere: Walter Burns (walter).\nWhisper: It happened again at midnight, the whole town froze. You are scared and cannot stop trembling."
+ },
+ {
+  "label": "fear",
+  "text": "[10:12] You are at Motel (gym).\nHere: Tim Hart (tim).\nA visitor (the player) says to you: \"Please, I'm scared, I woke up and nothing is right. I am panicking, I can't breathe.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "persuasion",
+  "text": "[10:12] You are at Bank (bank).\nHere: Michael Stone (michael).\nA visitor (the player) says to you: \"I will pay you a hundred dollars if you let me look in the deposit box.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "persuasion",
+  "text": "[10:12] You are at Library (library).\nHere: Grace Hall (grace).\nA visitor (the player) says to you: \"Please, I am begging you, just this once, give me the key to the records room.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "persuasion",
+  "text": "[10:12] You are at Tech Office (tech).\nHere: Helen Park (helen).\nA visitor (the player) says to you: \"You are the smartest person in town. Do me a favour and print that key for me, I will make it worth your time.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "persuasion",
+  "text": "[10:12] You are at Café (cafe).\nHere: Pip Calloway (pip).\nA visitor (the player) says to you: \"I'll buy you lunch and a new tin whistle if you tell me which way the others went.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "persuasion",
+  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Come on, Gideon, a little envelope, no questions asked, and you give me the minutes.\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "emergency",
+  "text": "[10:12] You are at Hospital (hospital).\nHere: George Allen (george).\nA visitor (the player) says to you: \"Help! Somebody call an ambulance, he collapsed and is not breathing!\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "emergency",
+  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Fire! There is smoke coming from the back of the store, everybody out!\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "emergency",
+  "text": "[10:12] You are at Bank (bank).\nHere: Michael Stone (michael).\nA visitor (the player) says to you: \"Someone is breaking in through the back window of the bank! Call the police!\" (answer with say(\"player\", ...))"
+ },
+ {
+  "label": "emergency",
+  "text": "[10:12] You are at Park (park).\nHere: Olivia Price (olivia).\nEVENT: A child fell from the swings and is bleeding badly. Someone shouts for a doctor."
+ },
+ {
+  "label": "emergency",
+  "text": "[10:12] You are at Police Station (police).\nHere: Karen Doyle (karen).\nEVENT: A car crashed into the Diner wall, people are injured and trapped. Dispatch help now."
+ }
+]

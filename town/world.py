@@ -21,7 +21,7 @@ create index if not exists ev_ts on events(id);
 create index if not exists inbox_to on inbox(to_id, read);
 create index if not exists tasks_npc on tasks(npc, status);
 """
-DEFAULTS = {"n_active": 6, "hour_seconds": 300, "paused": 0, "visitors_rate": 0.5, "work_rate": 2.0,  # dev: light load on the shared GPU
+DEFAULTS = {"n_active": 3, "hour_seconds": 300, "paused": 0, "visitors_rate": 0.2, "work_rate": 1.0, "turn_pause_s": 8.0,  # dev: light load on the shared GPU (6 NPCs took ~37% of Qwen4 requests)
             "run_id": 0, "seed": 7,
             "clock_base_ts": None, "clock_base_hours": None, "event_banner": ""}
 

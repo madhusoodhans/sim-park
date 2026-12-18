@@ -21,3 +21,5 @@ The stage is 9 metres wide and the lighting rig holds 48 lamps.
 The backup generator was installed in 2015 after a power cut cancelled the winter play.
 
 The Theatre's longest-running play, a mystery comedy, ran for 63 performances in 1994.
+
+The old projector room sits above the balcony. It holds the original 1931 projector and has been kept locked since the community bought the Theatre in 1987.

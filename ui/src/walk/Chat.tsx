@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { EV, emit } from "../game/bus";
 import { Send, ShieldAlert, X } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import { W } from "../api";
@@ -99,6 +100,7 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
       if ((e as Error).name !== "AbortError") threads.set(id, [...(threads.get(id) ?? []), { id: ++mid, from: "guard", text: `Could not send (${(e as Error).message}).` }]);
     }
     setStatus(null); setLive(null); force((x) => x + 1);
+    emit(EV.refresh);   // a finished reply can earn or start a key: the shell re-reads the game state
     setTimeout(() => onStream(id, null), 9000);
   };
 

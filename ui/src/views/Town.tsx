@@ -49,7 +49,7 @@ export function Town() {
   const mst = useMystery(); const worth = worthIds(mst); const guide = mst.guide;
   const [hoverNpc, setHoverNpc] = useState<string | null>(null);
   const [hoverPlace, setHoverPlace] = useState<string | null>(null);
-  const [introOpen, setIntroOpen] = useState(() => { try { return !localStorage.getItem("simpark-intro"); } catch { return true; } });
+  const [introOpen, setIntroOpen] = useState(false);   // Under the hood: open only from "How it works" (the game has its own intro)
   const closeIntro = () => { setIntroOpen(false); try { localStorage.setItem("simpark-intro", "1"); } catch { /* ignore */ } };
   const nameOf = useMemo(() => new Map((npcs.data ?? []).map((n) => [n.id, n])), [npcs.data]);
   const ph = phaseOf(w?.hour);
@@ -275,7 +275,7 @@ function Intro({ onClose, awake }: { onClose: () => void; awake: number }) {
       <div className="intro-card">
         <button className="intro-x" onClick={onClose} aria-label="Close"><X size={18} strokeWidth={1.75} /></button>
         <h2>Welcome to {town.name}</h2>
-        <p>This seaside town is home to <b>{awake || 16} AI townsfolk</b>. Each one is a separate agent with its own memory, its own job and its own day. They all think on <b>one AMD GPU</b>.</p>
+        <p>This small town is home to <b>{awake || 16} AI townsfolk</b>. Each one is a separate agent with its own memory, its own job and its own day. They all think on <b>one AMD GPU</b>.</p>
         <ol>
           <li><b>Watch.</b> A ring with typing dots means that person is generating a reply on the GPU right now. Speech bubbles and dashed lines show who is talking to whom.</li>
           <li><b>Click anyone.</b> See what they see and think, the tools they use, and send them a message. A guard model checks every visitor message first.</li>

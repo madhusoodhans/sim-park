@@ -5,12 +5,12 @@ import { BUILDINGS, HOMES, LAND, PARK, ROAD_SEGS } from "./world";
 import { PLACE_LABELS } from "./Scenery";
 import { reducedMotion } from "./quality";
 
-const CODE: Record<string, string> = { cafe: "Ca", supermarket: "Su", city_hall: "CH", library: "Li", hospital: "H", gym: "Gy", garage: "Au", restaurant: "Re", park: "Pk", bank: "Ba", office: "Te", theatre: "Th", police: "Po", school: "Sc", homes: "Ho" };
+const CODE: Record<string, string> = { cafe: "Ca", supermarket: "Su", city_hall: "CH", library: "Li", hospital: "H", gym: "Mo", garage: "Au", restaurant: "Di", park: "Pk", bank: "Ba", office: "Te", theatre: "Th", police: "Po", school: "Sc", homes: "Ho", projector: "Pj" };
 /** Round radar in the bottom-left: it turns with the traveller's heading, the arrow in the middle always points up. */
-export function Radar({ heading, keeperIds, targetId, liveIds, worthIds, guideId }: { heading: () => number; keeperIds: Set<string>; targetId: string | null; liveIds: Set<string>; worthIds: Set<string>; guideId?: string | null }) {
+export function Radar({ heading, keeperIds, targetId, liveIds, worthIds, guideId, keys = [] }: { heading: () => number; keeperIds: Set<string>; targetId: string | null; liveIds: Set<string>; worthIds: Set<string>; guideId?: string | null; keys?: { place: string; status: string }[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const props = useRef({ keeperIds, targetId, liveIds, worthIds, guideId });
-  props.current = { keeperIds, targetId, liveIds, worthIds, guideId };
+  const props = useRef({ keeperIds, targetId, liveIds, worthIds, guideId, keys });
+  props.current = { keeperIds, targetId, liveIds, worthIds, guideId, keys };
   useEffect(() => {
     const cv = ref.current!, ctx = cv.getContext("2d")!;
     const SZ = 220, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -43,6 +43,19 @@ export function Radar({ heading, keeperIds, targetId, liveIds, worthIds, guideId
         if (Math.hypot(sx - SZ / 2, sy - SZ / 2) > R - 6) continue;
         ctx.fillStyle = "#f4e7c2"; ctx.beginPath(); ctx.roundRect(sx - 7, sy - 7, 14, 14, 4); ctx.fill();
         ctx.fillStyle = "#3b2f1d"; ctx.fillText(CODE[pl.id] ?? placeName(pl.id)[0], sx, sy + 0.5);
+      }
+      // keys: a small gold key over the place that holds a key you have not earned yet, a green tick once it is yours
+      for (const k of props.current.keys) {
+        const pl = PLACE_LABELS.find((x) => x.id === k.place); if (!pl) continue;
+        const [sx, sy] = toS(pl.pos[0], pl.pos[2]);
+        if (Math.hypot(sx - SZ / 2, sy - SZ / 2) > R - 6) continue;
+        const kx = sx, ky = sy - 15;
+        if (k.status === "earned") { ctx.fillStyle = "#2f9e5b"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(kx, ky, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(kx - 3, ky); ctx.lineTo(kx - 0.8, ky + 2.5); ctx.lineTo(kx + 3.2, ky - 2.5); ctx.stroke(); continue; }
+        const bob = reducedMotion || k.status !== "in_progress" ? 0 : Math.sin(t / 260) * 1.5;
+        ctx.save(); ctx.translate(kx, ky + bob); ctx.fillStyle = "#ffcf3a"; ctx.strokeStyle = "#5a4000"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(-3.5, 0, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.rect(-0.2, -1.1, 8.2, 2.2); ctx.fill(); ctx.stroke(); ctx.fillRect(5, 1, 1.6, 3); ctx.fillRect(7.4, 1, 1.6, 2.4);
+        ctx.fillStyle = "#5a4000"; ctx.beginPath(); ctx.arc(-3.5, 0, 1.1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
       // people
       const { keeperIds: kp, targetId: tg, liveIds: lv, worthIds: wv } = props.current;

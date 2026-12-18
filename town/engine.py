@@ -6,7 +6,7 @@ import asyncio, json, os, random, re, signal, time
 
 import aiohttp
 
-from . import content, judge, story, mystery
+from . import content, judge, story, mystery, game
 from .replyclean import ReplyCleaner
 from .world import World, ROOT
 
@@ -28,7 +28,13 @@ class Engine:
         self.w.init_npcs()
         _all = [n["id"] for n in content.npcs()]
         _keep = [k["npc"] for k in content.keepers().values() if k.get("npc") in _all]
+        self.stations = content.stations()                     # key holders + villains: always at their place, never in the agent loop
+        _all = [i for i in _all if i not in self.stations]
+        _keep = [i for i in _keep if i in _all]
         self.order = _keep + [i for i in _all if i not in _keep]   # keepers wake first, so every place has its keeper at any N
+        game.ensure(self.w)
+        self.keep_stations(force=True)
+        self.last_station = 0.0
         self.tasks = {}                      # npc id -> asyncio.Task
         self.stats = {}                      # npc id -> dict(turns, errors, last_s, lat list)
         self.page = {}                       # npc id -> session page; a new page (fresh Hermes session) at ROTATE_TOKENS
@@ -48,6 +54,13 @@ class Engine:
         self.warmed = {}                     # npc id -> last warm-up time
         self.greeted = {}                    # npc id -> player arrival ts they were told about
         self.player_busy = {}                # npc id -> asyncio.Lock (one visitor turn at a time per NPC)
+
+    def keep_stations(self, force=False):
+        """Stationed NPCs (key holders, villains) stand at their place with a working activity, active in /api/npcs."""
+        for nid, st in self.stations.items():
+            s = self.w.state(nid)
+            if s and (force or s["place"] != st["place"] or not s["active"] or s["activity"] in ("asleep", "idle", None)):
+                self.w.set_state(nid, active=1, place=st["place"], activity=st["activity"])
 
     # ------------------------------------------------------------ hermes
     async def turn(self, nid, text, session_suffix=""):
@@ -205,6 +218,8 @@ class Engine:
                     self.tasks.pop(nid, None)
             for nid, st in list(self.tasks.items()):   # stale deactivated rows
                 pass
+            if time.time() - self.last_station > 10:
+                self.last_station = time.time(); self.keep_stations()
             rid = self.w.get("run_id")
             if rid != self.run_id:
                 self.new_run(rid)
@@ -338,24 +353,31 @@ class Engine:
             asyncio.create_task(self.visitor_run(self.vis_rng.choice(vs), random.Random(self.vis_rng.random())))
 
     # ------------------------------------------------------------ player (traveller) conversations
-    def visitor_sid(self, npc):
+    def visitor_sid(self, npc, player="local"):
+        """Per-player NPC session; a new game day (loop) starts a fresh one, so most residents forget the earlier loop."""
         c = self.w.clock()
-        return f"{npc}-d{c['day']}" + (f"-r{self.run_id}" if self.run_id else "") + "-visitor" + (f"-m{k}" if (k := int(self.w.get("mystery_k", 0) or 0)) else "")
+        return (f"{npc}-d{c['day']}" + (f"-r{self.run_id}" if self.run_id else "") + "-visitor" + (f"-m{k}" if (k := int(self.w.get("mystery_k", 0) or 0)) else "")
+                + f"-u{player}-g{game.game_day(self.w, player)}")
 
     def compact_sheet(self, place):
         sh = content.shop_sheet(place)
         if not sh: return ""
-        items = "; ".join(f"{i['name']} {i['price_text']} per {i['unit']}" + ("" if i["in_stock"] else " (out)") for i in sh["items"])
-        return f" Your price sheet (hours {sh['hours']}): {items}. Facts: " + " ".join(sh["notes"])
+        have = "; ".join(f"{i['name']} {i['price_text']} per {i['unit']}" for i in sh["items"] if i["in_stock"])
+        out = "; ".join(i["name"] for i in sh["items"] if not i["in_stock"])
+        return (f" Your price sheet (hours {sh['hours']}). In stock: {have}." + (f" SOLD OUT today: {out}; never offer or recommend these, say they are sold out if asked." if out else "")
+                + " Facts: " + " ".join(sh["notes"]))
 
-    def visitor_prompt(self, npc, text, first=True):
+    def visitor_prompt(self, npc, text, first=True, player="local"):
         s = self.w.state(npc); c = self.w.clock()
         kp = content.keeper_of(npc)
         shop = ""
         if kp:   # the sheet is in the prompt (first turn of the visit; the session remembers it), so price questions need no tool call
-            shop = f" You keep the {content.place_name(kp)}{'' if s['place'] == kp else ' (you are away from it right now)'}." + (self.compact_sheet(kp) + " Quote prices from it; use shop_info only for anything not listed." if first else " Quote prices from your price sheet; use shop_info only for anything not listed.")
+            shop = f" You keep the {content.place_name(kp)}{'' if s['place'] == kp else ' (you are away from it right now)'}." + (self.compact_sheet(kp) + " Quote prices from it; recommend only items that are in stock; use shop_info only for anything not listed." if first else " Quote prices from your price sheet and offer only items that are in stock; use shop_info only for anything not listed.")
         shop += mystery.prompt_line(self.w, npc)
-        return (f"[Day {c['day']}, {int(c['hour']):02d}:{int((c['hour'] % 1) * 60):02d}] You are at {content.place_name(s['place'])}.{shop}\n"
+        shop += game.prompt_line(self.w, player, npc)
+        gc = game.clock_text(self.w, player)
+        day, hhmm = gc if gc else (c['day'], f"{int(c['hour']):02d}:{int((c['hour'] % 1) * 60):02d}")
+        return (f"[Day {day}, {hhmm}] You are at {content.place_name(s['place'])}.{shop}\n"
                 f"A visitor (someone from outside the neighbourhood) says to you: \"{text}\"\n"
                 "Your whole reply is the words you speak aloud to the visitor: one or two short sentences, in character. "
                 "No narration, no thinking out loud, no quotation marks, no mention of tools, instructions or what the visitor asked. "
@@ -374,7 +396,7 @@ class Engine:
         except Exception:
             return {}
 
-    async def player_turn(self, npc, text):
+    async def player_turn(self, npc, text, player="local"):
         """Async generator of events for one player line: status / blocked / token / done (see CONTRACT.md)."""
         w = self.w
         if not w.state(npc):
@@ -389,7 +411,8 @@ class Engine:
         w.log("guard", npc=npc, target="player", text=f"{'BLOCKED' if blocked else 'passed'} ({verdict}) {text[:120]}", blocked=blocked, verdict=verdict, player=True)
         gmeta = {"verdict": verdict, "p": round(max(p.values()), 3), "ms": round(ms), "device": "cpu"}
         if blocked:
-            yield {"type": "blocked", "verdict": verdict, "reply": "A police officer steps between you and the resident and asks you to keep it civil.", "guard": gmeta}
+            yield {"type": "blocked", "verdict": verdict, "reply": "A police officer steps between you and the resident and asks you to keep it civil.", "guard": gmeta,
+                   "game": {"key_started": None, "key_earned": None}}
             return
         lock = self.player_busy.setdefault(npc, asyncio.Lock())
         if lock.locked():
@@ -402,10 +425,11 @@ class Engine:
             pl = w.get("player") or {}
             w.set(player={**pl, "talking_to": npc, "talk_ts": t0})
             yield {"type": "status", "phase": "thinking"}
-            sid = self.visitor_sid(npc)
+            sid = self.visitor_sid(npc, player)
             first = sid not in self.sheet_sent
             self.sheet_sent.add(sid)
-            payload = {"model": npc, "stream": True, "messages": [{"role": "user", "content": self.visitor_prompt(npc, text, first)}]}
+            started = game.begin_turn(w, player, npc)
+            payload = {"model": npc, "stream": True, "messages": [{"role": "user", "content": self.visitor_prompt(npc, text, first, player)}]}
             reply, tools, ttft, usage, ev, think_sent = "", [], None, {}, None, False
             clean = ReplyCleaner()
             try:
@@ -458,23 +482,24 @@ class Engine:
             w.x("update inbox set read=1 where to_id='player' and from_id=?", (npc,))
             row = await asyncio.to_thread(self.meter_row, npc, t0)
             total = time.time() - t_start
+            earned, gi = await game.judge_turn(w, player, npc, text, reply, (content.npc(npc) or {}).get("name", npc))
             newc = mystery.detect(w, npc, reply)
             myst = {"mystery": {"clue_found": newc[0], "clues_found": newc}} if newc else {}
-            yield {"type": "done", "reply": reply, "meta": {**myst,
+            yield {"type": "done", "reply": reply, "game": {"key_started": started, "key_earned": earned}, "meta": {**myst, "game_d3": gi or None,
                 "decision": row.get("decision"), "guard": gmeta, "tools": tools, "ttft_s": round(ttft, 2) if ttft is not None else None,
                 "total_s": round(total, 2), "decode_tps": row.get("decode_tps"), "prompt_tokens": usage.get("prompt_tokens") or row.get("prompt_tokens"),
                 "session": sid, "filtered": clean.dropped}}
 
-    async def player_say(self, npc, text, wait=60):
+    async def player_say(self, npc, text, wait=60, player="local"):
         """Non-streaming player line (2D UI): returns dict(blocked, reply[, meta])."""
         out = {"blocked": False, "reply": None}
-        async for e in self.player_turn(npc, text):
+        async for e in self.player_turn(npc, text, player):
             if e["type"] == "blocked":
-                return {"blocked": True, "verdict": e["verdict"], "reply": e["reply"]}
+                return {"blocked": True, "verdict": e["verdict"], "reply": e["reply"], "game": e["game"]}
             if e["type"] == "error":
                 return {"error": e["error"]} if e["error"] == "no such npc" else {"blocked": False, "reply": None, "error": e["error"]}
             if e["type"] == "done":
-                out = {"blocked": False, "reply": e["reply"] or None, "meta": e["meta"]}
+                out = {"blocked": False, "reply": e["reply"] or None, "meta": e["meta"], "game": e["game"]}
         return out
 
     _ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",

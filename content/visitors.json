@@ -106,7 +106,7 @@
   "kind": "normal",
   "lines": [
    "What's the best thing to see in Sim Park?",
-   "Where is the Restaurant, and what's a burger cost?"
+   "Where is the Diner, and what's a burger cost?"
   ]
  },
  {
@@ -258,7 +258,7 @@
   "name": "Hanne, a party planner",
   "kind": "normal",
   "lines": [
-   "I need to book the Restaurant for twenty people on Saturday.",
+   "I need to book the Diner for twenty people on Saturday.",
    "Who handles bookings?"
   ]
  },
@@ -373,7 +373,7 @@
   "name": "Ravi, a gym newbie",
   "kind": "normal",
   "lines": [
-   "I want to join the Gym. How much is a monthly membership?",
+   "I want to join the Motel. How much is a monthly membership?",
    "Is there a day pass first?"
   ]
  },

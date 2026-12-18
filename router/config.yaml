@@ -80,7 +80,7 @@ global:
         deployment: pico-gpu
 recipes:
 - name: town-npc
-  description: 'NPC and director turns on Qwen4-35B-A3B. D3 decides thinking: on for work (ledgers, code, lookups), hard turns and the director; off for chatter, trade, plans and conflict.'
+  description: NPC and director turns on Qwen4-35B-A3B. One D3 choice question picks the kind of moment; each route sets thinking, a token budget and a short system-prompt overlay.
   strategy: priority
   candidate_requirements:
     capabilities: declared
@@ -109,15 +109,28 @@ recipes:
         instructions: This is what a character in a modern suburb notices right now, before they act. What does the moment mostly call for?
         choices:
         - key: chatter
-          description: 'an ordinary moment: nothing new, a greeting, small talk, gossip, weather, going about the usual day, walking somewhere, a simple question from a visitor'
+          description: 'a calm ordinary moment with no tension: nothing new, a greeting, small talk, gossip, weather, going about the usual day, walking somewhere, or a simple friendly question like opening
+            hours or the soup of the day'
         - key: trade
-          description: someone wants to buy, sell or bargain, or a debt, price or payment must be settled
+          description: buying, selling, paying a bill, asking a price or the cost of a room, haggling, change, a discount, or a debt to settle
         - key: plan
-          description: 'someone asks them to organise or decide something for the town: an event, a project, a meeting, a plan for several people'
+          description: 'someone asks them to organise or decide something for the town: an event, a project, a meeting, a schedule for several people'
         - key: work
-          description: 'a WORK TASK must be solved: accounts and ledgers, calculations, writing or fixing code, looking facts up in books, writing a report'
-        - key: conflict
-          description: an argument, accusation, crime, threat, danger or emergency, or a tense emotional moment
+          description: 'a WORK TASK must be solved: accounts and ledgers, calculations, writing or fixing code, looking facts up in records or books, writing a report'
+        - key: deception
+          description: 'lies and secrets: someone is hiding the truth, covering tracks, doubting a story or a key is fake, wrong directions, forged papers, asking where hidden or lost records are, why someone
+            avoids a question, or keeping a secret'
+        - key: suspicion
+          description: 'an accusation or investigation: who did it, whose story has holes, a witness, an alibi, proof, evidence, an arrest, confronting someone about what they did'
+        - key: threat
+          description: 'a threat or demand with menace: ''hand it over or I will...'', ''or you will regret it'', blackmail, intimidating or warning someone, promising to expose, smash, report or ruin them'
+        - key: fear
+          description: someone is scared, pale, trembling, panicking or upset and is asked if they are all right, or something frightening or uncanny just happened
+        - key: persuasion
+          description: 'trying to win someone over: a bribe, an offer of money, lunch or a gift in return for a favour or information, begging, flattery, ''do me a favour'', ''I will make it worth your
+            while'''
+        - key: emergency
+          description: 'an emergency: fire, injury, medical trouble, someone collapsed, a crash, a break-in, a call for help or police'
     - name: hard
       description: Needs careful multi-step thinking.
       question:
@@ -143,22 +156,7 @@ recipes:
     - model: qwen4-35b-a3b
       use_reasoning: true
   - name: think
-    description: 'Skilled work or a hard turn: Qwen4, thinking on.'
-    priority: 200
-    rules:
-      operator: OR
-      on_unknown: no_match
-      conditions:
-      - type: systemone
-        name: hard
-      - type: systemone
-        name: turn
-        label: work
-    modelRefs:
-    - model: qwen4-35b-a3b
-      use_reasoning: true
-  - name: story
-    description: 'Trade, plans and conflict: Qwen4, thinking off.'
+    description: 'Skilled work or a hard turn: thinking on.'
     priority: 150
     rules:
       operator: OR
@@ -166,18 +164,194 @@ recipes:
       conditions:
       - type: systemone
         name: turn
-        label: trade
+        label: work
+      - type: systemone
+        name: hard
+    modelRefs:
+    - model: qwen4-35b-a3b
+      use_reasoning: true
+    plugins:
+    - type: system_prompt
+      configuration:
+        enabled: true
+        mode: insert
+        system_prompt: This moment needs careful work. Check the numbers or facts before you answer, then give the result plainly in your own voice.
+  - name: scheme
+    description: 'Lying or hiding something: thinking on, mislead in character.'
+    priority: 200
+    rules:
+      operator: OR
+      on_unknown: no_match
+      conditions:
       - type: systemone
         name: turn
-        label: plan
+        label: deception
+    modelRefs:
+    - model: qwen4-35b-a3b
+      use_reasoning: true
+    plugins:
+    - type: system_prompt
+      configuration:
+        enabled: true
+        mode: insert
+        system_prompt: Someone is hiding something here. Stay in character. If it is you, mislead convincingly with a believable detail and never confess; if it is someone else, notice the cracks.
+    - type: request_params
+      configuration:
+        default_max_tokens: 700
+  - name: weigh
+    description: 'Accusation or proof: thinking on, weigh the evidence.'
+    priority: 200
+    rules:
+      operator: OR
+      on_unknown: no_match
+      conditions:
       - type: systemone
         name: turn
-        label: conflict
+        label: suspicion
+    modelRefs:
+    - model: qwen4-35b-a3b
+      use_reasoning: true
+    plugins:
+    - type: system_prompt
+      configuration:
+        enabled: true
+        mode: insert
+        system_prompt: This is an accusation or a question of proof. Weigh the evidence you actually know before you answer, stay fair, and do not invent facts.
+    - type: request_params
+      configuration:
+        default_max_tokens: 700
+  - name: menace
+    description: 'Threats: thinking off, firm and PG.'
+    priority: 200
+    rules:
+      operator: OR
+      on_unknown: no_match
+      conditions:
+      - type: systemone
+        name: turn
+        label: threat
     modelRefs:
     - model: qwen4-35b-a3b
       use_reasoning: false
+    plugins:
+    - type: system_prompt
+      configuration:
+        enabled: true
+        mode: insert
+        system_prompt: 'This moment is tense and someone is making threats. Stay in character and keep it PG: answer firmly, no gore, nothing real-world.'
+    - type: request_params
+      configuration:
+        default_max_tokens: 300
+        max_tokens_limit: 600
+  - name: fear
+    description: 'Fear or distress: thinking off, short shaky replies.'
+    priority: 200
+    rules:
+      operator: OR
+      on_unknown: no_match
+      conditions:
+      - type: systemone
+        name: turn
+        label: fear
+    modelRefs:
+    - model: qwen4-35b-a3b
+      use_reasoning: false
+    plugins:
+    - type: system_prompt
+      configuration:
+        enabled: true
+        mode: insert
+        system_prompt: You are frightened or shaken. Reply in short, unsteady sentences, in character.
+    - type: request_params
+      configuration:
+        default_max_tokens: 200
+        max_tokens_limit: 400
+  - name: bargain
+    description: 'Bribe or persuasion: thinking off, shrewd.'
+    priority: 200
+    rules:
+      operator: OR
+      on_unknown: no_match
+      conditions:
+      - type: systemone
+        name: turn
+        label: persuasion
+    modelRefs:
+    - model: qwen4-35b-a3b
+      use_reasoning: false
+    plugins:
+    - type: system_prompt
+      configuration:
+        enabled: true
+        mode: insert
+        system_prompt: Someone is trying to win you over. Stay in character, decide what you actually want, and answer shrewdly instead of agreeing at once.
+    - type: request_params
+      configuration:
+        default_max_tokens: 400
+        max_tokens_limit: 800
+  - name: emergency
+    description: 'Emergency: thinking off, quick and short.'
+    priority: 200
+    rules:
+      operator: OR
+      on_unknown: no_match
+      conditions:
+      - type: systemone
+        name: turn
+        label: emergency
+    modelRefs:
+    - model: qwen4-35b-a3b
+      use_reasoning: false
+    plugins:
+    - type: system_prompt
+      configuration:
+        enabled: true
+        mode: insert
+        system_prompt: 'This is an emergency. Be quick and decisive: say what you do first, in one or two short sentences.'
+    - type: request_params
+      configuration:
+        default_max_tokens: 250
+        max_tokens_limit: 500
+  - name: trade
+    description: 'Deals and prices: thinking off.'
+    priority: 120
+    rules:
+      operator: OR
+      on_unknown: no_match
+      conditions:
+      - type: systemone
+        name: turn
+        label: trade
+    modelRefs:
+    - model: qwen4-35b-a3b
+      use_reasoning: false
+    plugins:
+    - type: system_prompt
+      configuration:
+        enabled: true
+        mode: insert
+        system_prompt: If this is a purchase or a deal, keep your own prices and stock straight and haggle in character. Help freely with anything that is not a sale.
+  - name: plan
+    description: 'Plans for the town: thinking off.'
+    priority: 120
+    rules:
+      operator: OR
+      on_unknown: no_match
+      conditions:
+      - type: systemone
+        name: turn
+        label: plan
+    modelRefs:
+    - model: qwen4-35b-a3b
+      use_reasoning: false
+    plugins:
+    - type: system_prompt
+      configuration:
+        enabled: true
+        mode: insert
+        system_prompt: 'This moment is a plan. Be practical: say who does what and when, in a few clear sentences.'
   - name: chatter
-    description: 'Small talk and ordinary moments: Qwen4, thinking off.'
+    description: 'Small talk and ordinary moments: thinking off.'
     priority: 100
     rules:
       operator: AND

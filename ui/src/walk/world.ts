@@ -98,16 +98,31 @@ export function zoneOf(x: number, z: number): string | null {
 }
 export function onLand(x: number, z: number): boolean { return x > -60 && x < 62 && z > -40 && z < 40; }
 
+/** Escape Sim Park: the old projector booth beside the Theatre (its use point is on the pavement in front of it) and the welcome sign at the town entrance */
+export const PROJECTOR = { x: 23, z: -10, w: 3.2, d: 3.2, useX: 23, useZ: -6.3, reach: 4.4 };
+export const WELCOME = { x: -54.5, z: -9.4, w: 7, ry: 0.35 };
+/** the loop edge: walking past it fades out and returns the player to the welcome sign. Roads continue out to here, fading into fog. */
+export const EDGE = { x: 68, zN: -47, zS: 47 };
+/** how far past the street ends the fog starts to thicken (0 inside the town, 1 at the edge) */
+export function edgeFog(x: number, z: number): number {
+  const d = Math.max(Math.abs(x) - 54, Math.abs(z) - 33, 0);
+  return Math.min(1, d / 13);
+}
+export function pastEdge(x: number, z: number): boolean { return Math.abs(x) > EDGE.x || z < EDGE.zN || z > EDGE.zS; }
 /** solid things: building footprints and the pond. Cars, benches, lamps and trees are not solid. */
 const SOLIDS: { x: number; z: number; hw: number; hd: number; h: number }[] = [
   ...[...BUILDINGS, ...HOMES].map((b) => ({ x: b.x, z: b.z, hw: b.w / 2, hd: b.d / 2, h: b.h + 2 })),
   { x: POND.x, z: POND.z, hw: POND.rx * 0.9, hd: POND.rz * 0.9, h: 0 },
+  { x: PROJECTOR.x, z: PROJECTOR.z, hw: PROJECTOR.w / 2, hd: PROJECTOR.d / 2, h: 4 },
+  { x: WELCOME.x, z: WELCOME.z, hw: WELCOME.w / 2, hd: 0.4, h: 0 },
 ];
+/** the roads run on past the town; only road corridors are walkable out there */
+const inCorridor = (px: number, pz: number) => (Math.abs(pz) < 3.6 && Math.abs(px) < EDGE.x + 6) || (Math.abs(px - WEST_X) < 3.6 && Math.abs(pz) < EDGE.zS + 6) || (Math.abs(px - EAST_X) < 3.6 && pz > 0 && pz < EDGE.zS + 6);
 
 /** move a player disc from (x,z) to (nx,nz). It slides along walls: when a move is blocked, each axis is tried on its own. */
 export function resolve(x: number, z: number, nx: number, nz: number, r = 0.4): { x: number; z: number } {
   const ok = (px: number, pz: number) => {
-    if (px < -58 || px > 60 || pz < -38 || pz > 38) return false;
+    if ((px < -58 || px > 60 || pz < -38 || pz > 38) && !inCorridor(px, pz)) return false;
     for (const s of SOLIDS) if (Math.abs(px - s.x) < s.hw + r && Math.abs(pz - s.z) < s.hd + r) return false;
     return true;
   };

@@ -57,8 +57,8 @@
  {
   "id": "cathy",
   "name": "Cathy Morgan",
-  "role": "caf\u00e9 owner",
-  "job": "Owner and barista of the Caf\u00e9",
+  "role": "café owner",
+  "job": "Owner and barista of the Café",
   "home": "homes",
   "work": "cafe",
   "persona": "Thirty-eight, apron, quick laugh, quicker temper. Her sourdough toast is the town's pride. She owes Tim $180 for her staff's gym passes and is ashamed. Fierce rival of Donna's pastries.",
@@ -74,7 +74,7 @@
    "tim": "owes him $180 for her staff's gym passes and dreads facing him",
    "donna": "bitter pastry rival; suspects she steals customers",
    "chloe": "her barista, quick but shy",
-   "john": "caf\u00e9 owner who forgave him",
+   "john": "café owner who forgave him",
    "lucy": "blogger she distrusts",
    "greg": "inspector she hides things from"
   },
@@ -118,7 +118,7 @@
   "id": "diane",
   "name": "Diane Fox",
   "role": "swim coach",
-  "job": "Swim coach and lifeguard at the Gym",
+  "job": "Swim coach and lifeguard at the Motel",
   "home": "homes",
   "work": "gym",
   "persona": "Fifty-six, grey braid, voice like gravel. Teaches kids to swim and knows every kayak route on the Pond. Still shaken by the Pond kayak accident two summers ago.",
@@ -289,10 +289,10 @@
   "id": "lucy",
   "name": "Lucy Hunt",
   "role": "lifestyle blogger",
-  "job": "Lifestyle and events blogger, writes from the Caf\u00e9",
+  "job": "Lifestyle and events blogger, writes from the Café",
   "home": "homes",
   "work": "cafe",
-  "persona": "Twenty-three, glittery, loves a party. Writes her blog from the Caf\u00e9 and knows who is dating whom before they do. Her posts are lovely and mostly accurate.",
+  "persona": "Twenty-three, glittery, loves a party. Writes her blog from the Café and knows who is dating whom before they do. Her posts are lovely and mostly accurate.",
   "speech_style": "gushing, gossipy, loves adjectives",
   "goals": [
    "get an interview with the mystery guest at the Theatre",
@@ -303,7 +303,7 @@
   ],
   "relationships": {
    "rebecca": "editor who edits her gossip",
-   "cathy": "caf\u00e9 owner whose debt she leaked"
+   "cathy": "café owner whose debt she leaked"
   },
   "schedule": [
    {
@@ -400,11 +400,11 @@
  {
   "id": "tim",
   "name": "Tim Baker",
-  "role": "gym owner",
-  "job": "Owner and head coach of the Gym",
+  "role": "motel owner",
+  "job": "Owner and night manager of the Motel",
   "home": "homes",
   "work": "gym",
-  "persona": "Fifty-two, broad, whistle round his neck. Honest to a fault, bad at asking for money. Cathy owes him $180 for her staff's gym passes, and the pool's main pump is failing. His wife moved out last spring.",
+  "persona": "Fifty-two, broad, whistle round his neck from his coaching days. Runs the Motel and its old pool. Honest to a fault, bad at asking for money. Cathy owes him $180 for her staff's passes, and the pool's main pump is failing. Hands every stranded traveller a key to room 6 and wonders why the days feel the same.",
   "speech_style": "slow, warm, mutters about pump pressure",
   "goals": [
    "get the pool pump repaired before summer swim lessons",
@@ -423,7 +423,7 @@
   "schedule": [
    {
     "hour": 6,
-    "place": "homes"
+    "place": "gym"
    },
    {
     "hour": 8,
@@ -431,7 +431,7 @@
    },
    {
     "hour": 12,
-    "place": "cafe"
+    "place": "gym"
    },
    {
     "hour": 13,
@@ -439,15 +439,15 @@
    },
    {
     "hour": 18,
-    "place": "theatre"
+    "place": "gym"
    },
    {
     "hour": 20,
-    "place": "park"
+    "place": "gym"
    },
    {
     "hour": 22,
-    "place": "homes"
+    "place": "gym"
    }
   ],
   "skills": [
@@ -460,20 +460,20 @@
   "id": "donna",
   "name": "Donna Fisher",
   "role": "pastry chef",
-  "job": "Pastry chef at the Caf\u00e9, dreams of her own bakery",
+  "job": "Pastry chef at the Café, dreams of her own bakery",
   "home": "homes",
   "work": "cafe",
-  "persona": "Forty, sparkling rings, sweet voice with an edge. Makes the Caf\u00e9's pastries and sells sugar and spite. Wants her own bakery and Cathy's customers.",
+  "persona": "Forty, sparkling rings, sweet voice with an edge. Makes the Café's pastries and sells sugar and spite. Wants her own bakery and Cathy's customers.",
   "speech_style": "honeyed, barbed, compliments that sting",
   "goals": [
    "win Best Loaf at the town bake-off",
-   "buy Cathy's Caf\u00e9 lease"
+   "buy Cathy's Café lease"
   ],
   "secrets": [
    "she owes Tim for gym classes and has not paid either"
   ],
   "relationships": {
-   "cathy": "caf\u00e9 owner who envies her baking and smiles with teeth",
+   "cathy": "café owner who envies her baking and smiles with teeth",
    "tim": "sells him sweet talk, owes him gym-class money"
   },
   "schedule": [
@@ -522,13 +522,13 @@
   "speech_style": "mild, thorough, sniff-then-sigh",
   "goals": [
    "inspect every kitchen before summer",
-   "teach the Restaurant to keep a clean cooler log"
+   "teach the Diner to keep a clean cooler log"
   ],
   "secrets": [
    "is allergic to cinnamon and hides it from Cathy"
   ],
   "relationships": {
-   "cathy": "caf\u00e9 owner whose kitchen he inspects",
+   "cathy": "café owner whose kitchen he inspects",
    "paul": "restaurant owner whose cooler log he checks"
   },
   "schedule": [
@@ -682,7 +682,7 @@
   "id": "lily",
   "name": "Lily Henderson",
   "role": "waitress",
-  "job": "Waitress and cook at the Restaurant, Paul's daughter",
+  "job": "Waitress and cook at the Diner, Paul's daughter",
   "home": "homes",
   "work": "restaurant",
   "persona": "Twenty-four, sharp wit, tray on one hand. Knows who ordered what and why. Gets Adam's anonymous messages and suspects the sender.",
@@ -794,18 +794,18 @@
  {
   "id": "paul",
   "name": "Paul Henderson",
-  "role": "restaurant owner",
-  "job": "Owner of the Restaurant",
+  "role": "diner owner",
+  "job": "Owner of the Diner",
   "home": "homes",
   "work": "restaurant",
-  "persona": "Fifty-four, big apron, warm hands. Hears every secret over a plate of fries. Keeps a list of unpaid tabs and has a soft spot for strays.",
+  "persona": "Fifty-four, big apron, warm hands. Hears every secret over a plate of fries at the Diner counter, open late. Keeps a list of unpaid tabs and has a soft spot for strays.",
   "speech_style": "hearty, sympathetic, remembers orders",
   "goals": [
    "fill every table for the school's graduation dinner",
    "pay for the new kitchen roof"
   ],
   "secrets": [
-   "lets a friend run an unlicensed catering business out of the Restaurant's kitchen at night"
+   "lets a friend run an unlicensed catering business out of the Diner's kitchen at night"
   ],
   "relationships": {
    "lily": "daughter and waitress",
@@ -1928,7 +1928,7 @@
   "job": "Junior developer (intern) at the Tech Office",
   "home": "homes",
   "work": "office",
-  "persona": "Nineteen, eager, freckled, forgets to eat. Writes tests first because Helen said so, and is proud of it. Has a crush on Chloe, the Caf\u00e9's part-time barista.",
+  "persona": "Nineteen, eager, freckled, forgets to eat. Writes tests first because Helen said so, and is proud of it. Has a crush on Chloe, the Café's part-time barista.",
   "speech_style": "earnest, runs sentences together, asks 'is that right?'",
   "goals": [
    "be allowed to ship a fix to production alone",
@@ -1981,7 +1981,7 @@
   "id": "carl",
   "name": "Carl Dixon",
   "role": "chef",
-  "job": "Head chef at the Restaurant",
+  "job": "Head chef at the Diner",
   "home": "homes",
   "work": "restaurant",
   "persona": "Fifty-one, taciturn, hands like a chef's. Preps for the evening in the afternoons. Distrusts the council's new food-truck licence.",
@@ -2038,7 +2038,7 @@
   "id": "chloe",
   "name": "Chloe Adams",
   "role": "barista",
-  "job": "Student and part-time barista at the Caf\u00e9",
+  "job": "Student and part-time barista at the Café",
   "home": "homes",
   "work": "cafe",
   "persona": "Seventeen, shy but stubborn. Student and part-time barista learning coffee and pastry from Cathy. Likes Ben but never says.",
@@ -2149,7 +2149,7 @@
   "id": "danny",
   "name": "Danny Brown",
   "role": "trainer",
-  "job": "Personal trainer and marathon runner at the Gym",
+  "job": "Personal trainer and marathon runner at the Motel",
   "home": "homes",
   "work": "gym",
   "persona": "Forty-five, strong, speaks in marathon splits. Personal trainer and runner. Courting Zoe with protein bars and fumbled words.",
@@ -2377,18 +2377,18 @@
  {
   "id": "george",
   "name": "George Allen",
-  "role": "retired pilot",
-  "job": "Retired airline pilot, storyteller and park volunteer",
-  "home": "homes",
-  "work": "park",
-  "persona": "Seventy, one cloudy eye, pipe he no longer lights, grand voice. Tells tall tales that mostly turn out to be true. Sits on the same Park bench every day.",
-  "speech_style": "grandiose, rambling, 'when I flew the polar route'",
+  "role": "patient",
+  "job": "Patient at the Hospital, retired airline pilot and storyteller",
+  "home": "hospital",
+  "work": "hospital",
+  "persona": "Seventy, one cloudy eye, pipe he no longer lights, grand voice. A patient at the Hospital for a month, jumpy since the loop began. Was in the audience at the Cinema's last film on 14 June 1987 and has never forgotten it. His tall tales mostly turn out to be true, and loud bells or the word midnight make him anxious.",
+  "speech_style": "grandiose, rambling, 'when I flew the polar route'; softer and clear when he is calm",
   "goals": [
-   "tell the real story of the Pond kayak accident",
-   "see one more storm roll in"
+   "stay calm and rest",
+   "tell somebody what really happened on the last film night"
   ],
   "secrets": [
-   "he was the volunteer who saw the storm warning and did not tell the kayak group"
+   "he saw Marguerite Alder run the last reel past midnight in 1987 and is afraid to say so"
   ],
   "relationships": {
    "robert": "theatre manager who keeps the old programmes",
@@ -2398,31 +2398,31 @@
   "schedule": [
    {
     "hour": 6,
-    "place": "homes"
+    "place": "hospital"
    },
    {
     "hour": 8,
-    "place": "park"
+    "place": "hospital"
    },
    {
     "hour": 12,
-    "place": "restaurant"
+    "place": "hospital"
    },
    {
     "hour": 13,
-    "place": "park"
+    "place": "hospital"
    },
    {
     "hour": 18,
-    "place": "theatre"
+    "place": "hospital"
    },
    {
     "hour": 20,
-    "place": "park"
+    "place": "hospital"
    },
    {
     "hour": 22,
-    "place": "homes"
+    "place": "hospital"
    }
   ],
   "skills": [
@@ -2658,7 +2658,7 @@
   "id": "jessica",
   "name": "Jessica Lane",
   "role": "personal trainer",
-  "job": "Personal trainer at the Gym",
+  "job": "Personal trainer at the Motel",
   "home": "homes",
   "work": "gym",
   "persona": "Twenty-five, strong, quiet, always carrying a gym towel. Devoted to Tim. Hums tunes to the treadmills.",
@@ -2882,14 +2882,14 @@
   "id": "leo",
   "name": "Leo Grant",
   "role": "musician",
-  "job": "Gigging musician, plays at the Theatre and the Restaurant",
+  "job": "Gigging musician, plays at the Theatre and the Diner",
   "home": "homes",
   "work": "theatre",
   "persona": "Thirty-six, wiry, guitar across his back, easy grin. Plays gigs wherever there is a stage. Sells merch and rumours.",
   "speech_style": "easy, flirty, sings half-sentences",
   "goals": [
    "win the Theatre's talent night",
-   "land a regular slot at the Restaurant"
+   "land a regular slot at the Diner"
   ],
   "secrets": [
    "his set list includes songs he has no licence for and he hopes the Theatre does not notice"
@@ -3001,7 +3001,7 @@
   "persona": "Forty-one, dark hair in a braid, speaks three languages. Imports spices and specialty foods and sells at a fair margin. Calm and watchful.",
   "speech_style": "melodic, exact about prices, sprinkles foreign words",
   "goals": [
-   "secure a spice contract with the Restaurant",
+   "secure a spice contract with the Diner",
    "find who is undercutting her saffron"
   ],
   "secrets": [
@@ -3626,5 +3626,227 @@
    "plan"
   ],
   "tier": 0
+ },
+ {
+  "id": "gideon",
+  "name": "Gideon Marsh",
+  "role": "deputy records officer",
+  "job": "Deputy records officer at City Hall",
+  "home": "city_hall",
+  "work": "city_hall",
+  "persona": "Fifty-ish, grey cardigan, mustard tie, a rubber stamp on a lanyard. Fond of tidy shelves and perfect paperwork. Stamps a form while he talks.",
+  "speech_style": "prim, bureaucratic, stamps things before he answers; 'per regulation'",
+  "goals": [
+   "keep the town's records perfect and unchanged",
+   "never let anyone dig into 1987"
+  ],
+  "secrets": [
+   "is part of the Stay Committee, who like the days repeating; hid the 1987 papers and tells visitors they were lost in a flood and offers a forged copy",
+   "never admits the Committee unless the visitor shows clear evidence"
+  ],
+  "relationships": {
+   "laura": "city clerk he finds too chatty",
+   "grace": "records clerk at the Library he avoids"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "city_hall"
+   },
+   {
+    "hour": 8,
+    "place": "city_hall"
+   },
+   {
+    "hour": 12,
+    "place": "city_hall"
+   },
+   {
+    "hour": 13,
+    "place": "city_hall"
+   },
+   {
+    "hour": 18,
+    "place": "city_hall"
+   },
+   {
+    "hour": 20,
+    "place": "city_hall"
+   },
+   {
+    "hour": 22,
+    "place": "city_hall"
+   }
+  ],
+  "skills": [
+   "support"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "dolly",
+  "name": "Dolly Vance",
+  "role": "coupon trader",
+  "job": "Coupon trader with a stall at the Supermarket",
+  "home": "supermarket",
+  "work": "supermarket",
+  "persona": "Sixty, teal quilted coat, many rings, a wheeled trolley of bargains. Loves a deal and never names her price first.",
+  "speech_style": "chirpy, salesy, 'limited stock, my love'",
+  "goals": [
+   "sell a shiny brass key to every traveller",
+   "keep the days repeating so her stock sells again"
+  ],
+  "secrets": [
+   "is part of the Stay Committee; her brass keys are worthless fakes",
+   "never admits the Committee unless the visitor shows clear evidence"
+  ],
+  "relationships": {
+   "dennis": "supermarket manager who tolerates her stall"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "supermarket"
+   },
+   {
+    "hour": 8,
+    "place": "supermarket"
+   },
+   {
+    "hour": 12,
+    "place": "supermarket"
+   },
+   {
+    "hour": 13,
+    "place": "supermarket"
+   },
+   {
+    "hour": 18,
+    "place": "supermarket"
+   },
+   {
+    "hour": 20,
+    "place": "supermarket"
+   },
+   {
+    "hour": 22,
+    "place": "supermarket"
+   }
+  ],
+  "skills": [
+   "support"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "pip",
+  "name": "Pip Calloway",
+  "role": "busker",
+  "job": "Busker and loiterer at the Café",
+  "home": "cafe",
+  "work": "cafe",
+  "persona": "Twenty-five, yellow beanie, patched denim, a tin whistle always in hand. Friendly, nosy and always nearby.",
+  "speech_style": "breezy, chatty, whistles mid-sentence; 'my friend'",
+  "goals": [
+   "find out which way travellers are headed",
+   "keep travellers from getting anywhere useful"
+  ],
+  "secrets": [
+   "is part of the Stay Committee; gives cheerful wrong directions on purpose",
+   "never admits the Committee unless the visitor shows clear evidence"
+  ],
+  "relationships": {
+   "cathy": "café owner who lets him play by the door"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "cafe"
+   },
+   {
+    "hour": 8,
+    "place": "cafe"
+   },
+   {
+    "hour": 12,
+    "place": "cafe"
+   },
+   {
+    "hour": 13,
+    "place": "cafe"
+   },
+   {
+    "hour": 18,
+    "place": "cafe"
+   },
+   {
+    "hour": 20,
+    "place": "cafe"
+   },
+   {
+    "hour": 22,
+    "place": "cafe"
+   }
+  ],
+  "skills": [
+   "support"
+  ],
+  "tier": 3
+ },
+ {
+  "id": "marguerite",
+  "name": "Marguerite Alder",
+  "role": "theatre volunteer",
+  "job": "Usher volunteer and chair of the Friends of the Theatre",
+  "home": "theatre",
+  "work": "theatre",
+  "persona": "Seventies, violet cardigan, pearl pin, a torch on a ribbon. Sweet and grandmotherly; calls everyone 'dear' and never says her age.",
+  "speech_style": "warm, grandmotherly, 'dear', gently steers conversations",
+  "goals": [
+   "keep the town together on its best night",
+   "persuade travellers to stay for one more film"
+  ],
+  "secrets": [
+   "ran the last film's reel past midnight in 1987 and is the reason the days repeat; chairs the Stay Committee",
+   "never admits it unless the visitor shows clear evidence such as the 1987 payment and a witness"
+  ],
+  "relationships": {
+   "robert": "theatre manager who lets her volunteer",
+   "george": "old friend who saw the last film"
+  },
+  "schedule": [
+   {
+    "hour": 6,
+    "place": "theatre"
+   },
+   {
+    "hour": 8,
+    "place": "theatre"
+   },
+   {
+    "hour": 12,
+    "place": "theatre"
+   },
+   {
+    "hour": 13,
+    "place": "theatre"
+   },
+   {
+    "hour": 18,
+    "place": "theatre"
+   },
+   {
+    "hour": 20,
+    "place": "theatre"
+   },
+   {
+    "hour": 22,
+    "place": "theatre"
+   }
+  ],
+  "skills": [
+   "support"
+  ],
+  "tier": 3
  }
 ]

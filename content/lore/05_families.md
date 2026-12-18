@@ -10,7 +10,7 @@ Cathy Morgan's aunt ran the Café from 2009 until 2018, when she retired to Flor
 
 Joshua Reed's father started the Garage in 1988, and Joshua's sister Hannah Reed works there as a mechanic.
 
-Paul Henderson's daughter Lily works as a waitress and cook at the Restaurant, which her grandfather helped build.
+Paul Henderson's daughter Lily works as a waitress and cook at the Diner, which her grandfather helped build.
 
 Tim Baker lives on Birch Court with his two dogs and his wife Beth.
 

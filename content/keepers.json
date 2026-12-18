@@ -297,9 +297,30 @@
  },
  "gym": {
   "npc": "tim",
-  "title": "Ask me about the Gym",
+  "title": "Ask me about the Motel",
   "hours": "07:00-19:00",
   "items": [
+   {
+    "name": "room, one night",
+    "price": 64,
+    "price_text": "$64",
+    "unit": "night",
+    "in_stock": true
+   },
+   {
+    "name": "room 6",
+    "price": 64,
+    "price_text": "$64",
+    "unit": "night",
+    "in_stock": true
+   },
+   {
+    "name": "breakfast",
+    "price": 8,
+    "price_text": "$8",
+    "unit": "each",
+    "in_stock": true
+   },
    {
     "name": "monthly membership",
     "price": 39,
@@ -344,9 +365,9 @@
    }
   ],
   "notes": [
-   "The Gym opened in 2005.",
-   "It has a 25-metre pool.",
-   "There are 40 machines on the floor.",
+   "The Motel opened in 2005 in a converted warehouse and has 12 rooms.",
+   "The front desk is staffed from 07:00 and there is a night bell after 19:00.",
+   "It has a 25-metre pool and 40 machines on the floor.",
    "Staff passes for the Café team are billed monthly."
   ]
  },
@@ -421,7 +442,7 @@
  },
  "restaurant": {
   "npc": "paul",
-  "title": "Ask me about the Restaurant",
+  "title": "Ask me about the Diner",
   "hours": "07:00-19:00",
   "items": [
    {
@@ -489,7 +510,7 @@
    }
   ],
   "notes": [
-   "The Restaurant opened in 2001.",
+   "The Diner opened in 2001.",
    "It has 48 seats.",
    "It is open 07:00-19:00.",
    "The kids' meal comes with a soda."

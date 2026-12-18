@@ -3,7 +3,7 @@ import asyncio, json, os, re, sqlite3, time
 
 from aiohttp import web
 
-from . import content, story, mystery
+from . import content, story, mystery, game
 
 MAX_ACTIVE = int(os.environ.get("TOWN_MAX_ACTIVE", "8"))   # dev cap: the GPU is shared with the live Sim Park (16 NPCs); keep its decode >= 50 tok/s
 
@@ -238,13 +238,14 @@ def start_routes(e):
     @routes.post("/api/player/say")
     async def player_say(r):
         b = await r.json()
+        pid = game.clean_player(r.headers.get("X-Player"))
         if not b.get("stream"):
-            return J(await e.player_say(b["npc"], b["text"]))
+            return J(await e.player_say(b["npc"], b["text"], player=pid))
         resp = web.StreamResponse(headers={"Content-Type": "application/x-ndjson", "Cache-Control": "no-cache", "X-Accel-Buffering": "no",
                                            "Access-Control-Allow-Origin": "*"})
         await resp.prepare(r)
         try:
-            async for ev in e.player_turn(b["npc"], b["text"]):
+            async for ev in e.player_turn(b["npc"], b["text"], pid):
                 await resp.write((json.dumps(ev, default=str) + "\n").encode())
         except (ConnectionResetError, asyncio.CancelledError):
             pass
@@ -338,6 +339,35 @@ def start_routes(e):
     @routes.post("/api/mystery/abandon")
     async def myst_abandon(r):
         return J(mystery.abandon(w))
+
+    # ---- Escape Sim Park game (per player: X-Player header, default "local")
+    def pid_of(r):
+        return game.clean_player(r.headers.get("X-Player"))
+
+    async def jbody(r):
+        try:
+            return await r.json() if r.can_read_body else {}
+        except ValueError:
+            return {}
+
+    @routes.get("/api/game")
+    async def game_get(r):
+        return J(game.body(w, pid_of(r)))
+
+    @routes.get("/api/game/content")
+    async def game_content(r):
+        return J(game.content_body())
+
+    @routes.post("/api/game/new")
+    async def game_new(r):
+        b = await jbody(r)
+        return J(game.new(w, pid_of(r), b.get("difficulty", "easy"), b.get("loop_seconds")))
+
+    for _name, _fn in (("start", game.start), ("pause", game.pause), ("resume", game.resume), ("restart_loop", game.restart_loop),
+                       ("quit", game.quit_), ("projector", game.projector)):
+        async def _h(r, _fn=_fn):
+            return J(_fn(w, pid_of(r)))
+        routes.post(f"/api/game/{_name}")(_h)
 
     @routes.post("/api/director/event")
     async def dir_event(r):

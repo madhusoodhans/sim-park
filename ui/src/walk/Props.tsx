@@ -37,7 +37,7 @@ const JUNCTIONS: { x: number; z: number; boards: { t: string; dir: "E" | "W" | "
   { x: -49, z: -3.7, boards: [{ t: "Café", dir: "E" }, { t: "City Hall", dir: "E" }] },
   { x: WEST_X + 3.4, z: -3.7, boards: [{ t: "Hospital", dir: "N" }, { t: "School", dir: "S" }, { t: "Library", dir: "E" }, { t: "Café", dir: "W" }] },
   { x: 10.5, z: -3.7, boards: [{ t: "Theatre", dir: "E" }, { t: "Tech Office", dir: "E" }, { t: "City Hall", dir: "W" }] },
-  { x: EAST_X + 3.4, z: 3.7, boards: [{ t: "Park", dir: "S" }, { t: "Homes", dir: "S" }, { t: "Gym", dir: "W" }] },
+  { x: EAST_X + 3.4, z: 3.7, boards: [{ t: "Park", dir: "S" }, { t: "Homes", dir: "S" }, { t: "Motel", dir: "W" }] },
 ];
 const arrow = (t: string, d: "E" | "W" | "N" | "S", face: "front" | "back") => {
   const rightOnFront = d === "E" || d === "S";                      // eastbound travellers: east and south are on their right

@@ -256,7 +256,7 @@
      "id": "duck2",
      "npc": "paul",
      "note": "Ben Cooper came for dinner on Monday with a gym bag that squeaked.",
-     "text": "Ben Cooper, the junior developer, came to the Restaurant on Monday evening with a small gym bag that squeaked every time he sat down, and he looked a little nervous",
+     "text": "Ben Cooper, the junior developer, came to the Diner on Monday evening with a small gym bag that squeaked every time he sat down, and he looked a little nervous",
      "keywords": [
       "ben",
       "cooper",
@@ -399,7 +399,7 @@
    "herrings": [
     {
      "npc": "tim",
-     "text": "you saw a stone statue on a delivery cart at the Gym once, but it was just a lawn ornament for the pool, not the gnome."
+     "text": "you saw a stone statue on a delivery cart at the Motel once, but it was just a lawn ornament for the pool, not the gnome."
     },
     {
      "npc": "joshua",
@@ -410,8 +410,8 @@
   {
    "id": "raffle",
    "title": "Who Took the Raffle Jar?",
-   "intro": "The glass jar of raffle tickets and cash for the new playground has vanished from the Restaurant counter on Friday night. Nothing was broken and nobody is upset, so can you find out who took it, where it is now, and why?",
-   "event": "Word spreads that the playground raffle jar has vanished from the Restaurant counter.",
+   "intro": "The glass jar of raffle tickets and cash for the new playground has vanished from the Diner counter on Friday night. Nothing was broken and nobody is upset, so can you find out who took it, where it is now, and why?",
+   "event": "Word spreads that the playground raffle jar has vanished from the Diner counter.",
    "culprit": "Diana Shaw",
    "aliases": [
     "diana",
@@ -445,7 +445,7 @@
      "id": "raffle1",
      "npc": "karen",
      "note": "There was no break-in, and pink glitter from the jar was on the door handle.",
-     "text": "you looked into the missing raffle jar and found no break-in, no broken glass, only a little pink glitter from the jar on the Restaurant door handle",
+     "text": "you looked into the missing raffle jar and found no break-in, no broken glass, only a little pink glitter from the jar on the Diner door handle",
      "keywords": [
       "break-in",
       "glitter",

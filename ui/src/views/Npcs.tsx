@@ -11,7 +11,7 @@ import { placeName } from "../names";
 export function RouteMix({ mix }: { mix: Record<string, number> | undefined }) {
   const tot = Object.values(mix ?? {}).reduce((a, b) => a + b, 0);
   if (!tot) return <div className="mix empty" aria-label="No requests in the last minute" />;
-  const order = ["director", "think", "story", "chatter"];
+  const order = ["director", "think", "scheme", "weigh", "menace", "fear", "bargain", "emergency", "trade", "plan", "chatter", "story"];
   return (
     <div className="mix" role="img" aria-label={order.filter((k) => mix![k]).map((k) => `${k} ${mix![k]}`).join(", ")}>
       {order.filter((k) => mix![k]).map((k) => <i key={k} title={`${k}: ${mix![k]}`} style={{ flex: mix![k], background: DECISION_COLOR[k] }} />)}

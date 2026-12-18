@@ -7,7 +7,7 @@ If you need to change this contract, keep it backward compatible and write the c
 - Work ONLY in `/home/madhu/escape-sim-park`. Never touch `~/agent-fleet`, `~/sim-park`, any process or container whose name does not start with `escape-`, or ports outside 8690-8697 / 15899 / 15700. **Never** run `deploy/serve_*.sh`, `docker stop/rm/restart` on `fleet-*` containers, or anything that restarts the GPU models (`fleet-qwen4` :8680, `fleet-pico` :8682). The live Sim Park demo runs on the same machine and must not be disturbed.
 - Do not git commit; the lead merges and commits.
 - Edit only the files your workstream owns (table below). If you need a change in someone else's file, write it in your final report instead.
-- Dev town load: keep `n_active` at 6 or less. Don't run load tests.
+- Dev town load: keep `n_active` at 3 (turn_pause_s 8). Don't run load tests.
 - UI builds: always `flock /home/madhu/escape-sim-park/data/ui-build.lock -c 'cd /home/madhu/escape-sim-park/ui && npm run build'` (two workstreams build into the same `web/`). Then `ui/run.sh` restarts the dev UI server on :8690 (safe).
 - Screenshots: `.venv/bin/python scripts/shot.py OUT.png "/" --wait 20 [--keys ...] [--js ...]` (logs in with the dev key; WebGL is software, so wait long enough). Save screenshots under `/tmp/claude-1001/s/815554959552/scratchpad/`.
 - UI copy: sentence case, no em dashes, original names and art only (no references to existing games). Arc components are in `ui/src/components/arc/`; use the semantic CSS tokens.
@@ -67,4 +67,12 @@ Chat (existing `POST /api/player/say`, stream and non-stream): unchanged request
 - D removes the old world pause (P key, `/api/control` paused) from the walk view; pause is per player now.
 
 ## Changes
-(none yet)
+**B (story engine), implemented:**
+- `GET /api/game` for a player with no game returns `status: "title"` (not persisted). `POST /api/game/new` creates it (status `intro`). `start` also acts as resume when status is `paused`/`title`; `resume` works from `paused`/`title`. `restart_loop` needs a started game. `projector` when not `playing` returns `{"ok": false, "error": "not playing"}`.
+- Earned keys carry an extra field `item` in `keys[]` (e.g. "the reel number R-87-14"); unearned keys have none.
+- Test-only override: `POST /api/game/new {"difficulty":"easy","loop_seconds":20}` (min 5) or env `ESCAPE_LOOP_SECONDS` for the default. Used to test rollover/pause; the UI never sends it.
+- Chat: the final stream event is `{"type":"done","reply":...,"game":{"key_started":id|null,"key_earned":id|null},"meta":{...,"game_d3":{"d3":p,"key":id}|null}}`; the non-stream response has the same `game` and `meta.game_d3`. Blocked replies also carry `"game"` with nulls. Nothing is tracked unless the player's status is `playing`.
+- X-Player is sanitised to `[A-Za-z0-9_-]`, max 40 chars. NPC sessions are per player and per game day (a loop rollover gives holders a fresh memory).
+- Stationed NPCs (key holders + villains, see `content/escape.json` and `content.stations()`) are NOT in the agent loop any more: they stand at their place all game long (`active: 1`, a working `activity`). `/api/world` `active` lists only agent-loop NPCs. No villain role is exposed anywhere in the API.
+- Content: gym -> "Motel", restaurant -> "Diner" in all content text (ids unchanged); `content/escape.json` holds the intro, keys, holder/helper/villain quest lines and ending. `scripts/play_easy.py` is the automated Easy playthrough.
+- Operational: after killing the dev engine wait until the pid is gone (it can take ~30 s to stop) before `town/up.sh`, otherwise up.sh sees the old pid as alive and starts nothing.

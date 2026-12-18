@@ -23,7 +23,7 @@
  {
   "id": "ct004",
   "skill": "code",
-  "prompt": "The 6 pm yoga class at the Gym starts 50 minutes later each day. Write next_day_shift(minute_of_day) returning the next day's start minute of day, wrapping into the range 0..1439 (the day count is ignored). Put the function in solution.py.",
+  "prompt": "The 6 pm yoga class at the Motel starts 50 minutes later each day. Write next_day_shift(minute_of_day) returning the next day's start minute of day, wrapping into the range 0..1439 (the day count is ignored). Put the function in solution.py.",
   "tests": "from solution import next_day_shift\n\ndef test_a():\n    assert next_day_shift(100)==150\n    assert next_day_shift(1400)==10\n    assert next_day_shift(1389)==1439\n    assert next_day_shift(1390)==0\n",
   "entry": "next_day_shift"
  },
@@ -72,7 +72,7 @@
  {
   "id": "ct011",
   "skill": "code",
-  "prompt": "A Restaurant guest tips a percentage of the bill, rounded UP to a whole cent. Write tip_amount(bill_cents, percent) returning the tip in cents: ceil(bill_cents*percent/100), computed with integer arithmetic ((bill_cents*percent+99)//100). Both arguments are non-negative integers. Put the function in solution.py.",
+  "prompt": "A Diner guest tips a percentage of the bill, rounded UP to a whole cent. Write tip_amount(bill_cents, percent) returning the tip in cents: ceil(bill_cents*percent/100), computed with integer arithmetic ((bill_cents*percent+99)//100). Both arguments are non-negative integers. Put the function in solution.py.",
   "tests": "from solution import tip_amount\n\ndef test_a():\n    assert tip_amount(5000,20)==1000\n    assert tip_amount(0,20)==0\n    assert tip_amount(1234,15)==186\n    assert tip_amount(1,10)==1\n    assert tip_amount(100,0)==0\n",
   "entry": "tip_amount"
  },
@@ -93,7 +93,7 @@
  {
   "id": "ct014",
   "skill": "code",
-  "prompt": "The Gym monthly membership is $39 (3900 cents). A member who joins on day `day` of a month with `days_in_month` days pays for days day..days_in_month inclusive, i.e. n = days_in_month-day+1 days. Write membership_proration(day, days_in_month) returning the charge in cents, 3900*n/days_in_month rounded half up to a whole cent (integer arithmetic: (3900*n*2+days_in_month)//(2*days_in_month)). Put the function in solution.py.",
+  "prompt": "The Motel monthly membership is $39 (3900 cents). A member who joins on day `day` of a month with `days_in_month` days pays for days day..days_in_month inclusive, i.e. n = days_in_month-day+1 days. Write membership_proration(day, days_in_month) returning the charge in cents, 3900*n/days_in_month rounded half up to a whole cent (integer arithmetic: (3900*n*2+days_in_month)//(2*days_in_month)). Put the function in solution.py.",
   "tests": "from solution import membership_proration\n\ndef test_a():\n    assert membership_proration(1,30)==3900\n    assert membership_proration(16,30)==1950\n    assert membership_proration(30,30)==130\n    assert membership_proration(11,28)==2507\n    assert membership_proration(29,31)==377\n",
   "entry": "membership_proration"
  },
@@ -233,7 +233,7 @@
  {
   "id": "ct034",
   "skill": "code",
-  "prompt": "Restaurant pizza dough: water is 65 per cent of the flour weight, salt is 2 per cent of the flour weight. Write pizza_dough(flour_g) returning (water_g, salt_g) as floats rounded to 1 decimal. Put the function in solution.py.",
+  "prompt": "Diner pizza dough: water is 65 per cent of the flour weight, salt is 2 per cent of the flour weight. Write pizza_dough(flour_g) returning (water_g, salt_g) as floats rounded to 1 decimal. Put the function in solution.py.",
   "tests": "from solution import pizza_dough\n\ndef test_a():\n    assert pizza_dough(1000)==(650.0,20.0)\n    assert pizza_dough(0)==(0.0,0.0)\n    assert pizza_dough(250)==(162.5,5.0)\n",
   "entry": "pizza_dough"
  },

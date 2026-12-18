@@ -195,31 +195,31 @@
   "id": "wf033",
   "kind": "price",
   "subject": "gym monthly",
-  "fact": "A monthly Gym membership costs $39 and an annual membership costs $390."
+  "fact": "A monthly Motel membership costs $39 and an annual membership costs $390."
  },
  {
   "id": "wf034",
   "kind": "price",
   "subject": "day pass",
-  "fact": "A Gym day pass costs $12."
+  "fact": "A Motel day pass costs $12."
  },
  {
   "id": "wf035",
   "kind": "price",
   "subject": "personal training",
-  "fact": "A personal training session at the Gym costs $55."
+  "fact": "A personal training session at the Motel costs $55."
  },
  {
   "id": "wf036",
   "kind": "price",
   "subject": "swim lesson",
-  "fact": "A child swim lesson at the Gym costs $20."
+  "fact": "A child swim lesson at the Motel costs $20."
  },
  {
   "id": "wf037",
   "kind": "price",
   "subject": "towel",
-  "fact": "A towel rental at the Gym costs $2."
+  "fact": "A towel rental at the Motel costs $2."
  },
  {
   "id": "wf038",
@@ -273,43 +273,43 @@
   "id": "wf046",
   "kind": "price",
   "subject": "burger",
-  "fact": "A burger costs $14 at the Restaurant."
+  "fact": "A burger costs $14 at the Diner."
  },
  {
   "id": "wf047",
   "kind": "price",
   "subject": "pizza",
-  "fact": "A margherita pizza costs $15 at the Restaurant."
+  "fact": "A margherita pizza costs $15 at the Diner."
  },
  {
   "id": "wf048",
   "kind": "price",
   "subject": "pasta",
-  "fact": "Pasta costs $16 at the Restaurant."
+  "fact": "Pasta costs $16 at the Diner."
  },
  {
   "id": "wf049",
   "kind": "price",
   "subject": "steak",
-  "fact": "A steak costs $29 at the Restaurant."
+  "fact": "A steak costs $29 at the Diner."
  },
  {
   "id": "wf050",
   "kind": "price",
   "subject": "house salad",
-  "fact": "A house salad costs $9 at the Restaurant."
+  "fact": "A house salad costs $9 at the Diner."
  },
  {
   "id": "wf051",
   "kind": "price",
   "subject": "soda and beer",
-  "fact": "A soda costs $3 and a beer costs $6 at the Restaurant."
+  "fact": "A soda costs $3 and a beer costs $6 at the Diner."
  },
  {
   "id": "wf052",
   "kind": "price",
   "subject": "dessert",
-  "fact": "A dessert costs $8 and a kids' meal costs $7 at the Restaurant."
+  "fact": "A dessert costs $8 and a kids' meal costs $7 at the Diner."
  },
  {
   "id": "wf053",
@@ -579,7 +579,7 @@
   "id": "wf097",
   "kind": "fact",
   "subject": "gym opening",
-  "fact": "The Gym opened in 2005 and has a 25-metre pool and 40 machines."
+  "fact": "The Motel opened in 2005 and has a 25-metre pool and 40 machines."
  },
  {
   "id": "wf098",
@@ -591,7 +591,7 @@
   "id": "wf099",
   "kind": "fact",
   "subject": "restaurant opening",
-  "fact": "The Restaurant opened in 2001 and has 48 seats."
+  "fact": "The Diner opened in 2001 and has 48 seats."
  },
  {
   "id": "wf100",
@@ -663,7 +663,7 @@
   "id": "wf111",
   "kind": "ownership",
   "subject": "Tim Baker",
-  "fact": "Tim Baker owns the Gym."
+  "fact": "Tim Baker owns the Motel."
  },
  {
   "id": "wf112",
@@ -675,7 +675,7 @@
   "id": "wf113",
   "kind": "ownership",
   "subject": "Paul Henderson",
-  "fact": "Paul Henderson owns the Restaurant."
+  "fact": "Paul Henderson owns the Diner."
  },
  {
   "id": "wf114",
@@ -765,7 +765,7 @@
   "id": "wf128",
   "kind": "family",
   "subject": "Lily Henderson",
-  "fact": "Lily Henderson is Paul Henderson's daughter and works at the Restaurant."
+  "fact": "Lily Henderson is Paul Henderson's daughter and works at the Diner."
  },
  {
   "id": "wf129",
@@ -789,7 +789,7 @@
   "id": "wf132",
   "kind": "distance",
   "subject": "cafe-gym",
-  "fact": "The Caf\u00e9 is about 216 map units from the Gym (centre to centre)."
+  "fact": "The Caf\u00e9 is about 216 map units from the Motel (centre to centre)."
  },
  {
   "id": "wf133",
@@ -819,7 +819,7 @@
   "id": "wf137",
   "kind": "distance",
   "subject": "restaurant-hospital",
-  "fact": "The Restaurant is about 218 map units from the Hospital (centre to centre)."
+  "fact": "The Diner is about 218 map units from the Hospital (centre to centre)."
  },
  {
   "id": "wf138",
@@ -831,7 +831,7 @@
   "id": "wf139",
   "kind": "distance",
   "subject": "gym-school",
-  "fact": "The Gym is about 250 map units from the School (centre to centre)."
+  "fact": "The Motel is about 250 map units from the School (centre to centre)."
  },
  {
   "id": "wf140",
