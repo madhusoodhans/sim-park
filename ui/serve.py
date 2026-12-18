@@ -43,10 +43,35 @@ button{margin-top:12px;width:100%;padding:10px;border:0;border-radius:8px;backgr
 HOP = {"connection", "keep-alive", "transfer-encoding", "content-length", "content-encoding", "host", "upgrade"}
 
 
+QUIET = {"api/player/move", "api/player/near"}  # sent every few seconds while walking: not logged
+
+
+def log_action(req, rest, body):
+    if req.method != "POST" or rest in QUIET:
+        return
+    rec = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "event": "action", "visitor": req.cookies.get("simpark_vid", "")[:12],
+           "ip": client_ip(req), "action": rest}
+    try:
+        b = json.loads(body or b"{}")
+        if isinstance(b, dict):
+            if "npc" in b: rec["npc"] = str(b["npc"])[:40]
+            if "text" in b: rec["text"] = str(b["text"])[:300]
+            if rest == "api/control": rec["control"] = {k: v for k, v in b.items()}
+    except Exception:
+        pass
+    try:
+        with open(VISITS, "a") as f:
+            f.write(json.dumps(rec, default=str) + "\n")
+    except OSError:
+        pass
+
+
 async def proxy(req: web.Request):
     base = UP[req.match_info["svc"]]
     url = f"{base}/{req.match_info['rest']}"
     body = await req.read() if req.can_read_body else None
+    if req.match_info["svc"] == "w":
+        log_action(req, req.match_info["rest"], body)
     hdrs = {k: v for k, v in req.headers.items() if k.lower() not in HOP}
     sess: aiohttp.ClientSession = req.app["sess"]
     try:

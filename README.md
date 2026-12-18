@@ -42,6 +42,8 @@ Open http://127.0.0.1:8687 and enter the key from `ui/.access-key`. From a lapto
 
 `./down.sh` stops everything Sim Park started (`KEEP_GPU=1 ./down.sh` keeps the models loaded). `scripts/smoke.sh` checks every service and sends one request through the whole path.
 
+`ui/serve.py` logs logins, page visits and visitor actions (chats, controls, mysteries; not walking) to `data/visits.jsonl`. `python3 scripts/visitors.py [--since 2026-12-17] [--actions]` summarises them per visitor.
+
 Starting by hand, in this order (`up.sh` does exactly this):
 
 ```bash
@@ -83,7 +85,7 @@ Rules: decode median of 50 tok/s or more per NPC, TTFT p95 of 3 s or less, no pr
 | Path | What |
 |---|---|
 | `up.sh`, `down.sh` | Start and stop everything |
-| `scripts/` | `setup.sh`, `download_models.sh`, `smoke.sh`, `status.py`, `gpu_stress.py` |
+| `scripts/` | `setup.sh`, `download_models.sh`, `smoke.sh`, `status.py`, `visitors.py`, `gpu_stress.py` |
 | `deploy/` | GPU containers (`serve_qwen4.sh`, `serve_pico_gpu.sh`), the pico server image (`vela3/`) |
 | `router/` | `config.base.yaml` + `make_town_recipes.py` -> `config.yaml`; `up.sh` |
 | `town/` | Engine, MCP tools, director, judge, grading, mysteries, Hermes home and profile generators |
