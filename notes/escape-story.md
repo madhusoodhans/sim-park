@@ -1,5 +1,30 @@
 # Escape Sim Park: story bible
 
+## Difficulty: Easy (what v1.0 builds first)
+Easy is the only mode in Phase 1. Everything in sections 1-12 below that is not listed here is **Medium / Hard (later)**.
+
+**Easy keeps**
+- The premise, the 1987 backstory, the cast, the places (Motel, Diner, projector room, looping roads) and the opening.
+- One loop = 8 real minutes (06:00-24:00); the clock always runs, Esc pause stops it.
+- 5 keys in **fixed** places (Library, Bank, Tech Office, Hospital, Police Station), each one conversation-driven quest with the key holder and helpers from section 4.
+- Earned keys persist across loops. A loop ending only starts the next day: there is **no loop limit and no fail ending** in Easy.
+- Villains lie and mislead **in conversation** (Gideon says the records were lost, Dolly brags, Pip gives wrong directions, Marguerite asks you to stay). One simple mischief each, no stealing.
+- D3 decisions: did the player earn this key (one question per key), and the finale check "all five keys?".
+- One ending: run the reel at the Theatre with all 5 keys -> escape. Short end screen.
+- Top bar: Day N, loop clock, keys 0/5, objective.
+
+**Medium / Hard (later, not in Phase 1)**
+- Key and clue spots shuffle each loop; fake keys from Dolly; Pip steals a carried key.
+- Suspicion meter; loop-aware memories across loops (George, Olivia, Walter).
+- "Free the town" true ending, "Stay" ending, loop limit.
+- Side cases from the 5 old mysteries; hidden epilogue.
+- Helpers who stay loop-aware.
+
+The 5 open questions in section 12 are for Medium / Hard; Easy does not need them.
+
+---
+
+
 ## 1. Pitch and tone
 Your car dies in Sim Park, a tidy modern suburb. You wake at the Motel and it is the same day again. Every road bends back to the "Welcome to Sim Park" sign. Collect five keys, carry them to the old projector in the Theatre and run the reel that ends the day, while the Stay Committee (residents who like the loop) lie, steal and sell you fakes. Every resident is an AI agent with memory, so you can talk your way through the whole game.
 
