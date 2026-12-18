@@ -416,11 +416,23 @@ function WalkInner() {
     player: () => S.player, npcPos: () => S.npc, paused: () => S.paused, chatId, nameOf: (id) => String(nmap.get(id)?.name ?? id), events, seenAt,
     onApproach: (name) => { setToast(`${first(name)} walks up to you. Press Space to answer`); setTimeout(() => setToast(null), 7000); },
   });
+  const held = useRef(new Map<string, { place: string; sp: Spot }>());
   const targets = useMemo(() => {
     const by = new Map<string, string[]>();
     for (const n of active) (by.get(n.place) ?? by.set(n.place, []).get(n.place)!).push(n.id);
     const t = new Map<string, Spot>();
-    for (const [pid, ids] of by) for (const [id, sp] of layoutPlace(pid, ids)) t.set(id, sp);
+    // people already standing at a place keep their spot when someone arrives or leaves (the whole crowd must not reshuffle)
+    const prev = held.current, next = new Map<string, { place: string; sp: Spot }>();
+    for (const [pid, ids] of by) {
+      const lay = layoutPlace(pid, ids), kept = ids.filter((id) => prev.get(id)?.place === pid);
+      for (const id of ids) {
+        let sp = lay.get(id)!;
+        if (kept.includes(id)) sp = prev.get(id)!.sp;
+        else if (kept.some((k) => Math.hypot(prev.get(k)!.sp.x - sp.x, prev.get(k)!.sp.z - sp.z) < 1.1)) sp = { ...sp, x: sp.x + 1.3 };   // do not stack on someone who stayed
+        t.set(id, sp); next.set(id, { place: pid, sp });
+      }
+    }
+    held.current = next;
     if (talk.spot && t.has(talk.spot.id)) t.set(talk.spot.id, { x: talk.spot.x, z: talk.spot.z, fx: talk.spot.fx, fz: talk.spot.fz });
     return t;
   }, [active, talk.spot?.id, talk.spot?.x, talk.spot?.z]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -529,7 +541,7 @@ function WalkInner() {
     const read = () => {
       const s2 = `${G.status}|${G.paused}|${G.hour == null ? "" : Math.round(G.hour * 4)}|${(G.game?.keys ?? []).map((k: J) => k.status).join(",")}`;
       if (S.paused !== G.paused) { S.paused = G.paused; S.keys.clear(); }
-      if (s2 !== sig) { sig = s2; S.keys.clear(); setGTick((t) => t + 1); if (G.status === "title" || G.status === "intro" || G.status === "won") setChatId(null); }
+      if (s2 !== sig) { sig = s2; setGTick((t) => t + 1); if (G.status === "title" || G.status === "intro" || G.status === "won") setChatId(null); }
     };
     read();
     const off = [on(EV.pause, (d) => { S.paused = !!d.paused; S.keys.clear(); setGTick((t) => t + 1); }), on(EV.state, read)];

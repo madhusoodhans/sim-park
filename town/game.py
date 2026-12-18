@@ -76,6 +76,25 @@ def _elapsed(st):
     return st["acc"] + ((time.time() - st["run_ts"]) if st["status"] == "playing" and st["run_ts"] else 0.0)
 
 
+IDLE_S = 90.0          # no request from the player's browser for this long: the clock stops (closed or frozen tab)
+_seen = {}             # player -> time.time() of the last request from that browser
+
+
+def touch(player):
+    _seen[player] = time.time()
+
+
+def _idle_pause(st, player):
+    """A playing game whose browser went silent is paused at its last sign of life, so the loop never rolls days nobody is playing."""
+    if st["status"] != "playing" or not st.get("run_ts"):
+        return False
+    last = _seen.setdefault(player, time.time())   # engine restart: give the browser a fresh grace period
+    if time.time() - last <= IDLE_S:
+        return False
+    st.update(acc=st["acc"] + max(0.0, last - st["run_ts"]), run_ts=None, status="paused")
+    return True
+
+
 def _roll(st):
     """Lazy loop rollover. Returns True when state changed."""
     if st["status"] != "playing":
@@ -141,7 +160,7 @@ def view(st, player):
 
 def get(w, player, persist=True):
     st = load(w, player)
-    if st["_exists"] and _roll(st) and persist:
+    if st["_exists"] and persist and (_idle_pause(st, player) or _roll(st)):
         save(w, player, st)
     return st
 

@@ -136,6 +136,7 @@ export function resolve(x: number, z: number, nx: number, nz: number, r = 0.4): 
 
 /** NPC route along the sidewalks: to the nearest street, along it, then off to the target */
 export function route(a: { x: number; z: number }, b: { x: number; z: number }): { x: number; z: number }[] {
+  if (Math.hypot(a.x - b.x, a.z - b.z) < 6 && Math.abs(a.z) < 8 && Math.abs(b.z) < 8) return [{ x: b.x, z: b.z }];   // a short shuffle in the same crowd: walk straight, no detour to the pavement line
   const side = (p: { z: number }, q: { z: number }) => (Math.abs(p.z) > 6 ? Math.sign(p.z) : Math.abs(q.z) > 6 ? Math.sign(q.z) : 1) * 5.6;
   const chain = (p: { x: number; z: number }, other: { z: number }): { x: number; z: number }[] => {
     const sz = side(p, other);

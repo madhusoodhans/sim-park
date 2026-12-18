@@ -13,6 +13,8 @@ async def cors(request, handler):
     if request.method == "OPTIONS":
         resp = web.Response()
     else:
+        if request.path.startswith(("/api/game", "/api/player")):
+            game.touch(game.clean_player(request.headers.get("X-Player")))   # sign of life from that player's browser
         try:
             resp = await handler(request)
         except web.HTTPException as e:

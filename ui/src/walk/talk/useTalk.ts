@@ -130,7 +130,8 @@ export function useTalk(env: TalkEnv) {
   const bubbles = new Map<string, { text: string; key: string; ms: number }>();
   if (bubble) bubbles.set(bubble.npc, { text: bubble.text, key: bubble.key, ms: bubble.ms });
   if (appr && appr.phase === "here" && apprBubble && e.current.chatId !== appr.npc) bubbles.set(appr.npc, { text: appr.line, key: appr.id, ms: 14000 });
-  const spot: (Spot & { id: string }) | null = appr && appr.phase === "coming" && appr.spot ? { id: appr.npc, ...appr.spot } : null;
+  // the NPC keeps its spot while it waits for an answer too ("here"); only "leaving" sends it home
+  const spot: (Spot & { id: string }) | null = appr && (appr.phase === "coming" || appr.phase === "here") && appr.spot ? { id: appr.npc, ...appr.spot } : null;
   const sig = Array.from(bubbles.entries()).map(([k, b]) => k + b.key).join("|");
   return { bubbles, sig, over, spot, approaching: appr && appr.phase !== "leaving" ? appr.npc : null };
 }

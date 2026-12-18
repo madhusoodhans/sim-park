@@ -85,6 +85,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (e.text) toast(e.text, e.kind === "key_earned" || e.kind === "won" ? "good" : "info");
     }
     if (first.current) { first.current = false; if (g.status === "paused") setMenuS("pause"); }
+    else if (g.status === "paused" && prev?.status === "playing" && menuRef.current === null) setMenuS("pause");   // the server paused it (idle): show the menu
     if (g.status !== "paused" && g.status !== "playing" && menuRef.current === "pause") setMenuS(null);
     if (!prev || prev.status !== g.status || prev.keys_earned !== g.keys_earned || prev.day !== g.day || prev.objective !== g.objective) emit(EV.state);
   }, [toast]);
@@ -184,6 +185,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     window.addEventListener("hashchange", h); window.addEventListener("go-tab", g);
     return () => { window.removeEventListener("hashchange", h); window.removeEventListener("go-tab", g); };
   }, []);
+
+  // leaving the tab or window pauses the game (the loop clock only runs while the player is in it); the pause menu is waiting on return
+  useEffect(() => {
+    const away = () => { if (gameRef.current?.status === "playing") openPause(); };
+    const vis = () => { if (document.hidden) away(); };
+    document.addEventListener("visibilitychange", vis); window.addEventListener("blur", away); window.addEventListener("pagehide", away);
+    return () => { document.removeEventListener("visibilitychange", vis); window.removeEventListener("blur", away); window.removeEventListener("pagehide", away); };
+  }, [openPause]);
 
   // Esc: toggles the pause menu unless a text field is focused
   useEffect(() => {
