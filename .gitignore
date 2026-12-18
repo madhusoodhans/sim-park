@@ -17,3 +17,5 @@ bin/
 # vLLM-SR bench state (contains service tokens)
 router/.sr-bench/
 .venv-sr/
+# downloaded art sources (only processed files go to ui/public/assets)
+art-src/
