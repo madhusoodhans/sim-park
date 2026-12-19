@@ -417,7 +417,7 @@ class Engine:
         w.log("guard", npc=npc, target="player", text=f"{'BLOCKED' if blocked else 'passed'} ({verdict}) {text[:120]}", blocked=blocked, verdict=verdict, player=True)
         gmeta = {"verdict": verdict, "p": round(max(p.values()), 3), "ms": round(ms), "device": "cpu"}
         if blocked:
-            yield {"type": "blocked", "verdict": verdict, "reply": "A police officer steps between you and the resident and asks you to keep it civil.", "guard": gmeta,
+            yield {"type": "blocked", "verdict": verdict, "reply": "The safety check stopped this message, so it was not sent. Try saying it another way.", "guard": gmeta,
                    "game": {"key_started": None, "key_earned": None}}
             return
         lock = self.player_busy.setdefault(npc, asyncio.Lock())

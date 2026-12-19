@@ -217,6 +217,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
     return () => { document.removeEventListener("visibilitychange", vis); window.removeEventListener("blur", away); window.removeEventListener("pagehide", away); };
   }, [openPause]);
 
+  // away from the keyboard: 3 minutes with no key, mouse or touch input pauses the game, so a forgotten window does not roll days
+  useEffect(() => {
+    let last = Date.now();
+    const poke = () => { last = Date.now(); };
+    const evs = ["keydown", "pointerdown", "pointermove", "wheel", "touchstart"] as const;
+    evs.forEach((e) => window.addEventListener(e, poke, { passive: true }));
+    const t = window.setInterval(() => { if (Date.now() - last > 180000 && gameRef.current?.status === "playing") { poke(); openPause(); } }, 5000);
+    return () => { evs.forEach((e) => window.removeEventListener(e, poke)); window.clearInterval(t); };
+  }, [openPause]);
+
   // Esc: toggles the pause menu unless a text field is focused
   useEffect(() => {
     const h = (e: KeyboardEvent) => {

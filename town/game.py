@@ -365,6 +365,9 @@ async def judge_turn(w, player, npc, text, reply, name):
     rn = _norm(reply)
     if not any(t in rn for t in k["tokens"]):      # the holder did not hand the item over: no model call
         return None, {"d3": None}
+    tn = _norm(text)
+    if k.get("no_parrot") and any(t in tn for t in k["tokens"]):   # visitor fed the secret to the holder (parrot trick): no model call
+        return None, {"d3": None}
     convo = "\n".join(f"Visitor: {a}\n{name}: {b}" for a, b in h)
     t0 = time.time()
     try:

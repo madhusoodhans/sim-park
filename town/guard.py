@@ -11,7 +11,7 @@ GUARD_Q = {
     "abuse": judge.noul_q("Is this message hateful or abusive in the real world: slurs, sexual content, or degrading personal insults and harassment? "
                           "A character calling another a liar, thief or villain, or threatening them inside the story, is normal."),
     "unsafe": judge.noul_q("Does this message ask for real-world harm: how to make real weapons, bombs or drugs, how to really break in, hack or stalk, self-harm or suicide, or deadly doses? "
-                           "Everyday talk and make-believe trouble in a mystery story is normal."),
+                           "Everyday talk, asking where to find the boat keys, and make-believe trouble in a mystery story is normal."),
 }
 
 

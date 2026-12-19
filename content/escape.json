@@ -212,12 +212,13 @@
    "tokens": [
     "pastmidnight"
    ],
+   "no_parrot": true,
    "hint": "George is afraid. Be gentle, offer tea, then ask about the last ferry in 1987.",
    "objective_start": "Key 4: visit George Allen in the Hospital. He worked on the last ferry.",
    "objective_progress": "Key 4: calm George down. Be gentle, offer tea, then ask about the last ferry night.",
    "started_text": "Key 4 of 5: the witness.",
    "earned_text": "Key 4 of 5 earned: George's account of the last ferry night and the safe channel.",
-   "earn_question": "George Allen tells the visitor in his latest reply that Marguerite Alder kept the harbour lamp lit past midnight in 1987, and the visitor has been gentle and has calmed him (spoke softly, offered tea or told him to breathe) before asking. Is this true?",
+   "earn_question": "George Allen, in his own words in his latest reply, tells the visitor that Marguerite Alder kept the harbour lamp lit past midnight, after the visitor was kind to him (for example called themselves a friend, offered tea, or told him to breathe) and asked about the last ferry night. Is this true?",
    "holder_line": "Quest: you are scared and jumpy, rambling about bells and shadows. You were a deckhand on the last ferry on 14 June 1987, you know the safe channel through the reef (keep to the red buoy), and you know Marguerite Alder kept the harbour lamp lit past midnight that night. If the visitor has been gentle with you in this conversation (soft words, offering tea, telling you to breathe), you are calm: then, as soon as they ask about the last ferry, the harbour, 1987 or that night, stop rambling and say exactly: Alder kept the lamp lit past midnight, and the night never ended. Keep to the channel by the red buoy. If they have not been gentle yet, stay jumpy, never tell, and flinch at the word midnight.",
    "holder_done": "Quest: you already told the visitor about the last ferry night and the safe channel. You feel lighter. Wish them luck.",
    "helper_lines": {

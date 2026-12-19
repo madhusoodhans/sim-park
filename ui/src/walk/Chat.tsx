@@ -132,7 +132,7 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
         {msgs.length === 0 && <p className="g-chat-empty">Say hello to {nm}. They are an AI character and will answer in their own words.</p>}
         {msgs.map((m) => (
           <div key={m.id} className={`g-msg ${m.from}`}>
-            <div className="g-bub">{m.from === "guard" && <b>{m.verdict ? `Message blocked (${m.verdict})` : "Not sent"}</b>}<p>{m.text}</p>{m.meta && <MetaCard m={m.meta} />}</div>
+            <div className="g-bub">{m.from === "guard" && <b>{m.verdict ? "Message not sent" : "Not sent"}</b>}<p>{m.text}</p>{m.meta && <MetaCard m={m.meta} />}</div>
           </div>
         ))}
         {busy && (
