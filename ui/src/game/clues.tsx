@@ -4,6 +4,7 @@ import { placeName } from "../names";
 import type { J } from "../api";
 import { Btn, Modal } from "./ui/kit";
 import { useGame } from "./state";
+import { hasInspect } from "../walk/island/inspect";
 
 export interface Clue { id: string; key: string; place: string; at?: [number, number] | null; offset?: [number, number]; kind: string; title: string; text: string; hint?: string }
 const KIND: Record<string, string> = { number: "Number clue", word: "Word clue", sequence: "Sequence clue", cipher: "Cipher clue", board: "Board", note: "Note", carving: "Carving", sticky: "Sticky note", chalk: "Chalk sign", rocks: "Painted rocks", chart: "Chart", scratch: "Scratched message" };
@@ -27,7 +28,7 @@ export const CLUE_BY_KEY: Record<string, string> = { reel: "clue_reg", deposit: 
 export function useClues(): Clue[] {
   const { content, game } = useGame();
   return useMemo(() => {
-    const srv: J[] = (Array.isArray(game?.clue_defs) && game!.clue_defs) || (Array.isArray(content.clues) && content.clues) || [];
+    const srv: J[] = (Array.isArray(game?.clues_all) && game!.clues_all.length && game!.clues_all) || (Array.isArray(game?.clue_defs) && game!.clue_defs) || (Array.isArray(content.clues) && content.clues) || [];
     const old = new Map<string, Clue>(FALLBACK_CLUES.map((c) => [c.id, c]));
     if (!srv.length) return [...old.values()];
     // the server's list is the truth (phase 5 has boards and scattered clues); the built-in ones only fill in a missing hint
@@ -47,11 +48,12 @@ function Body({ c }: { c: Clue }) {
   );
 }
 
+/** the text view of a clue: used by the notebook, and as the fallback when a clue object has no inspect pose (E normally flies the camera in: game/Inspect.tsx) */
 export function ClueCard() {
   const { clueCard, openClue } = useGame();
   const clues = useClues();
   const c = clues.find((x) => x.id === clueCard);
-  if (!clueCard) return null;
+  if (!clueCard || hasInspect(clueCard)) return null;
   const close = () => openClue(null);
   return (
     <Modal wide label="Clue" className="g-clue" onClose={close}>

@@ -270,11 +270,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // bus: G and game-pause
   const overlayUp = status !== "playing" || menu !== null || hood !== null || overlay !== null || clueCard !== null || arriving || moment !== null || resetCard !== null;
   useEffect(() => {
-    G.status = status; G.game = game; G.paused = overlayUp;
+    G.status = status; G.game = game; G.paused = overlayUp; G.clueSeen = new Set(seenClues);
     G.hour = game && (status === "playing" || status === "paused") ? (game.clock?.hour ?? null) : status === "title" || status === "intro" ? 8.5 : status === "won" ? 18.3 : null;   // won: late sun over the sea for the boat finale   // title and cold open: a bright morning
     document.documentElement.dataset.gstatus = status;
     emit(EV.state);
-  }, [status, game, overlayUp]);
+  }, [status, game, overlayUp, seenClues]);
   useEffect(() => { if (status !== "playing" && status !== "paused") { setOverlayS(null); setClueCard(null); } }, [status]);
   useEffect(() => { emit(EV.pause, { paused: overlayUp }); }, [overlayUp]);
 

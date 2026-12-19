@@ -11,6 +11,8 @@ import { useCopy } from "./copy";
 import { useGame } from "./state";
 import { Btn, KeyIcon, Modal } from "./ui/kit";
 import { clueKeyN, useClues } from "./clues";
+import { CLUE_SPOTS } from "../walk/island/clues";
+import { hasInspect } from "../walk/island/inspect";
 import { earnedCount } from "./keys";
 import "./hud.css";
 
@@ -157,8 +159,7 @@ function MapCanvas({ size, big, label }: { size: number; big?: boolean; label?: 
       ctx.lineCap = "round"; ctx.strokeStyle = "#f6ecc8"; ctx.lineWidth = Math.max(2, 3.2 * sc * 1.2);
       for (const [x1, z1, x2, z2] of roads()) { const [a, c] = S(x1, z1), [d, e] = S(x2, z2); ctx.beginPath(); ctx.moveTo(a, c); ctx.lineTo(d, e); ctx.stroke(); }
       const { game: g, target, clues: cl } = live.current;
-      const ck = currentKey(g);
-      const holders = new Map<string, string>(); for (const kk of (g?.keys ?? []) as J[]) holders.set(kk.place, kk.status);
+            const holders = new Map<string, string>(); for (const kk of (g?.keys ?? []) as J[]) holders.set(kk.place, kk.status);
       const ids = [...new Set([...holders.keys(), ...(target ? [target] : [])])];
       ctx.font = `800 ${Math.round(11 * k)}px Nunito Variable, system-ui, sans-serif`; ctx.textAlign = "center";
       for (const id of ids) {
@@ -167,15 +168,28 @@ function MapCanvas({ size, big, label }: { size: number; big?: boolean; label?: 
         if (st === "earned") { ctx.fillStyle = "#52d68a"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, R * .92, 0, 7); ctx.fill(); ctx.stroke(); }
         else if (st) { ctx.fillStyle = st === "locked" ? "#9bb0b6" : st === "in_progress" ? "#fff0a8" : "#ffc938"; ctx.strokeStyle = "#5a3b00"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, R, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#5a3b00"; ctx.beginPath(); ctx.arc(sx, sy, R * .32, 0, 7); ctx.fill(); }
       }
-      // clue pins: the "!" for each clue of the current key that is not read yet
-      if (ck) {
-        const ckn = ck.n as number;
+      // clue pins: every clue of this player's island (real and decoy alike, whatever the current key): "!" not read yet, a tick once read
+      {
+        // small pins, nudged apart where several clues sit close together so each stays visible
+        const pins: { x: number; y: number; read: boolean }[] = [];
         for (const c of cl) {
-          if (clueKeyN(c, g?.keys) !== ckn || live.current.seen.includes(c.id)) continue;
-          const an = anchor(c.place), pos = c.at ? { x: c.at[0], z: c.at[1] } : an ? { x: an.x + (c.offset?.[0] ?? 0), z: an.z + (c.offset?.[1] ?? 0) } : null;
+          const sp = CLUE_SPOTS.find((q) => q.id === c.id), an = anchor(c.place);   // the spot the object registered, else its data position
+          const pos = sp ? { x: sp.x, z: sp.z } : c.at ? { x: c.at[0], z: c.at[1] } : an ? { x: an.x + (c.offset?.[0] ?? 0), z: an.z + (c.offset?.[1] ?? 0) } : null;
           if (!pos) continue;
-          const [sx, sy] = S(pos.x, pos.z); ctx.fillStyle = "#34d6c0"; ctx.strokeStyle = "#04312b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, 6.5 * k, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#04312b"; ctx.fillText("!", sx, sy + 4 * k);
+          const [sx, sy] = S(pos.x, pos.z); pins.push({ x: sx, y: sy, read: live.current.seen.includes(c.id) });
         }
+        const rr = (big ? 4.6 : 3.6) * (big ? k / 1.6 : 1), minD = rr * 2 + 1.5;
+        for (let it = 0; it < 8; it++) for (let a = 0; a < pins.length; a++) for (let b = a + 1; b < pins.length; b++) {
+          const P = pins[a], Q = pins[b], dx = Q.x - P.x, dy = Q.y - P.y, d = Math.hypot(dx, dy) || 0.01;
+          if (d < minD) { const m = (minD - d) / 2, ux = dx / d, uy = dy / d; P.x -= ux * m; P.y -= uy * m; Q.x += ux * m; Q.y += uy * m; }
+        }
+        const f0 = ctx.font; ctx.font = `800 ${Math.round(rr * 1.5)}px Nunito, sans-serif`;
+        for (const p of pins) {
+          ctx.lineWidth = 1.5;
+          if (p.read) { ctx.fillStyle = "#8fd9a8"; ctx.strokeStyle = "#0e3b22"; ctx.beginPath(); ctx.arc(p.x, p.y, rr * 0.85, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#0e3b22"; ctx.fillText("✓", p.x, p.y + rr * 0.5); }
+          else { ctx.fillStyle = "#34d6c0"; ctx.strokeStyle = "#04312b"; ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#04312b"; ctx.fillText("!", p.x, p.y + rr * 0.52); }
+        }
+        ctx.font = f0;
       }
       { const bt = boat(), [sx, sy] = S(bt.x, bt.z); ctx.save(); ctx.translate(sx, sy); ctx.scale(k, k); ctx.fillStyle = "#fff3d4"; ctx.strokeStyle = "#08202b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-7, -1); ctx.lineTo(7, -1); ctx.lineTo(4, 5); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(0, -9); ctx.lineTo(5, -3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
       if (target) {
@@ -213,7 +227,7 @@ function MapCanvas({ size, big, label }: { size: number; big?: boolean; label?: 
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
   }, [size, big, label]);
-  return <canvas ref={ref} style={{ width: size, height: size }} role="img" aria-label="Map of the island. The white arrow is you, the gold ring is where to go next, the teal ! is the clue to look for." />;
+  return <canvas ref={ref} style={{ width: size, height: size }} role="img" aria-label="Map of the island. The white arrow is you, the gold ring is where to go next, the teal ! is a clue not read yet and the green tick one you read." />;
 }
 
 export function Minimap() {
@@ -236,7 +250,7 @@ export function MapOverlay() {
       <div className="g-bigmap-in">
         <MapCanvas size={sz} big label />
         <ul className="g-legend-list">
-          <li><i className="y" />Key holder</li><li><i className="g" />Key earned</li><li><i className="t">!</i>Clue to find</li><li><i className="w" />You</li>
+          <li><i className="y" />Key holder</li><li><i className="g" />Key earned</li><li><i className="t">!</i>Clue (not read yet)</li><li><i className="r">✓</i>Clue (read)</li><li><i className="w" />You</li>
         </ul>
       </div>
       <div className="g-actions"><Btn onClick={() => setOverlay(null)}>Close (M)</Btn></div>
@@ -435,10 +449,11 @@ export function Toasts() {
 }
 
 export function Hud() {
-  const { arriving } = useGame();
+  const { arriving, clueCard } = useGame();
+  const inspecting = !!clueCard && hasInspect(clueCard);   // the inspect view hides the HUD
   return (
     <>
-      <div className="g-root g-hud" hidden={arriving}>
+      <div className="g-root g-hud" hidden={arriving || inspecting}>
         <TopBar />
         <Objective />
         <Minimap />

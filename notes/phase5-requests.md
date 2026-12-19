@@ -30,3 +30,19 @@ None. (Key box on the boat dropped: the sunset rule changed, no pocket/key box.)
 
 ## Update from W (final spots)
 Some spots moved after screenshots (props in the way). W now **uses its own spots for every known kind and ignores content `at`** for them, so nothing breaks if the numbers differ. Final spots: note_library [22.4,-0.8]; carving_palm [14.2,11.6]; carving_crate [-11.6,40.8]; sticky_office [46.3,-6.31] (W added a door to the Tech Office); chalk_school [13.2,-24.8]; rocks_beach [-12.8,49.6]; chart_harbour [-14.78,36.0]; scratch_lighthouse [67.0,-24.8]. Please update `at` in content to these (cosmetic).
+
+## Phase 5b: decoy clues (from B)
+`/api/game` now returns `clues_all` (14 real + this player's 6 decoys, full objects `{id,kind,place,at,offset,title,text,key?}`; decoys have no `key`) and `clues_seen`. Render `clues_all`, not the static list. `POST /api/game/clue {id}` accepts decoy ids too. Spots are absolute [x,z] checked with onLand() (all on land, >=1.9 m from buildings unless on a wall), beside roads. Decoy ids start `decoy_` but carry no flag; treat like real clues.
+
+| id | kind | place | at [x,z] | text |
+|---|---|---|---|---|
+| decoy_note_paint | note | hill | [32.2, -14.2] | Bring the blue paint back to Joshua. - M. |
+| decoy_carving_jk | carving | green | [-56.0, 7.0] | J + K / 1979 (palm trunk, west end of the main street, south side) |
+| decoy_carving_nets | carving | harbour | [-10.5, 33.0] | NETS - 12 FATHOM (crate by the harbour lane, east face; real crate is at [-11.6,40.8]) |
+| decoy_chart_tide | chart | harbour | [-14.85, 33.0] | Tide tables: high water 07:40 (on the Harbour building wall, same wall as the real chart at z=36; 3 m south of it, check the wall is that long) |
+| decoy_rocks_green | rocks | green | [26.0, 19.8] | Painted pebbles, colours blue, yellow, green (by the green path) |
+| decoy_sticky_cat | sticky | west | [-41.5, 20.0] | Lost cat: answers to Biscuit (post by the west lane) |
+| decoy_chalk_market | chalk | terrace | [-24.0, -24.2] | Fish market moved to Tuesdays (A-frame on the terrace lane) |
+| decoy_scratch_bench | scratch | green | [10.0, 14.6] | Mind the third plank (bench on the green path; scratch is drawn on whatever object W gives it) |
+| decoy_note_jam | note | east | [45.5, 22.0] | Jam sale Saturday on the green. - Mrs Pim (flat on the east lane) |
+| decoy_chalk_cafe | chalk | cafe | [-40.5, -1.4] | Chowder of the day: clam (A-frame by the cafe, street side) |

@@ -48,3 +48,4 @@ export function surfaceAt(x: number, z: number): Surface {
   if (coastSD(x, z) > -7) return "sand";
   return "grass";
 }
+if (typeof window !== "undefined") (window as unknown as Record<string, unknown>).__clueSpots = () => CLUE_SPOTS.map((c) => ({ id: c.id, x: +c.x.toFixed(2), z: +c.z.toFixed(2) }));   // test hook: where each clue is read from

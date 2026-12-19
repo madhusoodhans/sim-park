@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { standY } from "../world";
-import { DEFAULT_AT } from "./clues";
+import { DEFAULT_AT, FALLBACK_CLUES } from "./clues";
+import { poseOf, useInspectPose } from "./inspect";
 import type { ClueDef } from "./clues";
 import { Beacon, COLS, Parts, fit, frameMat, mkCanvas, toTex, useSpot } from "./clueKit";
 
@@ -13,10 +14,12 @@ const HAND = '"Segoe Script","Bradley Hand","Comic Sans MS","Comic Neue",cursive
 const rnd = (seed: number) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const hash = (s: string) => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const mat = (map: THREE.Texture, extra: Partial<THREE.MeshBasicMaterialParameters> = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, ...extra });
+const REAL = new Set(FALLBACK_CLUES.map((q) => q.id));   // decoys (any other id) are placed by their own `at`
 const isCrate = (c: ClueDef) => /harbou?r|crate|quay|dock/i.test(c.place + " " + c.id);
 
 interface At { x: number; z: number; ry: number }
 function spotOf(c: ClueDef): At | null {
+  if (!REAL.has(c.id) && c.at && c.at.length >= 2) return { x: c.at[0], z: c.at[1], ry: Number((c.at as number[])[2] ?? 0) || 0 };   // a decoy: its own spot, never a real clue's default
   const key = c.kind === "carving" ? (isCrate(c) ? "carving:harbour" : "carving:green") : `${c.kind}:${c.place}`;
   const d = DEFAULT_AT[key] ?? DEFAULT_AT[Object.keys(DEFAULT_AT).find((k) => k.startsWith(c.kind + ":")) ?? ""];
   if (d) return { x: d[0], z: d[1], ry: d[2] };   // W's spots win: they were fitted against the real props (content `at` is only used for kinds W has no default for)
@@ -27,7 +30,7 @@ const ahead = (a: At, d: number): [number, number] => [a.x + Math.sin(a.ry) * d,
 
 /* ---------- note on the road ---------- */
 function drawPaper(c: ClueDef, w: number, h: number, ink: string, font: string, bg = "#f4ecd2"): THREE.CanvasTexture {
-  const [cv, x] = mkCanvas(w, h);
+  const [cv, x] = mkCanvas(w, h, 1.8);
   x.fillStyle = bg; x.fillRect(0, 0, w, h);
   const r = rnd(hash(c.id)); for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(110,80,40,${0.03 + r() * 0.05})`; x.fillRect(r() * w, r() * h, 2 + r() * 6, 2 + r() * 6); }
   x.strokeStyle = "rgba(90,60,30,.3)"; x.lineWidth = 3; x.strokeRect(10, 10, w - 20, h - 20);
@@ -41,6 +44,7 @@ function RoadNote({ c, a }: { c: ClueDef; a: At }) {
   const geo = useMemo(() => { const p = new Parts(); p.box(0.16, 0.07, 0.12, 0.38, 0.03, 0.28, "#8d8a82", [0.2, 0.5, 0.1]); p.box(0.1, 0.05, 0.09, -0.4, 0.02, 0.3, "#7b7871", [0, 0.2, 0.2]); return p.build(); }, []);
   const y = standY(a.x, a.z) + 0.03;
   useSpot(c, ...ahead(a, 0.9));
+  useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0.04, 0], [0, 0.96, 0.28], 1.02, 0.75));
   return (
     <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.02, -0.004, 0.02]}><planeGeometry args={[1.08, 0.84]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} polygonOffset polygonOffsetFactor={-3} /></mesh>
@@ -75,7 +79,7 @@ function crown(seed: number): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 function drawCarving(c: ClueDef, w: number, h: number): THREE.CanvasTexture {
-  const [cv, x] = mkCanvas(w, h);
+  const [cv, x] = mkCanvas(w, h, 1.8);
   const g = x.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * 0.62); g.addColorStop(0, "rgba(214,176,118,.95)"); g.addColorStop(0.8, "rgba(196,154,98,.85)"); g.addColorStop(1, "rgba(180,140,90,0)");
   x.fillStyle = g; x.fillRect(0, 0, w, h);
   x.textAlign = "center"; x.textBaseline = "middle";
@@ -96,6 +100,7 @@ function PalmCarving({ c, a }: { c: ClueDef; a: At }) {
   const crownG = useMemo(() => crown(hash(c.id)), [c.id]);
   const nuts = useMemo(() => { const p = new Parts(); for (const [dx, dz] of [[0.18, 0.1], [-0.12, 0.2], [0.02, -0.2]]) { const s = new THREE.SphereGeometry(0.15, 8, 6); s.translate(dx, 5.3, dz); p.add(s, "#6a5a2a"); } return p.build(); }, []);
   useSpot(c, ...ahead(a, 1.5));
+  useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 1.55, 0], [0, 0.04, 1], 0.6, 0.7));
   return (
     <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]}>
       <group position={[0, 0, -R]}>
@@ -115,7 +120,7 @@ function PalmCarving({ c, a }: { c: ClueDef; a: At }) {
 /* ---------- stencil on a crate ---------- */
 function CrateStencil({ c, a }: { c: ClueDef; a: At }) {
   const tex = useMemo(() => {
-    const [cv, x] = mkCanvas(640, 480); x.fillStyle = "#a07a48"; x.fillRect(0, 0, 640, 480);
+    const [cv, x] = mkCanvas(640, 480, 1.75); x.fillStyle = "#a07a48"; x.fillRect(0, 0, 640, 480);
     const r = rnd(hash(c.id));
     for (let i = 0; i < 4; i++) { x.fillStyle = `rgba(${40 + i * 6},26,10,.55)`; x.fillRect(0, i * 120, 640, 4); }
     for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(60,36,14,${r() * 0.14})`; x.fillRect(r() * 640, r() * 480, 20 + r() * 90, 1 + r() * 2); }
@@ -138,6 +143,7 @@ function CrateStencil({ c, a }: { c: ClueDef; a: At }) {
   }, []);
   const y = standY(a.x, a.z);
   useSpot(c, ...ahead(a, 1.7));
+  useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0.41, 0], [0, 0.08, 1], 0.86, 0.64));
   return (
     <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]}>
       <mesh geometry={geo} material={frameMat} position={[0, 0, -0.4]} />
@@ -150,13 +156,14 @@ function CrateStencil({ c, a }: { c: ClueDef; a: At }) {
 /* ---------- sticky note on a door ---------- */
 function StickyNote({ c, a }: { c: ClueDef; a: At }) {
   const tex = useMemo(() => {
-    const [cv, x] = mkCanvas(320, 320); const g = x.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, "#fff08a"); g.addColorStop(1, "#f7d94c");
+    const [cv, x] = mkCanvas(320, 320, 3.4); const g = x.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, "#fff08a"); g.addColorStop(1, "#f7d94c");
     x.fillStyle = g; x.fillRect(0, 0, 320, 320); x.fillStyle = "rgba(0,0,0,.06)"; x.fillRect(0, 0, 320, 26);
     x.fillStyle = "#26324a"; x.textBaseline = "top"; const f = fit(x, c.text, 270, 250, 54, 24, HAND); x.font = `${f.fs}px ${HAND}`;
     const th = f.lines.length * f.lh; f.lines.forEach((l, i) => x.fillText(l, 26, 40 + (250 - th) / 2 + i * f.lh)); return toTex(cv);
   }, [c]);
   const y = standY(a.x, a.z) + 1.5;
   useSpot(c, ...ahead(a, 1.1));
+  useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0, 0.016], [0, 0, 1], 0.32, 0.32));
   return (
     <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]}>
       <mesh position={[0.01, -0.015, 0.012]} rotation={[0, 0, 0.07]}><planeGeometry args={[0.34, 0.34]} /><meshBasicMaterial color="#000" transparent opacity={0.3} depthWrite={false} /></mesh>
@@ -169,7 +176,7 @@ function StickyNote({ c, a }: { c: ClueDef; a: At }) {
 /* ---------- chalk A-frame sign ---------- */
 function ChalkSign({ c, a }: { c: ClueDef; a: At }) {
   const tex = useMemo(() => {
-    const [cv, x] = mkCanvas(512, 700); x.fillStyle = "#26352c"; x.fillRect(0, 0, 512, 700);
+    const [cv, x] = mkCanvas(512, 700, 1.5); x.fillStyle = "#26352c"; x.fillRect(0, 0, 512, 700);
     const r = rnd(hash(c.id)); for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,255,255,${r() * 0.05})`; x.fillRect(r() * 512, r() * 700, 60 + r() * 200, 8 + r() * 30); }
     x.strokeStyle = "rgba(245,245,235,.85)"; x.lineWidth = 5; x.setLineDash([22, 12]); x.strokeRect(22, 22, 468, 656); x.setLineDash([]);
     const fam = `"Chalkduster","Segoe Print","Comic Sans MS",cursive`;
@@ -192,6 +199,7 @@ function ChalkSign({ c, a }: { c: ClueDef; a: At }) {
   }, []);
   const y = standY(a.x, a.z);
   useSpot(c, ...ahead(a, 1.3));
+  useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0.544, 0.137], [0, 0.2, 0.98], 0.78, 1.08));
   return (
     <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]}>
       <mesh geometry={geo} material={frameMat} />
@@ -203,12 +211,13 @@ function ChalkSign({ c, a }: { c: ClueDef; a: At }) {
 
 /* ---------- painted rocks ---------- */
 function PaintedRocks({ c, a }: { c: ClueDef; a: At }) {
-  const cols = useMemo(() => { const m = [...c.text.toLowerCase().matchAll(/red|white|blue|green|yellow|orange|black/g)].map((q) => q[0]).slice(-3); return m.length === 3 ? m : ["red", "white", "red"]; }, [c.text]);
+  const cols = useMemo(() => { const m = [...c.text.toLowerCase().matchAll(/red|white|blue|green|yellow|orange|black/g)].map((q) => q[0]).slice(-3); if (m.length === 3) return m; const r = rnd(hash(c.id)), all = ["red", "white", "blue", "green", "yellow", "orange"]; return REAL.has(c.id) ? ["red", "white", "red"] : [0, 1, 2].map(() => all[Math.floor(r() * all.length)]); }, [c.text, c.id]);
   const geo = useMemo(() => {
     const p = new Parts(), r = rnd(hash(c.id));
     const rock = (x: number, z: number, rad: number, col: string, sy = 0.72) => {
       const g = new THREE.IcosahedronGeometry(rad, 1), pos = g.attributes.position;
-      for (let i = 0; i < pos.count; i++) { const k = 1 + (r() - 0.5) * 0.22; pos.setXYZ(i, pos.getX(i) * k * 1.1, Math.max(pos.getY(i), -rad * 0.3) * sy * k, pos.getZ(i) * k); }
+      const ph = r() * 9;   // the bump depends on the vertex position, so faces that share a corner move together (no gaps up close)
+      for (let i = 0; i < pos.count; i++) { const X = pos.getX(i), Y = pos.getY(i), Z = pos.getZ(i), k = 1 + Math.sin(X * 9 + ph) * Math.cos(Z * 8 + ph * 1.3) * 0.08 + Math.sin(Y * 11 + ph) * 0.05; pos.setXYZ(i, X * k * 1.1, Math.max(Y, -rad * 0.3) * sy * k, Z * k); }
       g.rotateY(r() * 6); g.translate(x, rad * sy * 0.55, z); g.computeVertexNormals(); p.add(g, col);
     };
     cols.forEach((col, i) => rock((i - 1) * 0.78, 0, 0.3, COLS[col] ?? "#d63a2e", 0.78));
@@ -217,6 +226,7 @@ function PaintedRocks({ c, a }: { c: ClueDef; a: At }) {
   }, [cols, c.id]);
   const y = standY(a.x, a.z);
   useSpot(c, ...ahead(a, 1.5));
+  useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0.14, 0], [0, 0.62, 0.78], 2.3, 0.7));
   return (
     <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]}>
       <mesh geometry={geo} material={frameMat} />
@@ -227,7 +237,7 @@ function PaintedRocks({ c, a }: { c: ClueDef; a: At }) {
 
 /* ---------- faded harbour chart on the wall ---------- */
 function drawChart(c: ClueDef): THREE.CanvasTexture {
-  const w = 900, h = 640, [cv, x] = mkCanvas(w, h), r = rnd(11);
+  const w = 900, h = 640, [cv, x] = mkCanvas(w, h, 1.2), r = rnd(REAL.has(c.id) ? 11 : hash(c.id));
   x.fillStyle = "#dccb9f"; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(150,110,60,${0.03 + r() * 0.05})`; x.beginPath(); x.ellipse(r() * w, r() * h, 20 + r() * 90, 10 + r() * 50, r() * 3, 0, 7); x.fill(); }
   x.fillStyle = "rgba(120,160,170,.28)"; x.fillRect(20, 20, w - 40, h - 130);
@@ -241,7 +251,7 @@ function drawChart(c: ClueDef): THREE.CanvasTexture {
   arrow(396, 420, -0.05); arrow(402, 300, 0.5); arrow(448, 150, -0.2);
   const buoy = (px: number, py: number, col: string) => { x.fillStyle = col; x.strokeStyle = "#3a2a1a"; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 17, 0, 7); x.fill(); x.stroke(); };
   buoy(480, 390, "#c83a2e"); buoy(520, 270, "#f4f0e6"); buoy(560, 120, "#c83a2e");
-  x.fillStyle = "#2a3a5a"; x.font = "bold 30px Georgia, serif"; x.fillText("OUT", 330, 70);
+  x.fillStyle = "#2a3a5a"; x.font = "bold 30px Georgia, serif"; if (REAL.has(c.id)) x.fillText("OUT", 330, 70);
   x.save(); x.translate(800, 120); x.strokeStyle = "#5a4630"; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 44, 0, 7); x.stroke(); x.fillStyle = "#7a2e24"; x.beginPath(); x.moveTo(0, -60); x.lineTo(9, 0); x.lineTo(0, 12); x.lineTo(-9, 0); x.closePath(); x.fill(); x.fillStyle = "#5a4630"; x.beginPath(); x.moveTo(0, 60); x.lineTo(7, 0); x.lineTo(-7, 0); x.closePath(); x.fill(); x.font = "bold 22px Georgia, serif"; x.textAlign = "center"; x.fillText("N", 0, -66); x.restore();
   x.fillStyle = "rgba(244,236,214,.9)"; x.fillRect(20, h - 100, w - 40, 80); x.strokeStyle = "#6a5a3a"; x.lineWidth = 3; x.strokeRect(20, h - 100, w - 40, 80);
   x.fillStyle = "#2a2118"; x.textAlign = "center"; x.textBaseline = "middle"; const f = fit(x, c.text, w - 100, 64, 40, 20, "Georgia, serif"); x.font = `italic ${f.fs}px Georgia, serif`;
@@ -254,6 +264,7 @@ function HarbourChart({ c, a }: { c: ClueDef; a: At }) {
   const geo = useMemo(() => { const p = new Parts(); p.box(1.3, 0.96, 0.05, 0, 0, 0, "#5a3e24"); p.box(0.06, 0.06, 0.07, -0.6, 0.45, 0.0, "#b08a3c"); p.box(0.06, 0.06, 0.07, 0.6, 0.45, 0.0, "#b08a3c"); return p.build(); }, []);
   const y = standY(a.x, a.z) + 0.72;
   useSpot(c, ...ahead(a, 1.3));
+  useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0, 0.098], [0, 0, 1], 0.84, 0.6));
   return (
     <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]} scale={0.7}>
       <mesh geometry={geo} material={frameMat} position={[0, 0, 0.1]} />
@@ -266,7 +277,7 @@ function HarbourChart({ c, a }: { c: ClueDef; a: At }) {
 /* ---------- words scratched into the lighthouse door ---------- */
 function ScratchDoor({ c, a }: { c: ClueDef; a: At }) {
   const tex = useMemo(() => {
-    const [cv, x] = mkCanvas(400, 840), r = rnd(hash(c.id)); x.fillStyle = "#4a3020"; x.fillRect(0, 0, 400, 840);
+    const [cv, x] = mkCanvas(400, 840, 1.25), r = rnd(hash(c.id)); x.fillStyle = "#4a3020"; x.fillRect(0, 0, 400, 840);
     for (let i = 0; i < 5; i++) { x.fillStyle = i % 2 ? "rgba(0,0,0,.18)" : "rgba(255,200,140,.05)"; x.fillRect(i * 80, 0, 80, 840); x.fillStyle = "rgba(0,0,0,.5)"; x.fillRect(i * 80, 0, 3, 840); }
     for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(20,10,0,${r() * 0.2})`; x.fillRect(r() * 400, r() * 840, 1 + r() * 2, 20 + r() * 70); }
     x.fillStyle = "#c9a24a"; for (const y of [150, 690]) x.fillRect(0, y, 400, 22);
@@ -278,6 +289,7 @@ function ScratchDoor({ c, a }: { c: ClueDef; a: At }) {
     return toTex(cv);
   }, [c]);
   useSpot(c, ...ahead(a, 1.1));
+  useInspectPose(c.id, poseOf([a.x, 1.75, a.z], a.ry, [0, 0, 0.012], [0, 0, 1], 1.0, 1.3));
   return (
     <group position={[a.x, 1.75, a.z]} rotation={[0, a.ry, 0]}>
       <mesh position={[0, 0, 0.012]}><planeGeometry args={[1.0, 2.1]} /><primitive object={mat(tex, { color: "#d8d0c4" })} attach="material" /></mesh>

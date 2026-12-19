@@ -2,17 +2,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { W, getJSON } from "../../api";
+import { G, EV, on } from "../../game/bus";
 
 import { SPECS, terrainH } from "./layout";
 import type { Spec } from "./layout";
 import { DOORS } from "../world";
 import { FALLBACK_CLUES } from "./clues";
 import type { ClueDef } from "./clues";
-import { COLS, PAL, Parts, fit, frameMat, glowTex, keyCurrent, markTex, mkCanvas, toTex, useSpot, wrap } from "./clueKit";
+import { COLS, PAL, Parts, fit, frameMat, glowTex, markTex, unread, mkCanvas, toTex, useSpot, wrap } from "./clueKit";
 import { ScatteredClue } from "./ClueProps";
+import { poseOf, useInspectPose } from "./inspect";
 
 /* Physical, readable clue boards: one per place (Library shelf list, Bank ledger, Tech Office printer screen, Hospital notice, Police case board)
-   plus the pinned cipher note. Real text on a canvas texture. While its key is current: a soft glow and a floating "!".
+   plus the pinned cipher note. Real text on a canvas texture. While unread (real or decoy alike): a soft glow and a floating "!".
    E / Space is handled in Walk.tsx (event game-clue {id}). The scattered clues (notes, carvings, chalk, rocks, ...) live in ClueProps.tsx. */
 
 
@@ -123,8 +125,7 @@ function drawCard(x: CanvasRenderingContext2D, W2: number, H: number, c: ClueDef
   }
 }
 function drawBoardTex(c: ClueDef, bw: number, bh: number): THREE.CanvasTexture {
-  const LW = 640, LH = Math.round((LW * bh) / bw), k = 1.6, [cv, x] = mkCanvas(LW * k, LH * k);
-  x.scale(k, k);
+  const LW = 640, LH = Math.round((LW * bh) / bw), k = 2, [cv, x] = mkCanvas(LW, LH, k);
   if (c.kind === "board" && c.place === "library") drawLibrary(x, LW, LH, c);
   else if (c.kind === "board" && c.place === "bank") drawLedger(x, LW, LH, c);
   else if (c.kind === "board" && c.place === "office") drawScreen(x, LW, LH, c);
@@ -192,12 +193,13 @@ function Board({ p }: { p: Placed }) {
   const cur = useRef(false), tick = useRef(0);
   const by = 1.1 + bh / 2, screen = c.kind === "board" && c.place === "office";
   useFrame(({ clock }, dt) => {
-    tick.current -= dt; if (tick.current <= 0) { tick.current = 0.3; cur.current = keyCurrent(c); }
+    tick.current -= dt; if (tick.current <= 0) { tick.current = 0.3; cur.current = unread(c); }
     const t = clock.elapsedTime, k = cur.current ? 1 : 0;
-    if (glow.current) { glow.current.visible = !!k; (glow.current.material as THREE.MeshBasicMaterial).opacity = 0.55 + Math.sin(t * 2.4) * 0.2; }
+    if (glow.current) { glow.current.visible = !!k; (glow.current.material as THREE.MeshBasicMaterial).opacity = 0.4 + Math.sin(t * 2.4) * 0.15; }
     if (mark.current) { mark.current.visible = !!k; mark.current.position.y = by + bh / 2 + 0.75 + Math.sin(t * 3) * 0.09; }
   });
   useSpot(c, p.x + Math.sin(p.ry) * 1.1, p.z + Math.cos(p.ry) * 1.1);
+  useInspectPose(c.id, poseOf([p.x, p.y, p.z], p.ry, [0, by, 0.012], [0, 0, 1], bw, bh));
   return (
     <>
       <group position={[p.x, p.y, p.z]} rotation={[0, p.ry, 0]}>
@@ -216,11 +218,24 @@ export function Clues() {
   useEffect(() => {
     let stop = false, n = 0;
     const go = async () => {
-      try { const c = await getJSON(`${W}/api/game/content`); if (!stop && Array.isArray(c?.clues) && c.clues.length) setDefs(c.clues as ClueDef[]); }
+      try { const c = await getJSON(`${W}/api/game/content`); if (!stop && Array.isArray(c?.clues) && c.clues.length) setDefs((d) => (fromGame.current ? d : (c.clues as ClueDef[]))); }
       catch { if (!stop && n++ < 6) window.setTimeout(go, 5000); }
     };
     go();
     return () => { stop = true; };
+  }, []);
+  // the player's own list (real clues plus this game's decoys) from GET /api/game: `clues_all`; rebuilt only when the id list changes
+  const fromGame = useRef(false), sig = useRef("");
+  useEffect(() => {
+    const read = () => {
+      const all = G.game?.clues_all;
+      if (!Array.isArray(all) || !all.length) return;
+      const sg = all.map((c: ClueDef) => c.id).join("|");
+      if (sg === sig.current) return;
+      sig.current = sg; fromGame.current = true; setDefs(all as ClueDef[]);
+    };
+    read();
+    return on(EV.state, read);
   }, []);
   const boards = useMemo(() => defs.filter(isBoard).map((c) => place(c, norm(c).kind === "cipher" && defs.some((d) => d.kind === "board" && d.place === c.place))).filter((q): q is Placed => !!q), [defs]);
   useEffect(() => {

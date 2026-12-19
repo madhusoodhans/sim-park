@@ -106,6 +106,35 @@ with sync_playwright() as p:
     check(game()["status"] == "paused", "A went back to the pause menu (not resumed)")
     pg.keyboard.press("Escape"); time.sleep(2)
     check(game()["status"] == "playing", "Esc again resumes")
+    # inspect view: stand at a board and a scattered clue, E flies the camera in (no dialog), the HUD hides, A flies back
+    for cid in ("board_library", "rocks_beach"):
+        spots = pg.evaluate("window.__clueSpots ? window.__clueSpots() : []")
+        sp = next((q for q in spots if q["id"] == cid), None)
+        check(sp is not None, f"{cid} is registered in the world")
+        if not sp: continue
+        pg.evaluate(f"window.__teleport({sp['x']}, {sp['z']})"); time.sleep(4)
+        pg.mouse.click(720, 600); pg.keyboard.press("KeyE")
+        for _ in range(30):
+            if pg.evaluate("window.__inspecting") == cid: break
+            time.sleep(1)
+        check(pg.evaluate("window.__inspecting") == cid, f"E at {cid} enters the inspect view")
+        for _ in range(30):
+            if pg.evaluate("window.__inspectK()") > 0.99: break
+            time.sleep(1)
+        time.sleep(1); shot(f"7a-inspect-{cid}")
+        check(pg.get_by_role("dialog", name="Clue").count() == 0, "no clue dialog (the camera is the view)")
+        check(pg.locator(".g-hud").first.is_hidden() and pg.locator(".g-inspect-hint").is_visible(), "HUD hidden, only the back hint shows")
+        p4 = pos(); pg.keyboard.down("ArrowUp"); time.sleep(1.5); pg.keyboard.up("ArrowUp")
+        check(pos() == p4, "cannot walk while inspecting")
+        pg.keyboard.press("KeyA")
+        for _ in range(30):
+            if pg.evaluate("window.__inspecting") is None and pg.evaluate("window.__inspectK()") == 0: break
+            time.sleep(1)
+        check(pg.evaluate("window.__inspecting") is None, "A leaves the inspect view")
+        check(pg.locator(".g-hud").first.is_visible() and game()["status"] == "playing", "HUD is back and the game is still playing")
+        check(cid in (game().get("clues_seen") or []), f"{cid} is in clues_seen (clue seen posted)")
+    gs = game(); check(len(gs.get("clues_all") or []) >= 13, f"game view lists clues_all ({len(gs.get('clues_all') or [])})")
+    check("board_library" in (gs.get("clues_seen") or []), "clues_seen has the board that was read")
     # Behind the scenes from the menu, then back
     pg.keyboard.press("Escape"); time.sleep(1)
     pg.get_by_role("button", name="Behind the scenes").click(); time.sleep(4)

@@ -41,6 +41,7 @@ button.g-minimap canvas { width: 100% !important; height: 100% !important; displ
 .g-legend-list li { display: inline-flex; align-items: center; gap: .4rem; }
 .g-legend-list i { display: inline-grid; place-items: center; width: 1rem; height: 1rem; border-radius: 50%; font: 900 .7rem var(--g-ui); font-style: normal; border: 2px solid #5a3b00; }
 .g-legend-list .y { background: #ffc938; } .g-legend-list .g { background: #52d68a; border-color: #fff; } .g-legend-list .t { background: #34d6c0; border-color: #04312b; color: #04312b; } .g-legend-list .w { background: #fff; border-color: #0a3b52; }
+.g-legend-list .r { background: #8fd9a8; border-color: #0e3b22; color: #0e3b22; }
 
 /* guide */
 .g-guide { position: absolute; left: 50%; bottom: 1.2rem; transform: translateX(-50%); width: min(34rem, calc(100vw - 32rem)); min-width: 20rem; display: grid; gap: .35rem; padding: .8rem 1.1rem; border-radius: 18px; border-color: var(--g-teal); }
@@ -97,3 +98,9 @@ button.g-minimap canvas { width: 100% !important; height: 100% !important; displ
 
 .g-pauselist { display: flex; flex-direction: column; gap: .55rem; min-width: min(22rem, 80vw); }
 .g-pauselist > * { width: 100%; }
+
+/* Phase 5b: the inspect view (camera flies to the clue object; only this hint shows) */
+.g-inspect { position: fixed; inset: 0; z-index: 40; cursor: zoom-out; }
+.g-inspect-hint { position: absolute; left: 50%; bottom: 1.4rem; transform: translateX(-50%); margin: 0; padding: .35rem .9rem; border-radius: 999px; background: rgba(20, 14, 6, .55); color: var(--g-cream, #fff3d4); font: 800 .85rem var(--g-ui); letter-spacing: .03em; pointer-events: none; }
+.g-inspect-hint kbd { font: inherit; font-weight: 900; padding: 0 .3rem; border-radius: 5px; background: rgba(255, 243, 212, .18); }
+html[data-inspect] .walk > :not(:first-child) { display: none; }   /* inspect view: no labels, prompts, bubbles or toasts over the object */

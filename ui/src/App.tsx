@@ -10,6 +10,7 @@ import { GameProvider, useGame } from "./game/state";
 import { HowTo, Intro, PauseMenu, Title, Won } from "./game/screens";
 import { Hud, MapOverlay, Toasts } from "./game/Hud";
 import { ClueCard } from "./game/clues";
+import { Inspect } from "./game/Inspect";
 import { Onboarding } from "./game/Onboarding";
 import { installAudio, setMusicWanted } from "./game/audio";
 import { Btn, Tabs } from "./game/ui/kit";
@@ -134,6 +135,7 @@ function Shell() {
       {menu === "howto" && status === "title" && <HowTo onBack={() => setMenu(null)} />}
       {playing && <MapOverlay />}
       {playing && <ClueCard />}
+      {playing && <Inspect />}
       {hood !== null && <Hood />}
       <Toasts />
     </div>

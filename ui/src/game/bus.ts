@@ -14,7 +14,9 @@ export const G: {
   paused: boolean;
   /** latest GET /api/game body (keys, objective, ...) */
   game: J | null;
-} = { status: "title", hour: null, paused: false, game: null };
+  /** ids of the clues the player has read (every clue object shows a "!" until then) */
+  clueSeen: Set<string>;
+} = { status: "title", hour: null, paused: false, game: null, clueSeen: new Set() };
 
 /** Window CustomEvent names. */
 export const EV = {

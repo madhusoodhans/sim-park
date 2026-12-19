@@ -36,6 +36,7 @@ import { useTalk } from "./talk/useTalk";
 import { Overheard } from "./talk/Overheard";
 import { sunU } from "./island/windfx";
 import { clueNearest, surfaceAt } from "./island/clues";
+import { INSPECT_POSES, inspectDist, inspectState } from "./island/inspect";
 import { SPEC_BY_KEY } from "./island/layout";
 import { PROJECTOR, SPAWN, DOORS, SPOTS3, clearAlong, standY, edgeFog, layoutPlace, onLand, pastEdge, resolve, route, zoneOf } from "./world";
 import type { Spot } from "./world";
@@ -256,6 +257,16 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
       if (el > fo.ms) S.focus = null;
       else { const f = Math.max(0, k0), e = f * f * (3 - 2 * f), cp = Math.cos(0.5); want.lerp(new THREE.Vector3(fo.x + Math.sin(c.yaw) * cp * 11, 1.5 + Math.sin(0.5) * 11, fo.z + Math.cos(c.yaw) * cp * 11), e); look.lerp(new THREE.Vector3(fo.x, 1.5, fo.z), e); }
     }
+    // inspect view: blend (about 0.6 s, eased) from the follow camera to the clue object's straight-on pose, and back out when it ends
+    const ins = inspectState, ip = (ins.id && INSPECT_POSES.get(ins.id)) || null;
+    if (ip) ins.last = ip;
+    ins.k = Math.max(0, Math.min(1, ins.k + (ip ? dt : -dt) / 0.6));
+    if (g.current) g.current.visible = !(ins.id && ins.k > 0.35) && !(!ins.id && ins.k > 0.65);   // the traveller is hidden while the camera is close
+    if (ins.k > 0 && ins.last) {
+      const q = ins.last, cam = camera as THREE.PerspectiveCamera, e = ins.k * ins.k * (3 - 2 * ins.k), d = inspectDist(q, cam.fov, cam.aspect);
+      want.lerp(new THREE.Vector3(q.tx + q.dx * d, q.ty + q.dy * d, q.tz + q.dz * d), e); look.lerp(new THREE.Vector3(q.tx, q.ty, q.tz), e);
+      camera.position.copy(want); camera.lookAt(look); onFrame(); return;
+    }
     camera.position.lerp(want, 1 - Math.exp(-dt * (S.focus ? 5 : 12)));
     camera.lookAt(look);
     onFrame();
@@ -284,6 +295,7 @@ function Npc({ n, target, ui }: { n: J; target: Spot; ui: NpcUi }) {
   }, [target.x, target.z]); // eslint-disable-line react-hooks/exhaustive-deps
   useFrame(({ clock }, dtRaw) => {
     const dt = Math.min(dtRaw, 0.1), s = st.current, A = anim.current;
+    if (g.current) g.current.visible = !(inspectState.id && inspectState.k > 0.35) && !(!inspectState.id && inspectState.k > 0.65);   // inspect view: nobody stands in front of the object
     if (S.paused) { A.speed = 0; A.paused = true; return; }
     A.paused = false;
     const holding = S.talk.id === n.id && S.talk.until > Date.now();
@@ -809,7 +821,7 @@ function WalkInner() {
       {dbg.get("debug") && <div className="g-debug">{q} quality · {S.fps} fps</div>}
 
       {ui.proj && !chatId && G.status === "playing" && <Prompt keys={["E"]}>Start the boat <small>({G.game?.keys_earned ?? 0}/5 keys)</small></Prompt>}
-      {ui.clue && !chatId && G.status === "playing" && !finaleState.active && <Prompt keys={["E"]}>Read <b>{ui.clue.title}</b></Prompt>}
+      {ui.clue && !chatId && G.status === "playing" && !G.paused && !finaleState.active && <Prompt keys={["E"]}>Read <b>{ui.clue.title}</b></Prompt>}
       {focusN && !chatId && !ui.proj && !ui.clue && G.status === "playing" && (
         <Prompt keys={["Space"]}>Talk to <b>{first(focusN.name)}</b><small>{focusN.role}</small>{talkable.length > 1 && <small>· <Kbd>E</Kbd> next person</small>}</Prompt>
       )}

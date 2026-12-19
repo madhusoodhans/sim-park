@@ -24,10 +24,12 @@ export function fit(x: CanvasRenderingContext2D, text: string, w: number, h: num
   for (; fs >= min; fs -= 2) { x.font = `${bold}${fs}px ${family}`; lines = wrap(x, text, w); lh = Math.round(fs * lhMul); if (lines.length * lh <= h && lines.every((l) => x.measureText(l).width <= w)) break; }
   return { fs: Math.max(fs, min), lines, lh };
 }
-export function mkCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
-  const cv = document.createElement("canvas"); cv.width = w; cv.height = h; return [cv, cv.getContext("2d")!];
+/** a canvas of logical size w x h drawn at `s` times the pixels (the context is pre-scaled, so drawing code keeps its logical coordinates) */
+export function mkCanvas(w: number, h: number, s = 1): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const cv = document.createElement("canvas"); cv.width = Math.round(w * s); cv.height = Math.round(h * s); const x = cv.getContext("2d")!; if (s !== 1) x.scale(s, s); return [cv, x];
 }
-export function toTex(cv: HTMLCanvasElement): THREE.CanvasTexture { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+/** readable textures: mipmapped, and anisotropy 16 (three clamps it to the renderer's maximum) so they stay crisp at a grazing angle and up close in the inspect view */
+export function toTex(cv: HTMLCanvasElement): THREE.CanvasTexture { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 16; return t; }
 
 let _glow: THREE.CanvasTexture | null = null, _mark: THREE.CanvasTexture | null = null;
 export function glowTex(): THREE.CanvasTexture {
@@ -69,16 +71,8 @@ export class Parts {
 }
 export const frameMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
 
-/** is this clue's key the one the player is working on? (the lowest key not yet earned until the server says "current") */
-export function keyCurrent(c: ClueDef): boolean {
-  const ks: { id: string; status: string }[] = G.game?.keys ?? [];
-  if (!ks.length) return false;
-  const k = ks.find((q, i) => q.id === c.key || i + 1 === c.key || String(i + 1) === String(c.key));
-  if (!k) return false;
-  if (ks.some((q) => q.status === "current")) return k.status === "current" || k.status === "in_progress";
-  const first = ks.find((q) => q.status !== "earned" && q.status !== "pocket");
-  return !!first && first.id === k.id;
-}
+/** every clue (real or decoy) shows its "!" until it is read; the key it belongs to does not matter */
+export function unread(c: ClueDef): boolean { return !!G.game && G.status === "playing" && !G.clueSeen.has(c.id); }
 
 /** register the point in front of an object where E / Space reads it */
 export function useSpot(c: ClueDef, x: number, z: number) {
@@ -88,12 +82,12 @@ export function useSpot(c: ClueDef, x: number, z: number) {
   }, [c.id, c.title, x, z]);
 }
 
-/** a pulsing glow sprite and a bobbing "!" while the clue's key is current; position is in the parent's frame */
+/** a soft glow sprite and a bobbing "!" while the clue is unread; position is in the parent's frame */
 export function Beacon({ c, pos, glow = 2.2, mark = 0.8, markY = 0.9 }: { c: ClueDef; pos: [number, number, number]; glow?: number; mark?: number; markY?: number }) {
   const gt = useMemo(glowTex, []), mt = useMemo(markTex, []);
   const g = useRef<THREE.Sprite>(null), m = useRef<THREE.Sprite>(null), cur = useRef(false), tick = useRef(0);
   useFrame(({ clock }, dt) => {
-    tick.current -= dt; if (tick.current <= 0) { tick.current = 0.3; cur.current = keyCurrent(c); }
+    tick.current -= dt; if (tick.current <= 0) { tick.current = 0.3; cur.current = unread(c); }
     const t = clock.elapsedTime;
     if (g.current) { g.current.visible = cur.current; (g.current.material as THREE.SpriteMaterial).opacity = 0.6 + Math.sin(t * 2.4) * 0.22; }
     if (m.current) { m.current.visible = cur.current; m.current.position.y = markY + Math.sin(t * 3) * 0.08; }

@@ -3,7 +3,7 @@
 State machine: title -> intro -> playing <-> paused -> won. The day clock (06:00 -> 18:00 over loop_seconds, 5 min) only advances while playing;
 a finished loop is rolled over lazily on any call. Key quests are conversation-driven: the holder's reply is checked by ONE D3 question
 (see judge_turn). No LLM calls anywhere else."""
-import json, os, re, time
+import json, os, random, re, time
 
 from . import content, judge
 
@@ -84,7 +84,21 @@ def ensure(w):
 def _fresh(difficulty="easy", loop_seconds=None, status="intro"):
     return {"status": status, "difficulty": difficulty, "resets": 0, "name": "", "tutorial": {"step": 0, "done": False}, "loop_seconds": float(loop_seconds or DEFAULT_LOOP),
             "acc": 0.0, "run_ts": None, "play_prior": 0.0, "keys": {k["id"]: "locked" for k in key_defs()},
-            "events": [], "next_ev": 1, "flags": {}, "ending": None}
+            "events": [], "next_ev": 1, "flags": {}, "ending": None, "decoys": _pick_decoys()}
+
+
+N_DECOYS = 6
+
+
+def _pick_decoys(seed=None):
+    ids = [d["id"] for d in E().get("decoys", [])]
+    return random.Random(seed if seed is not None else random.random()).sample(ids, min(N_DECOYS, len(ids)))
+
+
+def clues_all(st):
+    """The real clues plus this player's decoys (full objects). Decoys are never shown to NPCs."""
+    mine = st.get("decoys", [])
+    return list(E().get("clues", [])) + [d for i in mine for d in E().get("decoys", []) if d["id"] == i]
 
 
 def load(w, player):
@@ -108,6 +122,8 @@ def load(w, player):
         if not st["name"]:                             # no name yet: take the one from the access form
             st["name"] = name_for(w, player)
             if st["name"]: st["_migrated"] = True
+        if "decoys" not in st:                         # old saves get a pick
+            st["decoys"] = _pick_decoys(); st["_migrated"] = True
     return st
 
 
@@ -266,7 +282,7 @@ def view(st, player):
             "clock": {"hour": hour, "text": text, "time_left_s": round(left, 1), "left_text": _mmss(left), "warning": el >= lp * WARN_FRAC and st["status"] in ("playing", "paused")},
             "keys": keys, "current_key": cur["id"] if cur else None, "tutorial": st["tutorial"],
             "keys_earned": len(stored_keys(st)),
-            "objective": objective(st), "sunset_rule": E().get("sunset_rule", ""), "clues_seen": st["flags"].get("clues", []),
+            "objective": objective(st), "sunset_rule": E().get("sunset_rule", ""), "clues_seen": st["flags"].get("clues", []), "clues_all": clues_all(st),
             "boat": {"place": "theatre", "ready": len(stored_keys(st)) == len(key_defs())}, "projector": {"place": "theatre"}, "events": st["events"][-20:], "ending": st["ending"]}
 
 
@@ -531,7 +547,7 @@ async def judge_turn(w, player, npc, text, reply, name):
 def clue_seen(w, player, cid):
     st = _need(w, player)
     if not st: return err("no game")
-    c = next((c for c in E().get("clues", []) if c["id"] == cid), None)
+    c = next((c for c in clues_all(st) if c["id"] == cid), None)
     if not c: return err("unknown clue")
     seen = st["flags"].setdefault("clues", [])
     if cid not in seen:

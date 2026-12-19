@@ -54,3 +54,14 @@ Subtle music on the title, onboarding, intro slides and pause menu only. None du
 - A scripted sunset with pocket keys loses them, and stored keys survive.
 - ui_flow and win_flow pass.
 - Screenshots in /tmp/claude-1001/s/815554959552/scratchpad/phase5/<stream>/: every place board, every scattered clue, the key box prompt, the pocket badge, the sunset card, and the menu with music on.
+
+## Phase 5b (user, 2026-12-19)
+1. **Inspect view instead of a dialog.** Pressing E at a clue no longer opens the ClueCard dialog. The camera flies in (about 0.6 s) to a close, straight-on framing of that object (board, paper, carving, rocks, chart), so its own texture is the readable thing, in the style of an "inspect" view. The player is hidden or faded while inspecting, and the HUD stays hidden except a small hint at the bottom: "A / Esc: back · S: save note" (saved automatically anyway). A, Esc, E or a click goes back with the camera flying out. Canvas textures must be crisp up close: at least 1024 px on the long side, with mipmaps and anisotropy. Each object defines its own inspect pose (camera position and target), since rocks and carvings need different angles. `game-clue {id}` is still emitted, so the notebook and the server stay the same. The notebook opens a text version of a read clue (keep the ClueCard only there, as the text view).
+2. **Map shows every clue:** a "!" for not read yet and a ✓ for read, for every clue the player's island has, real and decoy alike, whatever the current key. The legend says "Clue (not read yet)" and "Clue (read)".
+3. **Decoy clues.**
+   - About as many useless clues as useful ones: there are 13 useful clues (5 boards and 8 scattered), so add a pool of 10 decoys and give each game 6 of them, picked randomly by the game seed (a new game gives a new pick).
+   - They look and read exactly like real clues: same kinds (note, carving, sticky, chalk, rocks, chart, scratch), same glow and "!".
+   - They are plausible island trivia or gentle red herrings that never contradict a real answer. Examples: "Fish market moved to Tuesdays", "J + K 1979" carved on a palm, a crate stencil "NETS - 12 FATHOM", a note "Bring the blue paint back to Joshua", "Tide tables: high water 07:40", "Lost cat: answers to Biscuit".
+   - **No key-current-only glow anymore.** Every unread clue object shows its subtle "!" until read, so decoys can't be told apart. Read clues lose the "!".
+   - B: content `decoys` pool `{id, kind, at, title, text}`. The game state keeps `decoys: [ids]` chosen at new game. `/api/game` returns the player's `clues_all` (real plus chosen decoys, with kind, at, place, offset, title and text) and `clues_seen`. Old saves get a pick on load. NPCs never mention decoys.
+   - W and U render `clues_all` from the game view, not the static content list.
