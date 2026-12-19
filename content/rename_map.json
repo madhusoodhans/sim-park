@@ -4,7 +4,7 @@
   "hesper": {
    "id": "susan",
    "name": "Susan Bennett",
-   "job": "Mayor of Sim Park, chairs City Hall meetings",
+   "job": "Mayor of Sim Park, chairs Town Hall meetings",
    "home": "homes",
    "work": "city_hall",
    "role": "mayor"
@@ -68,10 +68,10 @@
   "piers": {
    "id": "steve",
    "name": "Steve Murphy",
-   "job": "Stage and lighting technician at the Theatre",
+   "job": "Harbour lights and radio technician at the Harbour",
    "home": "homes",
    "work": "theatre",
-   "role": "stage technician"
+   "role": "harbour technician"
   },
   "cassian": {
    "id": "richard",
@@ -172,7 +172,7 @@
   "gideon": {
    "id": "joshua",
    "name": "Joshua Reed",
-   "job": "Master mechanic, owns the Auto Garage",
+   "job": "Boat mechanic, owns the Boatyard",
    "home": "homes",
    "work": "garage",
    "role": "mechanic"
@@ -180,7 +180,7 @@
   "hilde": {
    "id": "hannah",
    "name": "Hannah Reed",
-   "job": "Mechanic at the Auto Garage, Joshua's sister",
+   "job": "Mechanic at the Boatyard, Joshua's sister",
    "home": "homes",
    "work": "garage",
    "role": "mechanic"
@@ -188,7 +188,7 @@
   "ansel": {
    "id": "tyler",
    "name": "Tyler Ross",
-   "job": "Apprentice mechanic at the Auto Garage",
+   "job": "Apprentice mechanic at the Boatyard",
    "home": "homes",
    "work": "garage",
    "role": "apprentice mechanic"
@@ -212,7 +212,7 @@
   "lazlo": {
    "id": "leo",
    "name": "Leo Grant",
-   "job": "Gigging musician, plays at the Theatre and the Restaurant",
+   "job": "Gigging musician, plays at the Harbour and the Restaurant",
    "home": "homes",
    "work": "theatre",
    "role": "musician"
@@ -236,7 +236,7 @@
   "bede": {
    "id": "aaron",
    "name": "Aaron Webb",
-   "job": "Assistant ranger and groundskeeper at the Park",
+   "job": "Assistant ranger and groundskeeper at the Village Green",
    "home": "homes",
    "work": "park",
    "role": "groundskeeper"
@@ -244,7 +244,7 @@
   "greta": {
    "id": "nancy",
    "name": "Nancy Gray",
-   "job": "Parking and park permits officer, keeps the fee ledger",
+   "job": "Mooring and park permits officer, keeps the fee ledger",
    "home": "homes",
    "work": "park",
    "role": "permits officer"
@@ -252,10 +252,10 @@
   "orla": {
    "id": "katie",
    "name": "Katie Bell",
-   "job": "Drives the town shuttle bus to the station",
+   "job": "Skippers the little passenger launch to the mainland",
    "home": "homes",
    "work": "park",
-   "role": "shuttle driver"
+   "role": "launch skipper"
   },
   "morwen": {
    "id": "diane",
@@ -300,10 +300,10 @@
   "tobin": {
    "id": "robert",
    "name": "Robert Hill",
-   "job": "Manager of the Theatre",
+   "job": "Manager of the Harbour",
    "home": "homes",
    "work": "theatre",
-   "role": "theatre manager"
+   "role": "harbour manager"
   },
   "ione": {
    "id": "karen",
@@ -356,7 +356,7 @@
   "corwin": {
    "id": "frank",
    "name": "Frank Mason",
-   "job": "Runs the meat and fish counter at the Supermarket",
+   "job": "Runs the meat and fish counter at the General Store",
    "home": "homes",
    "work": "supermarket",
    "role": "butcher and fish counter manager"
@@ -364,7 +364,7 @@
   "agnes": {
    "id": "linda",
    "name": "Linda Stewart",
-   "job": "Clothing and household textiles buyer at the Supermarket",
+   "job": "Clothing and household textiles buyer at the General Store",
    "home": "homes",
    "work": "supermarket",
    "role": "clothing buyer"
@@ -372,7 +372,7 @@
   "ysolt": {
    "id": "maria",
    "name": "Maria Santos",
-   "job": "Spice and international foods buyer at the Supermarket",
+   "job": "Spice and international foods buyer at the General Store",
    "home": "homes",
    "work": "supermarket",
    "role": "foods buyer"
@@ -396,7 +396,7 @@
   "nell": {
    "id": "nina",
    "name": "Nina Wells",
-   "job": "Accountant for the Supermarket",
+   "job": "Accountant for the General Store",
    "home": "homes",
    "work": "supermarket",
    "role": "accountant"
@@ -508,7 +508,7 @@
   "baldric": {
    "id": "dennis",
    "name": "Dennis Clark",
-   "job": "Manager of the Supermarket",
+   "job": "Manager of the General Store",
    "home": "homes",
    "work": "supermarket",
    "role": "store manager"

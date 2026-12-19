@@ -1,0 +1,481 @@
+{
+ "anthurium_botany_01": {
+  "bytes": 136268,
+  "size": [
+   0.89,
+   0.5,
+   1.14
+  ],
+  "tris": 7999,
+  "kind": "shrub",
+  "note": "Tropical anthurium plant ~1 m, alpha-cut"
+ },
+ "boulder_01": {
+  "bytes": 238384,
+  "size": [
+   1.27,
+   1,
+   1.83
+  ],
+  "tris": 4998,
+  "kind": "rock",
+  "note": "Rough boulder, ~1.8 m"
+ },
+ "coast_rocks_05": {
+  "bytes": 306220,
+  "size": [
+   4.03,
+   1.33,
+   3.75
+  ],
+  "tris": 5998,
+  "kind": "rock",
+  "note": "Coastal rock outcrop with pebbles, ~4 m"
+ },
+ "fern_02": {
+  "bytes": 107632,
+  "size": [
+   0.99,
+   0.43,
+   0.89
+  ],
+  "tris": 2384,
+  "kind": "shrub",
+  "note": "Fern ~1 m, alpha-cut"
+ },
+ "flower_gazania": {
+  "bytes": 259752,
+  "size": [
+   1.48,
+   0.17,
+   0.7
+  ],
+  "tris": 8000,
+  "kind": "shrub",
+  "note": "Patch of 8 gazania plants (~1.5 m)"
+ },
+ "grass_medium_01": {
+  "bytes": 248544,
+  "size": [
+   0.16,
+   0.32,
+   0.16
+  ],
+  "tris": 290,
+  "kind": "shrub",
+  "note": "Tall grass tuft (variant tall_a), ~0.3 m"
+ },
+ "island_tree_01": {
+  "bytes": 934668,
+  "size": [
+   4.82,
+   4.99,
+   4.84
+  ],
+  "tris": 24998,
+  "kind": "tree",
+  "note": "Broadleaf island tree, ~5 m, alpha-cut leaves (leaf cards culled/decimated)"
+ },
+ "island_tree_02": {
+  "bytes": 912956,
+  "size": [
+   4.02,
+   3.4,
+   4.07
+  ],
+  "tris": 24997,
+  "kind": "tree",
+  "note": "Broadleaf spreading island tree, ~3.4 m, alpha-cut leaves"
+ },
+ "island_tree_03": {
+  "bytes": 901512,
+  "size": [
+   2.94,
+   2.66,
+   2.9
+  ],
+  "tris": 24998,
+  "kind": "tree",
+  "note": "Small windswept island tree on rock, ~2.7 m, alpha-cut leaves"
+ },
+ "lateral_sea_marker": {
+  "bytes": 383804,
+  "size": [
+   3,
+   6.84,
+   3
+  ],
+  "tris": 8000,
+  "kind": "buoy",
+  "note": "Large red channel marker buoy, ~6.8 m tall (harbour dressing)"
+ },
+ "lifebuoy": {
+  "bytes": 189268,
+  "size": [
+   0.78,
+   0.84,
+   0.16
+  ],
+  "tris": 8000,
+  "kind": "buoy",
+  "note": "Weathered red/white life ring with rope"
+ },
+ "namaqualand_boulder_02": {
+  "bytes": 234428,
+  "size": [
+   2.5,
+   0.87,
+   1.23
+  ],
+  "tris": 5333,
+  "kind": "rock",
+  "note": "Brown boulder cluster, ~2.5 m"
+ },
+ "ocean_buoy": {
+  "bytes": 230064,
+  "size": [
+   1.07,
+   2.66,
+   0.95
+  ],
+  "tris": 8000,
+  "kind": "buoy",
+  "note": "Black navigation bell buoy, ~2.7 m"
+ },
+ "pachira_aquatica_01": {
+  "bytes": 593440,
+  "size": [
+   1.05,
+   1.9,
+   0.99
+  ],
+  "tris": 13998,
+  "kind": "tree",
+  "note": "Pachira (money tree), ~1.9 m tropical tree, alpha-cut leaves"
+ },
+ "painted_wooden_bench": {
+  "bytes": 259744,
+  "size": [
+   1.16,
+   0.89,
+   0.5
+  ],
+  "tris": 630,
+  "kind": "bench",
+  "note": "Painted wooden bench with shelf"
+ },
+ "planter_box_01": {
+  "bytes": 181164,
+  "size": [
+   0.91,
+   0.42,
+   0.41
+  ],
+  "tris": 8000,
+  "kind": "planter",
+  "note": "Wooden planter box (empty)"
+ },
+ "planter_pot_clay": {
+  "bytes": 85004,
+  "size": [
+   0.27,
+   0.22,
+   0.26
+  ],
+  "tris": 3080,
+  "kind": "pot",
+  "note": "Terracotta flower pot"
+ },
+ "potted_plant_01": {
+  "bytes": 338116,
+  "size": [
+   0.58,
+   1.34,
+   0.63
+  ],
+  "tris": 9998,
+  "kind": "pot",
+  "note": "Potted plant in terracotta urn, alpha-cut leaves"
+ },
+ "rock_07": {
+  "bytes": 110796,
+  "size": [
+   0.17,
+   0.14,
+   0.32
+  ],
+  "tris": 2500,
+  "kind": "rock",
+  "note": "Small beach pebble/stone, ~0.3 m"
+ },
+ "rock_moss_set_01": {
+  "bytes": 121852,
+  "size": [
+   2.64,
+   1.26,
+   3.25
+  ],
+  "tris": 5000,
+  "kind": "rock",
+  "note": "Single mossy boulder (rock02 of the set)"
+ },
+ "sand_rocks_small_01": {
+  "bytes": 193644,
+  "size": [
+   4.63,
+   0.52,
+   3.88
+  ],
+  "tris": 5000,
+  "kind": "rock",
+  "note": "Flat patch of beach gravel/stones (scatter on ground)"
+ },
+ "shrub_01": {
+  "bytes": 210448,
+  "size": [
+   0.51,
+   0.37,
+   0.21
+  ],
+  "tris": 12000,
+  "kind": "shrub",
+  "note": "Single leafy herb plant (~0.5 m), alpha-cut"
+ },
+ "shrub_02": {
+  "bytes": 151404,
+  "size": [
+   1.31,
+   1.69,
+   1.64
+  ],
+  "tris": 7590,
+  "kind": "shrub",
+  "note": "Leafy bush ~1.7 m, alpha-cut"
+ },
+ "standing_chalkboard_01": {
+  "bytes": 93552,
+  "size": [
+   0.92,
+   1.51,
+   0.76
+  ],
+  "tris": 1988,
+  "kind": "other",
+  "note": "A-frame chalkboard signboard"
+ },
+ "street_lamp_01": {
+  "bytes": 294020,
+  "size": [
+   0.7,
+   3.87,
+   0.39
+  ],
+  "tris": 14999,
+  "kind": "lamp",
+  "note": "Old-style cast-iron street lamp, glass + warm emissive bulb"
+ },
+ "street_lamp_02": {
+  "bytes": 284196,
+  "size": [
+   0.39,
+   1.68,
+   0.81
+  ],
+  "tris": 12000,
+  "kind": "lamp",
+  "note": "Old-style wall-bracket lantern (mount at a wall), glass + warm emissive bulb"
+ },
+ "treasure_chest": {
+  "bytes": 267576,
+  "size": [
+   0.96,
+   0.62,
+   0.52
+  ],
+  "tris": 7890,
+  "kind": "crate",
+  "note": "Old iron-banded trunk/chest"
+ },
+ "vintage_oil_lamp": {
+  "bytes": 146172,
+  "size": [
+   0.22,
+   0.8,
+   0.22
+  ],
+  "tris": 7000,
+  "kind": "lamp",
+  "note": "Vintage oil lamp, glass + emissive flame"
+ },
+ "wicker_basket_01": {
+  "bytes": 210364,
+  "size": [
+   0.38,
+   0.12,
+   0.29
+  ],
+  "tris": 8000,
+  "kind": "other",
+  "note": "Open wicker basket/creel"
+ },
+ "wicker_basket_02": {
+  "bytes": 237736,
+  "size": [
+   0.35,
+   0.2,
+   0.25
+  ],
+  "tris": 8000,
+  "kind": "other",
+  "note": "Woven lidded basket"
+ },
+ "wine_barrel_01": {
+  "bytes": 193944,
+  "size": [
+   0.74,
+   0.87,
+   0.76
+  ],
+  "tris": 8000,
+  "kind": "barrel",
+  "note": "Wooden barrel with iron hoops"
+ },
+ "wooden_barrels_01": {
+  "bytes": 204208,
+  "size": [
+   0.74,
+   0.92,
+   0.74
+  ],
+  "tris": 9000,
+  "kind": "barrel",
+  "note": "Single wooden barrel with lid (barrel01 of the set)"
+ },
+ "wooden_bucket_01": {
+  "bytes": 148708,
+  "size": [
+   0.37,
+   0.55,
+   0.34
+  ],
+  "tris": 5116,
+  "kind": "other",
+  "note": "Wooden bucket with iron handle"
+ },
+ "wooden_crate_01": {
+  "bytes": 155356,
+  "size": [
+   0.83,
+   0.35,
+   0.41
+  ],
+  "tris": 6576,
+  "kind": "crate",
+  "note": "Old wooden chest/crate with rope handles"
+ },
+ "wooden_crate_02": {
+  "bytes": 145328,
+  "size": [
+   0.53,
+   0.46,
+   1.17
+  ],
+  "tris": 5168,
+  "kind": "crate",
+  "note": "Old wooden sea chest with rope handle"
+ },
+ "wooden_ladder": {
+  "bytes": 169724,
+  "size": [
+   0.96,
+   1.33,
+   0.5
+  ],
+  "tris": 8000,
+  "kind": "other",
+  "note": "Wooden step ladder"
+ },
+ "wooden_lantern_01": {
+  "bytes": 199996,
+  "size": [
+   0.22,
+   0.53,
+   0.23
+  ],
+  "tris": 8000,
+  "kind": "lamp",
+  "note": "Wooden hand lantern with glass; flame emissive warm"
+ },
+ "wooden_picnic_table": {
+  "bytes": 341892,
+  "size": [
+   2.24,
+   0.75,
+   3.02
+  ],
+  "tris": 7999,
+  "kind": "table",
+  "note": "Wooden picnic table with benches"
+ },
+ "wooden_stool_01": {
+  "bytes": 189004,
+  "size": [
+   0.43,
+   0.44,
+   0.44
+  ],
+  "tris": 8000,
+  "kind": "bench",
+  "note": "Old wooden stool"
+ },
+ "lambis_shell": {
+  "bytes": 88568,
+  "size": [
+   0.14,
+   0.05,
+   0.07
+  ],
+  "kind": "prop",
+  "note": "Spider conch shell, beach debris (Poly Haven, CC0)"
+ },
+ "dead_tree_trunk": {
+  "bytes": 75644,
+  "size": [
+   3.05,
+   0.29,
+   0.28
+  ],
+  "kind": "prop",
+  "note": "Weathered driftwood log (Poly Haven, CC0)"
+ },
+ "tree_stump_01": {
+  "bytes": 86472,
+  "size": [
+   1.43,
+   0.57,
+   1.59
+  ],
+  "kind": "prop",
+  "note": "Tree stump (Poly Haven, CC0)"
+ },
+ "tree_stump_02": {
+  "bytes": 81252,
+  "size": [
+   1.52,
+   0.52,
+   1.39
+  ],
+  "kind": "prop",
+  "note": "Tree stump (Poly Haven, CC0)"
+ },
+ "dry_branches_medium_01": {
+  "bytes": 145384,
+  "size": [
+   0.32,
+   0.34,
+   1.3
+  ],
+  "kind": "prop",
+  "note": "Dry branches/driftwood sticks (Poly Haven, CC0)"
+ }
+}

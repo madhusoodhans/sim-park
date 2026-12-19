@@ -3,7 +3,7 @@
 
   .venv/bin/python scripts/play_easy.py [--runs 1] [--max-turns 8] [--loop-seconds 0] [--api http://127.0.0.1:8691]
 
-New game -> start -> for each key: talk to a helper or two, then the holder, until the key is earned (max ~8 turns per key) -> projector -> assert won.
+New game -> start -> for each key: talk to a helper or two, then the holder, until the key is earned (max ~8 turns per key) -> boat -> assert won.
 The player lines come from an LLM test player (meter proxy :8693, model town/npc) that only sees the objective, the hint, what NPCs told it so far
 and the last reply, so the run is not a fixed script. Exit code 0 only when every run ends in status won."""
 import argparse, json, os, random, sys, time, urllib.request
@@ -16,15 +16,15 @@ PROXY = "http://127.0.0.1:8693/a/testplayer/v1/chat/completions"
 
 def http(url, body=None, player="local", timeout=180):
     """GET when body is None and the path is not a POST action, else POST (empty JSON object for actions)."""
-    post = body is not None or url.rsplit("/", 1)[-1] in ("start", "projector", "pause", "resume")
+    post = body is not None or url.rsplit("/", 1)[-1] in ("start", "boat", "projector", "pause", "resume")
     req = urllib.request.Request(url, data=json.dumps(body if body is not None else {}).encode() if post else None,
                                  headers={"Content-Type": "application/json", "X-Player": player}, method="POST" if post else "GET")
     return json.load(urllib.request.urlopen(req, timeout=timeout))
 
 
 def llm_line(objective, hint, notes, last, npc_name, turn):
-    sys_p = ("You play a stranded traveller in a cosy text adventure set in the small town Sim Park. Your car broke down, and every morning the same day starts "
-             "again: you are stuck in a repeating day and want to escape the loop, and you heard it is tied to the town's last cinema night in 1987. Write ONLY the traveller's next spoken line "
+    sys_p = ("You play a stranded traveller in a cosy text adventure set on the small island Sim Park. Your boat broke down, and every morning the same day starts "
+             "again: you are stuck in a repeating day and want to escape the loop, and you heard it is tied to the island's last ferry night in 1987 and that the old motor boat at the Harbour is the way out. Write ONLY the traveller's next spoken line "
              "to the character, one or two plain sentences, no quotes, no stage directions. Be polite and honest. Use what you have learned, ask "
              "concrete questions, and when you know the thing the character wants, say it plainly (names, amounts, numbers).")
     usr = (f"Your goal: {objective}\nHint: {hint}\nYou are speaking to {npc_name}.\n"
@@ -92,9 +92,9 @@ def run(api, max_turns, loop_seconds, verbose=True):
             print("  FAILED to earn", k["id"]); break
     won = False
     if all(r["earned"] for r in results) and len(results) == 5:
-        pj = http(f"{api}/api/game/projector", None, pid)
+        pj = http(f"{api}/api/game/boat", None, pid)
         won = pj.get("status") == "won"
-        print("projector ->", pj.get("status"), (pj.get("ending") or {}).get("title"), "days", (pj.get("ending") or {}).get("days"))
+        print("boat ->", pj.get("status"), (pj.get("ending") or {}).get("title"), "days", (pj.get("ending") or {}).get("days"))
     print(f"RESULT {pid}: {'WON' if won else 'FAILED'} in {time.time() - t_all:.0f}s, turns {sum(r['turns'] for r in results)}; warnings: {warn or 'none'}")
     return won
 

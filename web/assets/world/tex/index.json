@@ -1,0 +1,170 @@
+{
+ "sand": {
+  "id": "Ground080",
+  "tileMeters": 2,
+  "avgColor": "#b59e71"
+ },
+ "wetSand": {
+  "id": "Ground095A",
+  "tileMeters": 2,
+  "avgColor": "#897461"
+ },
+ "grass": {
+  "id": "Grass004",
+  "tileMeters": 2,
+  "avgColor": "#606d30"
+ },
+ "dirt": {
+  "id": "Ground079S",
+  "tileMeters": 2,
+  "avgColor": "#b39772"
+ },
+ "rock": {
+  "id": "Rock051",
+  "tileMeters": 3,
+  "avgColor": "#767261"
+ },
+ "cobbles": {
+  "id": "PavingStones150",
+  "tileMeters": 2,
+  "avgColor": "#7c715d"
+ },
+ "limewash": {
+  "id": "Plaster007",
+  "tileMeters": 2,
+  "avgColor": "#bfbeb6"
+ },
+ "siding": {
+  "id": "WoodSiding008",
+  "tileMeters": 1.5,
+  "avgColor": "#4d3e33"
+ },
+ "darkWood": {
+  "id": "Planks037A",
+  "tileMeters": 2,
+  "avgColor": "#503e2e"
+ },
+ "roofTile": {
+  "id": "RoofingTiles014A",
+  "tileMeters": 1.2,
+  "avgColor": "#8f5b43"
+ },
+ "tin": {
+  "id": "CorrugatedSteel005",
+  "tileMeters": 1.5,
+  "avgColor": "#999b9e"
+ },
+ "thatch": {
+  "id": "ThatchedRoof001A",
+  "tileMeters": 1.5,
+  "avgColor": "#6e6254"
+ },
+ "fieldstone": {
+  "id": "Rock064",
+  "tileMeters": 1.5,
+  "avgColor": "#756d47"
+ },
+ "canvas": {
+  "id": "Fabric030",
+  "tileMeters": 0.5,
+  "avgColor": "#5b5b5b"
+ },
+ "gravel": {
+  "id": "Gravel041",
+  "tileMeters": 1,
+  "avgColor": "#8d8b76"
+ },
+ "brick": {
+  "id": "Bricks097",
+  "tileMeters": 1.9,
+  "avgColor": "#856a54"
+ },
+ "plaster": {
+  "id": "PaintedPlaster017",
+  "tileMeters": 3,
+  "avgColor": "#bebfbb"
+ },
+ "concrete": {
+  "id": "Concrete034",
+  "tileMeters": 3,
+  "avgColor": "#b8b8b8"
+ },
+ "concreteDark": {
+  "id": "Concrete042A",
+  "tileMeters": 3,
+  "avgColor": "#615d59"
+ },
+ "paving": {
+  "id": "PavingStones130",
+  "tileMeters": 2.4,
+  "avgColor": "#9e8c7c"
+ },
+ "asphalt": {
+  "id": "Asphalt026B",
+  "tileMeters": 5,
+  "avgColor": "#42423d"
+ },
+ "ground": {
+  "id": "Ground037",
+  "tileMeters": 4,
+  "avgColor": "#989357"
+ },
+ "bark": {
+  "id": "Bark001",
+  "tileMeters": 1.5,
+  "avgColor": "#7b7a72"
+ },
+ "leaf": {
+  "id": "Leaf001",
+  "tileMeters": 1,
+  "avgColor": "#323d18"
+ },
+ "wood": {
+  "id": "Wood066",
+  "tileMeters": 1.6,
+  "avgColor": "#593414"
+ },
+ "facade": {
+  "id": "Facade020A",
+  "tileMeters": 3,
+  "avgColor": "#615d5e"
+ },
+ "beachSand": {
+  "id": "Ground097",
+  "tileMeters": 2,
+  "avgColor": "#c9a574",
+  "note": "warm rippled beach sand"
+ },
+ "damp2": {
+  "id": "Ground094A",
+  "tileMeters": 2,
+  "avgColor": "#8d7a62",
+  "note": "damp rippled sand"
+ },
+ "palmBark": {
+  "id": "palm_bark",
+  "source": "polyhaven",
+  "tileMeters": 1.5
+ },
+ "palmBark2": {
+  "id": "palm_tree_bark",
+  "source": "polyhaven",
+  "size": [
+   1024,
+   2048
+  ],
+  "tileMeters": [
+   1,
+   2
+  ]
+ },
+ "palmFrond": {
+  "id": "PalmFrond",
+  "source": "built from ambientCG LeafSet013",
+  "size": [
+   1024,
+   1024
+  ],
+  "layout": "two fronds, rects (0,0,512,1024) and (512,0,512,1024); base bottom-centre, tip top"
+ }
+}

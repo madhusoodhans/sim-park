@@ -20,9 +20,9 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 800, "height": 500})
     pg.route("**/api/npcs", handler)
     pg.goto(f"http://127.0.0.1:8690/?q=low&key={key}"); time.sleep(12)
-    pg.get_by_role("button", name="New game").click(); time.sleep(1)
-    pg.get_by_role("button", name="Start").click(); time.sleep(3)
-    pg.get_by_role("button", name="Skip").click(); time.sleep(4)
+    pg.get_by_role("button", name="Play", exact=True).click(); time.sleep(3)
+    pg.get_by_role("button", name="Skip intro").click(); time.sleep(1)
+    pg.get_by_role("button", name="Start the day").click(); time.sleep(4)
     pg.evaluate(SAMPLER); time.sleep(N)
     rec = pg.evaluate("window.__rec"); b.close()
 worst = []; present = {}

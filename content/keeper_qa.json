@@ -50,7 +50,7 @@
  {
   "id": "kq09",
   "npc": "laura",
-  "question": "How much is an annual parking permit?",
+  "question": "How much is an annual mooring permit?",
   "answer_key": "60"
  },
  {
@@ -152,7 +152,7 @@
  {
   "id": "kq26",
   "npc": "joshua",
-  "question": "What does a state inspection cost?",
+  "question": "What does a hull inspection cost?",
   "answer_key": "35"
  },
  {
@@ -164,7 +164,7 @@
  {
   "id": "kq28",
   "npc": "joshua",
-  "question": "How much is a wheel alignment?",
+  "question": "How much is a rudder alignment?",
   "answer_key": "90"
  },
  {
@@ -194,7 +194,7 @@
  {
   "id": "kq33",
   "npc": "ryan",
-  "question": "How much is parking per day?",
+  "question": "How much is the picnic shelter per day?",
   "answer_key": "3"
  },
  {
@@ -266,25 +266,25 @@
  {
   "id": "kq45",
   "npc": "robert",
-  "question": "How much is an adult ticket?",
+  "question": "How much is an adult fare?",
   "answer_key": "18"
  },
  {
   "id": "kq46",
   "npc": "robert",
-  "question": "What does a senior ticket cost?",
+  "question": "What does a senior fare cost?",
   "answer_key": "12"
  },
  {
   "id": "kq47",
   "npc": "robert",
-  "question": "How much is popcorn?",
+  "question": "How much are fish and chips?",
   "answer_key": "6"
  },
  {
   "id": "kq48",
   "npc": "robert",
-  "question": "How many seats does the Theatre have?",
+  "question": "How many mooring places does the Harbour have?",
   "answer_key": "312"
  },
  {
@@ -320,7 +320,7 @@
  {
   "id": "kq54",
   "npc": "julie",
-  "question": "How much is the monthly bus pass?",
+  "question": "How much is the monthly launch pass?",
   "answer_key": "30"
  },
  {

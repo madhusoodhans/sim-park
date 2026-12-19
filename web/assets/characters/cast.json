@@ -1,0 +1,391 @@
+{
+ "people": {
+  "anna": {
+   "avatar": "Female_Adult_09"
+  },
+  "cathy": {
+   "avatar": "Chef_Female_01"
+  },
+  "diane": {
+   "avatar": "Female_Adult_01",
+   "hair": "#8e8e96",
+   "cloth": {
+    "col": "#4a86c9"
+   }
+  },
+  "grace": {
+   "avatar": "Female_Adult_14",
+   "cloth": {
+    "mul": "#4a4a50"
+   },
+   "acc": [
+    "glasses"
+   ]
+  },
+  "karen": {
+   "avatar": "Security_Female_01"
+  },
+  "lucy": {
+   "avatar": "Female_Party_01"
+  },
+  "donna": {
+   "avatar": "Female_Adult_07",
+   "cloth": {
+    "hue": 40
+   }
+  },
+  "julie": {
+   "avatar": "Female_Adult_01"
+  },
+  "laura": {
+   "avatar": "Business_Female_04",
+   "acc": [
+    "scarf:#c8312b"
+   ]
+  },
+  "lily": {
+   "avatar": "Female_Adult_17",
+   "acc": [
+    "apron:#2f3a4a"
+   ]
+  },
+  "olivia": {
+   "avatar": "Medical_Female_03",
+   "hair": "#8e8e96",
+   "h": 1.58
+  },
+  "emma": {
+   "avatar": "Female_Adult_15"
+  },
+  "helen": {
+   "avatar": "Business_Female_02",
+   "hair": "#8e8e96",
+   "acc": [
+    "glasses"
+   ]
+  },
+  "monica": {
+   "avatar": "Medical_Female_01",
+   "h": 1.74
+  },
+  "nina": {
+   "avatar": "Female_Adult_13"
+  },
+  "susan": {
+   "avatar": "Business_Female_03",
+   "hair": "#8e8e96"
+  },
+  "alice": {
+   "avatar": "Female_Adult_03",
+   "cloth": {
+    "hue": 150
+   }
+  },
+  "amber": {
+   "avatar": "Female_Party_02"
+  },
+  "chloe": {
+   "avatar": "Female_Adult_08",
+   "h": 1.62,
+   "acc": [
+    "apron:#8a5a3a"
+   ]
+  },
+  "diana": {
+   "avatar": "Business_Female_01"
+  },
+  "hannah": {
+   "avatar": "Construction_Female_01"
+  },
+  "holly": {
+   "avatar": "Female_Adult_12",
+   "h": 1.66
+  },
+  "janet": {
+   "avatar": "Female_Adult_11"
+  },
+  "jessica": {
+   "avatar": "Sports_Female_02",
+   "cloth": {
+    "mul": "#ff9a7a"
+   }
+  },
+  "katie": {
+   "avatar": "Pilot_Female_02"
+  },
+  "linda": {
+   "avatar": "Female_Adult_15",
+   "cloth": {
+    "hue": 110
+   },
+   "hair": "#3a2418"
+  },
+  "maria": {
+   "avatar": "Female_Adult_09",
+   "cloth": {
+    "hue": 100
+   },
+   "hair": "#1b120c"
+  },
+  "mia": {
+   "avatar": "Female_Child_01",
+   "h": 1.5
+  },
+  "nancy": {
+   "avatar": "Female_Adult_17",
+   "cloth": {
+    "hue": 200
+   },
+   "hair": "#6b4429"
+  },
+  "rachel": {
+   "avatar": "Female_Adult_13",
+   "cloth": {
+    "hue": 120
+   },
+   "hair": "#4a3020",
+   "acc": [
+    "glasses"
+   ]
+  },
+  "rebecca": {
+   "avatar": "Female_Adult_07",
+   "cloth": {
+    "hue": -60
+   },
+   "hair": "#a9a9ae",
+   "acc": [
+    "glasses"
+   ]
+  },
+  "sarah": {
+   "avatar": "Medical_Female_02"
+  },
+  "zoe": {
+   "avatar": "Female_Adult_03",
+   "cloth": {
+    "hue": -40
+   },
+   "hair": "#2a1a12",
+   "acc": [
+    "bandana:#d1453b"
+   ]
+  },
+  "aaron": {
+   "avatar": "Gardener_Male_01",
+   "h": 1.78
+  },
+  "adam": {
+   "avatar": "Male_Adult_08"
+  },
+  "andrew": {
+   "avatar": "Police_Male_03"
+  },
+  "craig": {
+   "avatar": "Male_Adult_17",
+   "acc": [
+    "headset"
+   ]
+  },
+  "dennis": {
+   "avatar": "Male_Adult_14",
+   "h": 1.74
+  },
+  "richard": {
+   "avatar": "Male_Adult_03",
+   "h": 1.86,
+   "hair": "#b9b9c0"
+  },
+  "ryan": {
+   "avatar": "Wood_Male_01",
+   "hair": "#b9b9c0",
+   "acc": [
+    "cap:#4f7a3a"
+   ]
+  },
+  "steve": {
+   "avatar": "Male_Adult_05"
+  },
+  "tyler": {
+   "avatar": "Male_Child_01",
+   "h": 1.58,
+   "cloth": {
+    "hue": 50
+   }
+  },
+  "ben": {
+   "avatar": "Male_Adult_20",
+   "h": 1.74
+  },
+  "carl": {
+   "avatar": "Business_Male_06",
+   "acc": [
+    "apron:#f2f0ea"
+   ]
+  },
+  "chris": {
+   "avatar": "Male_Adult_04"
+  },
+  "danny": {
+   "avatar": "Sports_Male_04",
+   "h": 1.82
+  },
+  "eric": {
+   "avatar": "Police_Male_06"
+  },
+  "frank": {
+   "avatar": "Male_Adult_11",
+   "acc": [
+    "apron:#e9e4dc"
+   ]
+  },
+  "george": {
+   "avatar": "Male_Adult_13",
+   "hair": "#8e8e96",
+   "h": 1.7
+  },
+  "jake": {
+   "avatar": "Male_Adult_06"
+  },
+  "john": {
+   "avatar": "Business_Male_07",
+   "hair": "#b9b9c0",
+   "acc": [
+    "tie:#8c2f3a"
+   ]
+  },
+  "kevin": {
+   "avatar": "Business_Male_02",
+   "h": 1.78
+  },
+  "leo": {
+   "avatar": "Male_Adult_09",
+   "acc": [
+    "guitar"
+   ]
+  },
+  "mark": {
+   "avatar": "Male_Adult_02",
+   "hair": "#8e8e96"
+  },
+  "oliver": {
+   "avatar": "Business_Male_01",
+   "hair": "#8e8e96",
+   "acc": [
+    "glasses"
+   ]
+  },
+  "tim": {
+   "avatar": "Male_Adult_01",
+   "h": 1.84
+  },
+  "tony": {
+   "avatar": "Business_Male_05"
+  },
+  "walter": {
+   "avatar": "Police_Male_01"
+  },
+  "michael": {
+   "avatar": "Business_Male_03"
+  },
+  "paul": {
+   "avatar": "Male_Adult_07",
+   "acc": [
+    "apron:#d8d2c4"
+   ]
+  },
+  "robert": {
+   "avatar": "Male_Adult_18",
+   "hair": "#8e8e96"
+  },
+  "greg": {
+   "avatar": "Medical_Male_03",
+   "h": 1.8
+  },
+  "joshua": {
+   "avatar": "Construction_Male_03",
+   "h": 1.84
+  },
+  "nick": {
+   "avatar": "Male_Adult_10",
+   "h": 1.88,
+   "acc": [
+    "glasses"
+   ]
+  },
+  "gideon": {
+   "avatar": "Business_Male_04",
+   "hair": "#7e7e86",
+   "acc": [
+    "tie:#d6a21a",
+    "lanyard"
+   ]
+  },
+  "dolly": {
+   "avatar": "Female_Adult_05",
+   "cloth": {
+    "col": "#1f9a98"
+   },
+   "hair": "#a89c86",
+   "h": 1.62,
+   "acc": [
+    "trolley"
+   ]
+  },
+  "pip": {
+   "avatar": "Male_Adult_12",
+   "acc": [
+    "beanie:#f2c21b"
+   ],
+   "h": 1.76
+  },
+  "marguerite": {
+   "avatar": "Female_Adult_02",
+   "cloth": {
+    "col": "#8a55cf"
+   },
+   "hair": "#b9b9c0",
+   "h": 1.58,
+   "acc": [
+    "torch",
+    "pin:#f4f1e8"
+   ]
+  },
+  "traveller-you": {
+   "avatar": "Male_Adult_16",
+   "acc": [
+    "backpack:#c9772b"
+   ]
+  },
+  "director": {
+   "avatar": "Business_Male_03",
+   "cloth": {
+    "mul": "#3a4468"
+   },
+   "hair": "#8e8e96"
+  }
+ },
+ "pool": {
+  "f": [
+   "Female_Adult_01",
+   "Female_Adult_12",
+   "Female_Adult_17",
+   "Female_Party_01",
+   "Sports_Female_01",
+   "Female_Adult_05",
+   "Female_Adult_08",
+   "Female_Adult_13"
+  ],
+  "m": [
+   "Male_Adult_01",
+   "Male_Adult_09",
+   "Male_Adult_16",
+   "Sports_Male_01",
+   "Sports_Male_02",
+   "Delivery_Male_01",
+   "Male_Adult_06",
+   "Male_Adult_20",
+   "Male_Child_02"
+  ]
+ }
+}

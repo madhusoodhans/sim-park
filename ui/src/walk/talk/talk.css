@@ -1,9 +1,3 @@
-.w3-overheard { gap: 4px; }
-.w3-overheard b { display: flex; align-items: center; gap: 6px; font-weight: 500; }
-.w3-overheard ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; overflow: hidden; }
-.w3-overheard li { color: var(--text-secondary); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.w3-overheard li b { display: inline; color: var(--accent); font-weight: 500; }
-.w3-overheard li:first-child { color: var(--foreground); }
 .w3-fadeb { animation: w3fadeb var(--ms, 5000ms) ease both; }
 @keyframes w3fadeb { 0% { opacity: 0; } 6% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .w3-fadeb { animation: none; } }

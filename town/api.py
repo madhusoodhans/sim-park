@@ -372,7 +372,7 @@ def start_routes(e):
         return J(game.new(w, pid_of(r), b.get("difficulty", "easy"), b.get("loop_seconds")))
 
     for _name, _fn in (("start", game.start), ("pause", game.pause), ("resume", game.resume), ("restart_loop", game.restart_loop),
-                       ("quit", game.quit_), ("projector", game.projector)):
+                       ("quit", game.quit_), ("boat", game.boat), ("projector", game.boat)):
         async def _h(r, _fn=_fn):
             return J(_fn(w, pid_of(r)))
         routes.post(f"/api/game/{_name}")(_h)

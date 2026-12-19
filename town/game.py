@@ -110,7 +110,7 @@ def _roll(st):
     for k, s in st["keys"].items():
         if s == "in_progress":
             st["keys"][k] = "locked"
-    _event(st, "loop_reset", f"The reel turns. Day {st['day']} begins at 06:00.")
+    _event(st, "loop_reset", f"The tide turns. Day {st['day']} begins at 06:00.")
     return True
 
 
@@ -155,7 +155,7 @@ def view(st, player):
     return {"player": player, "difficulty": st["difficulty"], "status": st["status"], "day": st["day"], "loop_seconds": lp,
             "elapsed_s": round(el, 1), "remaining_s": round(max(0.0, lp - el), 1), "clock": {"hour": hour, "text": text}, "keys": keys,
             "keys_earned": sum(1 for s in st["keys"].values() if s == "earned"), "objective": objective(st),
-            "projector": {"place": "theatre"}, "events": st["events"][-20:], "ending": st["ending"]}
+            "boat": {"place": "theatre"}, "projector": {"place": "theatre"}, "events": st["events"][-20:], "ending": st["ending"]}
 
 
 def get(w, player, persist=True):
@@ -250,14 +250,14 @@ def quit_(w, player):
     return view(st, player)
 
 
-def projector(w, player):
+def boat(w, player):
     st = _need(w, player)
     if not st: return err("no game")
     if st["status"] == "won": return view(st, player)
     if st["status"] != "playing": return err("not playing")
     missing = [k["id"] for k in key_defs() if st["keys"][k["id"]] != "earned"]
     if missing:
-        return {"ok": False, "missing": missing, "text": E().get("projector_missing_text", "The projector needs all five keys."), "game": view(st, player)}
+        return {"ok": False, "missing": missing, "text": E().get("boat_missing_text", "The boat needs all five keys."), "game": view(st, player)}
     ps = int(round(play_seconds(st)))
     en = E()["ending"]
     st.update(acc=_elapsed(st), run_ts=None, status="won", ending={"id": en["id"], "title": en["title"], "text": en["text"], "days": st["day"], "play_seconds": ps})
@@ -268,7 +268,12 @@ def projector(w, player):
 
 def content_body():
     e = E()
-    return {"title": e["title"], "tagline": e["tagline"], "intro": e["intro"], "controls": e["controls"], "difficulties": e["difficulties"]}
+    return {"title": e["title"], "tagline": e["tagline"], "intro": e["intro"], "controls": e["controls"], "difficulties": e["difficulties"],
+            "how_to_play": e.get("how_to_play"), "tips": e.get("tips", {}), "first_task": e.get("first_task", ""), "pause": e.get("pause"),
+            "ending": {"title": e["ending"]["title"], "text": e["ending"]["text"]}}
+
+
+projector = boat      # old name, kept as an alias
 
 
 # ------------------------------------------------------------ chat hooks (called by the engine)

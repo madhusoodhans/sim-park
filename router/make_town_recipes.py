@@ -128,7 +128,7 @@ c["recipes"] = [{
         "systemone": [
             {"name": "turn", "description": "What this NPC turn is about.",
              "question": {"type": "choice",
-                          "instructions": "This is what a character in a modern suburb notices right now, before they act. What does the moment mostly call for?",
+                          "instructions": "This is what a character in a small island village notices right now, before they act. What does the moment mostly call for?",
                           "choices": [{"key": k, "description": d} for k, d in CHOICES]}},
             {"name": "hard", "description": "Needs careful multi-step thinking.",
              "question": {"type": "noul",

@@ -1,13 +1,20 @@
 import { town } from "../names";
 import { useState } from "react";
 import { BookOpen, Check, MapPin, Search, X } from "lucide-react";
-import { Button } from "@/components/arc/button/button";
-import { Input } from "@/components/arc/input/input";
-import { Badge } from "@/components/arc/badge/badge";
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
+import { Btn } from "../game/ui/kit";
 
 /* UI building blocks for "Solve a mystery". They take plain props and are NOT wired to the backend yet:
    the field names below are placeholders for the card, not a guess at the /w/api/mystery shapes. */
 import { caseTitle } from "../mystery";
+/* the optional side-case cards use the game kit (no Arc) */
+function Button({ variant, loading, size, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; loading?: boolean; size?: "sm" }) {
+  return <Btn {...p} size={size} variant={variant === "primary" ? "primary" : "soft"} disabled={p.disabled || loading} />;
+}
+function Input({ label, ...p }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+  return <label style={{ display: "grid", gap: 4, fontWeight: 800 }}>{label}<input {...p} style={{ height: 40, borderRadius: 12, border: "2px solid var(--g-line2)", background: "rgba(0,0,0,.3)", color: "var(--g-cream)", padding: "0 12px", font: "inherit" }} /></label>;
+}
+function Badge({ children }: { children: ReactNode; size?: string; tone?: string }) { return <span className="g-chip" style={{ cursor: "default" }}>{children}</span>; }
 import type { Clue, MView, Reveal, SolveResult, Visit } from "../mystery";
 
 export interface SolveAnswer { who: string; where: string; why: string }

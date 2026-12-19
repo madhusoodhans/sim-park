@@ -40,9 +40,9 @@ export function LabelProjector({ root }: { root: React.RefObject<HTMLDivElement 
     if (s.frame % 20 === 1) {
       const cr = cont.getBoundingClientRect();
       s.forbid = [];
-      cont.querySelectorAll<HTMLElement>(".w3-hud .w3-card, .w3-chat, .w3-top, .w3-map, .w3-prompt").forEach((e) => { const r = e.getBoundingClientRect(); if (r.width) s.forbid.push({ x: r.x - cr.x, y: r.y - cr.y, w: r.width, h: r.height }); });
+      cont.querySelectorAll<HTMLElement>(".g-chat, .g-prompt").forEach((e) => { const r = e.getBoundingClientRect(); if (r.width) s.forbid.push({ x: r.x - cr.x, y: r.y - cr.y, w: r.width, h: r.height }); });
       // the game shell's top bar lives outside the walk container: keep labels out from under it too
-      document.querySelectorAll<HTMLElement>(".gm-top").forEach((e) => { const r = e.getBoundingClientRect(); if (r.width) s.forbid.push({ x: r.x - cr.x - 8, y: r.y - cr.y, w: r.width + 16, h: r.height + 8 }); });
+      document.querySelectorAll<HTMLElement>(".g-hud-l, .g-hud-keys, .g-obj, .g-minimap").forEach((e) => { const r = e.getBoundingClientRect(); if (r.width) s.forbid.push({ x: r.x - cr.x - 8, y: r.y - cr.y, w: r.width + 16, h: r.height + 8 }); });
       s.sizes.clear();
     }
     const W = state.size.width, H = state.size.height;

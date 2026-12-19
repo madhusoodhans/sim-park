@@ -77,7 +77,7 @@ ap_ = r.get("approach")
 print(f"== approach for A ({time.time() - t0:.1f} s): {ap_ and ap_['name']} ({ap_ and ap_['kind']}): {ap_ and ap_['line']}")
 ok &= bool(ap_)
 if ap_:
-    rep = http("/api/player/say", {"npc": ap_["npc"], "text": "Yes please, I am looking for the reel number. Can you help?"}, A, timeout=120)
+    rep = http("/api/player/say", {"npc": ap_["npc"], "text": "Yes please, I am looking for the boat registration number. Can you help?"}, A, timeout=120)
     print("   you answer yes ->", ap_["name"], ":", rep.get("reply"))
     ok &= bool(rep.get("reply"))
     again = http("/api/player/near", {"npcs": cands}, A)

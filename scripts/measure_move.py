@@ -13,9 +13,9 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 960, "height": 600})
     game = lambda: pg.evaluate("fetch('/w/api/game').then(r => r.json())")
     pg.goto(f"http://127.0.0.1:8690/?q=low&key={key}"); time.sleep(12)
-    pg.get_by_role("button", name="New game").click(); time.sleep(1)
-    pg.get_by_role("button", name="Start").click(); time.sleep(3)
-    pg.get_by_role("button", name="Skip").click(); time.sleep(4)
+    pg.get_by_role("button", name="Play", exact=True).click(); time.sleep(3)
+    pg.get_by_role("button", name="Skip intro").click(); time.sleep(1)
+    pg.get_by_role("button", name="Start the day").click(); time.sleep(4)
     print("status", game()["status"])
     pg.mouse.click(480, 400)
     pg.evaluate(SAMPLER)
@@ -30,6 +30,7 @@ with sync_playwright() as p:
     for a, c in zip(rec, rec[1:]):
         k = int((c["t"] - t_start) / 5000); buckets[k] = buckets.get(k, 0) + math.dist(a["p"], c["p"])
     print("player metres per 5s bucket:", [round(buckets[k], 1) for k in sorted(buckets)])
+    print("player start/end:", [round(v, 1) for v in rec[0]["p"]], [round(v, 1) for v in rec[-1]["p"]])
     print("keys held at end of each ~5s:", [r["keys"] for r in rec[::max(1, len(rec)//8)]])
     # NPC jumps
     worst = []

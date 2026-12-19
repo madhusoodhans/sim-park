@@ -8,7 +8,7 @@ Susan Bennett was elected mayor in 2018 and is the first woman to be re-elected 
 
 Cathy Morgan's aunt ran the Café from 2009 until 2018, when she retired to Florida.
 
-Joshua Reed's father started the Garage in 1988, and Joshua's sister Hannah Reed works there as a mechanic.
+Joshua Reed's father started the Boatyard in 1988, and Joshua's sister Hannah Reed works there as a mechanic.
 
 Paul Henderson's daughter Lily works as a waitress and cook at the Diner, which her grandfather helped build.
 
@@ -20,6 +20,6 @@ Mark Thompson has been principal of the School since 2014 and lives two blocks f
 
 The Adams family has two teachers: Julie Adams at the School, and her cousin Chloe Adams, who is a student and part-time barista.
 
-Dennis Clark moved to Sim Park in 1999, a year after the Supermarket opened, and has managed it for 15 years.
+Dennis Clark moved to Sim Park in 1999, a year after the General Store opened, and has managed it for 15 years.
 
 The oldest resident of Sim Park is Dorothy Lund, who turned 101 on March 3.

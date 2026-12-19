@@ -20,7 +20,7 @@
  {
   "id": "lq003",
   "book": "01_chronicle.md",
-  "question": "In which year did the Theatre become the community theatre?",
+  "question": "In which year did the Harbour become the village harbour?",
   "answer": "1987",
   "accept": [
    "(?i)1987"
@@ -48,7 +48,7 @@
  {
   "id": "lq006",
   "book": "01_chronicle.md",
-  "question": "Since which year has the Garage been open?",
+  "question": "Since which year has the Boatyard been open?",
   "answer": "1988",
   "accept": [
    "(?i)1988"
@@ -57,7 +57,7 @@
  {
   "id": "lq007",
   "book": "01_chronicle.md",
-  "question": "How many checkout lanes does the Supermarket have?",
+  "question": "How many checkout lanes does the General Store have?",
   "answer": "12 checkout lanes",
   "accept": [
    "(?i)12\\ checkout\\ lanes",
@@ -106,7 +106,7 @@
  {
   "id": "lq012",
   "book": "02_charter.md",
-  "question": "How much does an annual parking permit cost?",
+  "question": "How much does an annual mooring permit cost?",
   "answer": "$60",
   "accept": [
    "(?i)\\$60"
@@ -191,7 +191,7 @@
  {
   "id": "lq021",
   "book": "02_charter.md",
-  "question": "Within how many days may a parking fine be appealed?",
+  "question": "Within how many days may a mooring fine be appealed?",
   "answer": "within 30 days",
   "accept": [
    "(?i)within\\ 30\\ days"
@@ -487,7 +487,7 @@
  {
   "id": "lq053",
   "book": "05_families.md",
-  "question": "For how many years has Dennis Clark managed the Supermarket?",
+  "question": "For how many years has Dennis Clark managed the General Store?",
   "answer": "15 years",
   "accept": [
    "(?i)15\\ years",
@@ -563,9 +563,9 @@
   "id": "lq061",
   "book": "06_events.md",
   "question": "What does the Bake Sale raise money for?",
-  "answer": "school bus fund",
+  "answer": "school boat fund",
   "accept": [
-   "(?i)school\\ bus\\ fund"
+   "(?i)school\\ boat\\ fund"
   ]
  },
  {
@@ -609,7 +609,7 @@
  {
   "id": "lq066",
   "book": "07_records.md",
-  "question": "How many miles of trails does the Park have?",
+  "question": "How many miles of trails does the Village Green have?",
   "answer": "3.2 miles",
   "accept": [
    "(?i)3\\.2\\ miles",
@@ -628,7 +628,7 @@
  {
   "id": "lq068",
   "book": "07_records.md",
-  "question": "How much does parking at the Park cost per day?",
+  "question": "How much does the picnic shelter at the Village Green cost per day?",
   "answer": "$3 per day",
   "accept": [
    "(?i)\\$3\\ per\\ day"
@@ -701,7 +701,7 @@
  {
   "id": "lq076",
   "book": "08_theatre.md",
-  "question": "How many people attended the first film at the Theatre?",
+  "question": "How many people welcomed the first ferry at the Harbour?",
   "answer": "280 people",
   "accept": [
    "(?i)280\\ people",
@@ -711,26 +711,26 @@
  {
   "id": "lq077",
   "book": "08_theatre.md",
-  "question": "How many seats does the Theatre have?",
-  "answer": "312 seats",
+  "question": "How many mooring places does the Harbour have?",
+  "answer": "312 mooring places",
   "accept": [
-   "(?i)312\\ seats",
+   "(?i)312\\ mooring\\ places",
    "\\b312\\b"
   ]
  },
  {
   "id": "lq078",
   "book": "08_theatre.md",
-  "question": "Who bought the cinema in 1987?",
-  "answer": "the community",
+  "question": "Who bought the old ferry boat in 1987?",
+  "answer": "the village",
   "accept": [
-   "(?i)the\\ community"
+   "(?i)the\\ village"
   ]
  },
  {
   "id": "lq079",
   "book": "08_theatre.md",
-  "question": "How much does a child ticket cost?",
+  "question": "How much does a child fare cost?",
   "answer": "$10",
   "accept": [
    "(?i)\\$10"
@@ -739,17 +739,17 @@
  {
   "id": "lq080",
   "book": "08_theatre.md",
-  "question": "How many productions does the season pass cover?",
-  "answer": "six main productions",
+  "question": "How many sailings does the season pass cover?",
+  "answer": "six main sailings",
   "accept": [
-   "(?i)six\\ main\\ productions",
+   "(?i)six\\ main\\ sailings",
    "(?i)\\b6\\s*main"
   ]
  },
  {
   "id": "lq081",
   "book": "08_theatre.md",
-  "question": "How much does popcorn cost?",
+  "question": "How much do fish and chips cost?",
   "answer": "$6",
   "accept": [
    "(?i)\\$6"
@@ -758,7 +758,7 @@
  {
   "id": "lq082",
   "book": "08_theatre.md",
-  "question": "Who runs the stage lights and sound?",
+  "question": "Who runs the harbour lights and radio?",
   "answer": "Steve Murphy",
   "accept": [
    "(?i)Steve\\ Murphy"
@@ -786,10 +786,10 @@
  {
   "id": "lq085",
   "book": "08_theatre.md",
-  "question": "How many performances did the longest-running play have?",
-  "answer": "63 performances",
+  "question": "How many races did the longest regatta season have?",
+  "answer": "63 races",
   "accept": [
-   "(?i)63\\ performances",
+   "(?i)63\\ races",
    "\\b63\\b"
   ]
  },
@@ -991,7 +991,7 @@
  {
   "id": "lq107",
   "book": "10_trades.md",
-  "question": "How much does an oil change cost?",
+  "question": "How much does an engine oil change cost?",
   "answer": "$49.99",
   "accept": [
    "(?i)\\$49\\.99"

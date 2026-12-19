@@ -51,91 +51,91 @@
   "id": "wf009",
   "kind": "price",
   "subject": "milk",
-  "fact": "A gallon of milk costs $3.89 at the Supermarket."
+  "fact": "A gallon of milk costs $3.89 at the General Store."
  },
  {
   "id": "wf010",
   "kind": "price",
   "subject": "bread",
-  "fact": "A loaf of bread costs $2.99 at the Supermarket."
+  "fact": "A loaf of bread costs $2.99 at the General Store."
  },
  {
   "id": "wf011",
   "kind": "price",
   "subject": "eggs",
-  "fact": "A dozen eggs cost $3.49 at the Supermarket."
+  "fact": "A dozen eggs cost $3.49 at the General Store."
  },
  {
   "id": "wf012",
   "kind": "price",
   "subject": "bananas",
-  "fact": "Bananas cost $0.59 per pound at the Supermarket."
+  "fact": "Bananas cost $0.59 per pound at the General Store."
  },
  {
   "id": "wf013",
   "kind": "price",
   "subject": "apples",
-  "fact": "Apples cost $1.79 per pound at the Supermarket."
+  "fact": "Apples cost $1.79 per pound at the General Store."
  },
  {
   "id": "wf014",
   "kind": "price",
   "subject": "chicken breast",
-  "fact": "Chicken breast costs $4.99 per pound at the Supermarket."
+  "fact": "Chicken breast costs $4.99 per pound at the General Store."
  },
  {
   "id": "wf015",
   "kind": "price",
   "subject": "salmon fillet",
-  "fact": "Salmon fillet costs $11.99 per pound at the Supermarket."
+  "fact": "Salmon fillet costs $11.99 per pound at the General Store."
  },
  {
   "id": "wf016",
   "kind": "price",
   "subject": "coffee beans",
-  "fact": "A 12 oz bag of coffee beans costs $8.99 at the Supermarket."
+  "fact": "A 12 oz bag of coffee beans costs $8.99 at the General Store."
  },
  {
   "id": "wf017",
   "kind": "price",
   "subject": "rice",
-  "fact": "A 5 lb bag of rice costs $6.49 at the Supermarket."
+  "fact": "A 5 lb bag of rice costs $6.49 at the General Store."
  },
  {
   "id": "wf018",
   "kind": "price",
-  "subject": "parking permit",
-  "fact": "An annual parking permit costs $60 at City Hall."
+  "subject": "mooring permit",
+  "fact": "An annual mooring permit costs $60 at Town Hall."
  },
  {
   "id": "wf019",
   "kind": "price",
   "subject": "dog licence",
-  "fact": "A dog licence costs $25 at City Hall."
+  "fact": "A dog licence costs $25 at Town Hall."
  },
  {
   "id": "wf020",
   "kind": "price",
   "subject": "business licence",
-  "fact": "A business licence costs $150 at City Hall."
+  "fact": "A business licence costs $150 at Town Hall."
  },
  {
   "id": "wf021",
   "kind": "price",
   "subject": "building permit",
-  "fact": "A building permit costs $120 at City Hall."
+  "fact": "A building permit costs $120 at Town Hall."
  },
  {
   "id": "wf022",
   "kind": "price",
   "subject": "marriage licence",
-  "fact": "A marriage licence costs $50 at City Hall."
+  "fact": "A marriage licence costs $50 at Town Hall."
  },
  {
   "id": "wf023",
   "kind": "price",
   "subject": "birth certificate",
-  "fact": "A copy of a birth certificate costs $15 at City Hall."
+  "fact": "A copy of a birth certificate costs $15 at Town Hall."
  },
  {
   "id": "wf024",
@@ -225,49 +225,49 @@
   "id": "wf038",
   "kind": "price",
   "subject": "oil change",
-  "fact": "An oil change at the Auto Garage costs $49.99."
+  "fact": "An engine oil change at the Boatyard costs $49.99."
  },
  {
   "id": "wf039",
   "kind": "price",
-  "subject": "tyre rotation",
-  "fact": "A tyre rotation at the Auto Garage costs $25."
+  "subject": "propeller check",
+  "fact": "A propeller check at the Boatyard costs $25."
  },
  {
   "id": "wf040",
   "kind": "price",
   "subject": "brake pads",
-  "fact": "Brake pads cost $180 per axle at the Auto Garage."
+  "fact": "A new propeller costs $180 each at the Boatyard."
  },
  {
   "id": "wf041",
   "kind": "price",
-  "subject": "car battery",
-  "fact": "A car battery costs $140 at the Auto Garage."
+  "subject": "boat battery",
+  "fact": "A boat battery costs $140 at the Boatyard."
  },
  {
   "id": "wf042",
   "kind": "price",
   "subject": "inspection",
-  "fact": "A state inspection costs $35 at the Auto Garage."
+  "fact": "A hull inspection costs $35 at the Boatyard."
  },
  {
   "id": "wf043",
   "kind": "price",
   "subject": "diagnostic",
-  "fact": "A diagnostic check costs $80 at the Auto Garage."
+  "fact": "An engine diagnostic check costs $80 at the Boatyard."
  },
  {
   "id": "wf044",
   "kind": "price",
   "subject": "alignment",
-  "fact": "A wheel alignment costs $90 at the Auto Garage."
+  "fact": "A rudder alignment costs $90 at the Boatyard."
  },
  {
   "id": "wf045",
   "kind": "price",
   "subject": "garage labour",
-  "fact": "Labour at the Auto Garage costs $95 per hour."
+  "fact": "Labour at the Boatyard costs $95 per hour."
  },
  {
   "id": "wf046",
@@ -315,7 +315,7 @@
   "id": "wf053",
   "kind": "price",
   "subject": "park entry",
-  "fact": "Entry to the Park is free; parking costs $3 per day."
+  "fact": "Entry to the Village Green is free; the picnic shelter costs $3 per day."
  },
  {
   "id": "wf054",
@@ -404,32 +404,32 @@
  {
   "id": "wf068",
   "kind": "price",
-  "subject": "adult ticket",
-  "fact": "An adult Theatre ticket costs $18."
+  "subject": "adult fare",
+  "fact": "An adult Harbour boat-trip fare costs $18."
  },
  {
   "id": "wf069",
   "kind": "price",
-  "subject": "child ticket",
-  "fact": "A child Theatre ticket costs $10."
+  "subject": "child fare",
+  "fact": "A child Harbour boat-trip fare costs $10."
  },
  {
   "id": "wf070",
   "kind": "price",
-  "subject": "senior ticket",
-  "fact": "A senior Theatre ticket costs $12."
+  "subject": "senior fare",
+  "fact": "A senior Harbour boat-trip fare costs $12."
  },
  {
   "id": "wf071",
   "kind": "price",
-  "subject": "popcorn",
-  "fact": "Popcorn costs $6 at the Theatre."
+  "subject": "fish and chips",
+  "fact": "Fish and chips cost $6 at the Harbour kiosk."
  },
  {
   "id": "wf072",
   "kind": "price",
   "subject": "season pass",
-  "fact": "A Theatre season pass costs $120."
+  "fact": "A Harbour season pass costs $120."
  },
  {
   "id": "wf073",
@@ -458,8 +458,8 @@
  {
   "id": "wf077",
   "kind": "price",
-  "subject": "parking fine",
-  "fact": "A parking fine is $45."
+  "subject": "mooring fine",
+  "fact": "A mooring fine is $45."
  },
  {
   "id": "wf078",
@@ -470,8 +470,8 @@
  {
   "id": "wf079",
   "kind": "price",
-  "subject": "bus pass",
-  "fact": "A school bus pass costs $30 per month."
+  "subject": "launch pass",
+  "fact": "A launch pass costs $30 per month."
  },
  {
   "id": "wf080",
@@ -513,13 +513,13 @@
   "id": "wf086",
   "kind": "rule",
   "subject": "supermarket hours",
-  "fact": "The Supermarket is open 07:00 to 19:00 and has 12 checkout lanes."
+  "fact": "The General Store is open 07:00 to 19:00 and has 12 checkout lanes."
  },
  {
   "id": "wf087",
   "kind": "rule",
   "subject": "dogs",
-  "fact": "Dogs must be on a leash except in the off-leash dog area of the Park."
+  "fact": "Dogs must be on a leash except in the off-leash dog area of the Village Green."
  },
  {
   "id": "wf088",
@@ -537,7 +537,7 @@
   "id": "wf090",
   "kind": "date",
   "subject": "Summer Concert",
-  "fact": "The Summer Concert in the Park is on the last Saturday of July."
+  "fact": "The Summer Concert in the Village Green is on the last Saturday of July."
  },
  {
   "id": "wf091",
@@ -549,7 +549,7 @@
   "id": "wf092",
   "kind": "fact",
   "subject": "Sim Park",
-  "fact": "Sim Park has about 18,400 residents and was incorporated in 1952."
+  "fact": "Sim Park has about 1,840 residents and was incorporated in 1952."
  },
  {
   "id": "wf093",
@@ -561,7 +561,7 @@
   "id": "wf094",
   "kind": "fact",
   "subject": "supermarket opening",
-  "fact": "The Supermarket opened in 1998."
+  "fact": "The General Store opened in 1998."
  },
  {
   "id": "wf095",
@@ -585,7 +585,7 @@
   "id": "wf098",
   "kind": "fact",
   "subject": "garage opening",
-  "fact": "The Auto Garage has been open since 1988; Joshua Reed took over from his father in 2016."
+  "fact": "The Boatyard has been open since 1988; Joshua Reed took over from his father in 2016."
  },
  {
   "id": "wf099",
@@ -596,14 +596,14 @@
  {
   "id": "wf100",
   "kind": "fact",
-  "subject": "theatre opening",
-  "fact": "The Theatre opened in 1931 as a cinema, became the community theatre in 1987 and has 312 seats."
+  "subject": "harbour opening",
+  "fact": "The Harbour opened in 1931 as the ferry landing, became the village harbour in 1987 and has 312 mooring places."
  },
  {
   "id": "wf101",
   "kind": "fact",
   "subject": "park",
-  "fact": "Maple Pond in the Park is 4 acres and the Park has 3.2 miles of trails."
+  "fact": "Maple Pond in the Village Green is 4 acres and the Village Green has 3.2 miles of trails."
  },
  {
   "id": "wf102",
@@ -639,13 +639,13 @@
   "id": "wf107",
   "kind": "ownership",
   "subject": "Dennis Clark",
-  "fact": "Dennis Clark manages the Supermarket."
+  "fact": "Dennis Clark manages the General Store."
  },
  {
   "id": "wf108",
   "kind": "ownership",
   "subject": "Laura Mitchell",
-  "fact": "Laura Mitchell is the city clerk at City Hall."
+  "fact": "Laura Mitchell is the city clerk at Town Hall."
  },
  {
   "id": "wf109",
@@ -669,7 +669,7 @@
   "id": "wf112",
   "kind": "ownership",
   "subject": "Joshua Reed",
-  "fact": "Joshua Reed owns the Auto Garage."
+  "fact": "Joshua Reed owns the Boatyard."
  },
  {
   "id": "wf113",
@@ -699,7 +699,7 @@
   "id": "wf117",
   "kind": "ownership",
   "subject": "Robert Hill",
-  "fact": "Robert Hill manages the Theatre."
+  "fact": "Robert Hill manages the Harbour."
  },
  {
   "id": "wf118",
@@ -759,7 +759,7 @@
   "id": "wf127",
   "kind": "family",
   "subject": "Hannah Reed",
-  "fact": "Hannah Reed is Joshua Reed's sister and works as a mechanic at the Auto Garage."
+  "fact": "Hannah Reed is Joshua Reed's sister and works as a mechanic at the Boatyard."
  },
  {
   "id": "wf128",
@@ -777,13 +777,13 @@
   "id": "wf130",
   "kind": "family",
   "subject": "Joshua Reed",
-  "fact": "Joshua Reed took the Auto Garage from his father in 2016."
+  "fact": "Joshua Reed took the Boatyard from his father in 2016."
  },
  {
   "id": "wf131",
   "kind": "distance",
   "subject": "park-supermarket",
-  "fact": "The Park is about 580 map units from the Supermarket (centre to centre)."
+  "fact": "The Village Green is about 580 map units from the General Store (centre to centre)."
  },
  {
   "id": "wf132",
@@ -795,25 +795,25 @@
   "id": "wf133",
   "kind": "distance",
   "subject": "city_hall-library",
-  "fact": "The City Hall is about 195 map units from the Library (centre to centre)."
+  "fact": "The Town Hall is about 195 map units from the Library (centre to centre)."
  },
  {
   "id": "wf134",
   "kind": "distance",
   "subject": "park-theatre",
-  "fact": "The Park is about 240 map units from the Theatre (centre to centre)."
+  "fact": "The Village Green is about 240 map units from the Harbour (centre to centre)."
  },
  {
   "id": "wf135",
   "kind": "distance",
   "subject": "police-park",
-  "fact": "The Police Station is about 267 map units from the Park (centre to centre)."
+  "fact": "The Police Station is about 267 map units from the Village Green (centre to centre)."
  },
  {
   "id": "wf136",
   "kind": "distance",
   "subject": "bank-city_hall",
-  "fact": "The Bank is about 226 map units from the City Hall (centre to centre)."
+  "fact": "The Bank is about 226 map units from the Town Hall (centre to centre)."
  },
  {
   "id": "wf137",
@@ -825,7 +825,7 @@
   "id": "wf138",
   "kind": "distance",
   "subject": "office-garage",
-  "fact": "The Tech Office is about 180 map units from the Auto Garage (centre to centre)."
+  "fact": "The Tech Office is about 180 map units from the Boatyard (centre to centre)."
  },
  {
   "id": "wf139",
@@ -837,7 +837,7 @@
   "id": "wf140",
   "kind": "distance",
   "subject": "cafe-supermarket",
-  "fact": "The Caf\u00e9 is about 225 map units from the Supermarket (centre to centre)."
+  "fact": "The Caf\u00e9 is about 225 map units from the General Store (centre to centre)."
  },
  {
   "id": "wf141",
@@ -848,8 +848,8 @@
  {
   "id": "wf142",
   "kind": "location",
-  "subject": "Auto Garage",
-  "fact": "The Auto Garage is at map position (240,220)."
+  "subject": "Boatyard",
+  "fact": "The Boatyard is at map position (240,220)."
  },
  {
   "id": "wf143",

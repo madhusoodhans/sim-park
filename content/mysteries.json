@@ -14,7 +14,7 @@
     "school caretaker",
     "the caretaker"
    ],
-   "where": "the back workshop bay of the Auto Garage",
+   "where": "the back workshop bay of the Boatyard",
    "where_keywords": [
     "workshop",
     "back bay",
@@ -65,8 +65,8 @@
     {
      "id": "trophy3",
      "npc": "joshua",
-     "note": "Chris borrowed the back bay and the buffing wheel at the Garage all weekend.",
-     "text": "Chris Walker asked to borrow the back workshop bay and the buffing wheel at your Auto Garage for the weekend, and you saw a shiny gold trophy on the workbench under a cloth",
+     "note": "Chris borrowed the back bay and the buffing wheel at the Boatyard all weekend.",
+     "text": "Chris Walker asked to borrow the back workshop bay and the buffing wheel at your Boatyard for the weekend, and you saw a shiny gold trophy on the workbench under a cloth",
      "keywords": [
       "chris",
       "workshop",
@@ -106,8 +106,8 @@
   {
    "id": "hats",
    "title": "Who Put Knitted Hats on the Shopping Carts?",
-   "intro": "Every shopping cart at the Supermarket woke up on Tuesday with a colourful knitted hat on its handle. Nobody is upset, but everyone wants to know who did it, where the knitting happens, and why.",
-   "event": "Word spreads that someone put knitted hats on every shopping cart at the Supermarket.",
+   "intro": "Every shopping cart at the General Store woke up on Tuesday with a colourful knitted hat on its handle. Nobody is upset, but everyone wants to know who did it, where the knitting happens, and why.",
+   "event": "Word spreads that someone put knitted hats on every shopping cart at the General Store.",
    "culprit": "Grace Hall",
    "aliases": [
     "grace",
@@ -154,7 +154,7 @@
      "id": "hats2",
      "npc": "karen",
      "note": "The security camera shows Grace Hall with a big tote bag of wool at the carts at 6 a.m.",
-     "text": "you checked the parking-lot camera and saw Grace Hall, the records clerk, at six on Tuesday morning with a big tote bag full of wool walking along the row of carts",
+     "text": "you checked the quay camera and saw Grace Hall, the records clerk, at six on Tuesday morning with a big tote bag full of wool walking along the row of carts",
      "keywords": [
       "grace",
       "hall",
@@ -200,7 +200,7 @@
     },
     {
      "npc": "ryan",
-     "text": "you saw a few stray hats caught on a bush in the Park, but they were lost by a kid, not part of the case."
+     "text": "you saw a few stray hats caught on a bush in the Village Green, but they were lost by a kid, not part of the case."
     }
    ]
   },
@@ -218,7 +218,7 @@
     "the intern",
     "intern"
    ],
-   "where": "the prop shelf in the back storeroom of the Theatre",
+   "where": "the prop shelf in the back storeroom of the Harbour",
    "where_keywords": [
     "prop shelf",
     "storeroom",
@@ -269,8 +269,8 @@
     {
      "id": "duck3",
      "npc": "robert",
-     "note": "A yellow rubber duck was found on the Theatre's prop shelf in the back storeroom.",
-     "text": "you found a yellow rubber duck on the prop shelf in the back storeroom of the Theatre, sitting next to the costumes for the opening night, and Ben Cooper had a key to the room that week",
+     "note": "A yellow rubber duck was found on the Harbour's prop shelf in the back storeroom.",
+     "text": "you found a yellow rubber duck on the prop shelf in the back storeroom of the Harbour, sitting next to the costumes for the opening night, and Ben Cooper had a key to the room that week",
      "keywords": [
       "duck",
       "prop shelf",
@@ -309,9 +309,9 @@
   },
   {
    "id": "gnome",
-   "title": "Who Keeps Moving the Park's Garden Gnome?",
+   "title": "Who Keeps Moving the Village Green's Garden Gnome?",
    "intro": "A small stone garden gnome in a red hat shows up in a new spot around Maple Pond every morning. Nobody is bothered, but people want to know who moves it, where it sleeps at night, and why.",
-   "event": "Word spreads that the Park's mystery garden gnome is turning up in a new spot every day.",
+   "event": "Word spreads that the Village Green's mystery garden gnome is turning up in a new spot every day.",
    "culprit": "Emma Collins",
    "aliases": [
     "emma",
@@ -384,7 +384,7 @@
      "id": "gnome4",
      "npc": "laura",
      "note": "Emma filed a form for a gnome-hunt game where kids earn a Library sticker.",
-     "text": "Emma Collins filled out a small form for a Library reading game where kids follow gnome clues around the Park and earn a sticker for every number they find",
+     "text": "Emma Collins filled out a small form for a Library reading game where kids follow gnome clues around the Village Green and earn a sticker for every number they find",
      "keywords": [
       "emma",
       "form",
@@ -403,7 +403,7 @@
     },
     {
      "npc": "joshua",
-     "text": "you remember a customer asking to fix a gnome-shaped mailbox, but it has nothing to do with the Park."
+     "text": "you remember a customer asking to fix a gnome-shaped mailbox, but it has nothing to do with the Village Green."
     }
    ]
   },
@@ -458,8 +458,8 @@
     {
      "id": "raffle2",
      "npc": "joshua",
-     "note": "Diana Shaw loaded a jar wrapped in a blue scarf into her car behind the Garage on Friday night.",
-     "text": "on Friday night you saw Diana Shaw, the Bank's bookkeeper, put a big glass jar wrapped in a blue scarf into her car behind the Garage and drive toward the Bank",
+     "note": "Diana Shaw loaded a jar wrapped in a blue scarf into her handcart behind the Boatyard on Friday night.",
+     "text": "on Friday night you saw Diana Shaw, the Bank's bookkeeper, put a big glass jar wrapped in a blue scarf into her handcart behind the Boatyard and walk toward the Bank",
      "keywords": [
       "diana",
       "shaw",
@@ -502,7 +502,7 @@
    "herrings": [
     {
      "npc": "robert",
-     "text": "you remember a few raffle tickets left in the Theatre lobby, but those were old tickets from a past show and nothing to do with the jar."
+     "text": "you remember a few raffle tickets left in the Harbour lobby, but those were old tickets from a past show and nothing to do with the jar."
     },
     {
      "npc": "dennis",

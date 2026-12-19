@@ -1,0 +1,182 @@
+{
+ "f_gestic_talk_neutral_01": {
+  "dur": 27.367,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   0
+  ],
+  "kb": 137
+ },
+ "f_idle_look_around_01": {
+  "dur": 4.5,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   0
+  ],
+  "kb": 64
+ },
+ "f_idle_neutral_01": {
+  "dur": 15.567,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   0
+  ],
+  "kb": 61
+ },
+ "f_idle_neutral_05": {
+  "dur": 32.767,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   0
+  ],
+  "kb": 67
+ },
+ "f_idle_waiting_01": {
+  "dur": 47.533,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   0
+  ],
+  "kb": 137
+ },
+ "f_run_neutral": {
+  "dur": 0.867,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   2.6309891128540244
+  ],
+  "kb": 56
+ },
+ "f_sit_chair_idle_neutral_01": {
+  "dur": 33.267,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   0
+  ],
+  "kb": 77
+ },
+ "f_walk_neutral": {
+  "dur": 1.267,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   1.5966254519809726
+  ],
+  "kb": 64
+ },
+ "f_wave_01": {
+  "dur": 5.567,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   0
+  ],
+  "kb": 72
+ },
+ "m_gestic_talk_neutral_01": {
+  "dur": 35.6,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   -1.0206058220774139e-11
+  ],
+  "kb": 151
+ },
+ "m_idle_look_around_01": {
+  "dur": 4.667,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   2.709748536666723e-10
+  ],
+  "kb": 67
+ },
+ "m_idle_neutral_01": {
+  "dur": 11.7,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   0
+  ],
+  "kb": 61
+ },
+ "m_idle_neutral_05": {
+  "dur": 34.567,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   -2.98023217215615e-10
+  ],
+  "kb": 88
+ },
+ "m_idle_waiting_01": {
+  "dur": 47.033,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   2.709748536666723e-10
+  ],
+  "kb": 119
+ },
+ "m_run_neutral": {
+  "dur": 0.8,
+  "tracks": 123,
+  "root": [
+   -1.0646947146142338e-7,
+   0,
+   2.3572972679138218
+  ],
+  "kb": 58
+ },
+ "m_sit_chair_idle_neutral_01": {
+  "dur": 36.133,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   0
+  ],
+  "kb": 79
+ },
+ "m_walk_neutral": {
+  "dur": 1.1,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   1.4958643913269043
+  ],
+  "kb": 63
+ },
+ "m_wave_01": {
+  "dur": 2.867,
+  "tracks": 123,
+  "root": [
+   0,
+   0,
+   0
+  ],
+  "kb": 71
+ }
+}

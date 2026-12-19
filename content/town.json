@@ -14,23 +14,23 @@
   },
   {
    "id": "supermarket",
-   "name": "Supermarket",
+   "name": "General Store",
    "kind": "shop",
    "x": 190,
    "y": 20,
    "w": 260,
    "h": 160,
-   "description": "A big supermarket with 12 checkout lanes, a deli counter and a wall of aisles."
+   "description": "The island's general store: 12 checkout lanes, a deli counter and a wall of aisles. Deliveries arrive by boat."
   },
   {
    "id": "city_hall",
-   "name": "City Hall",
+   "name": "Town Hall",
    "kind": "civic",
    "x": 470,
    "y": 20,
    "w": 200,
    "h": 160,
-   "description": "Brick municipal building with the mayor's office, the city clerk's counter and the council chamber."
+   "description": "Whitewashed town hall with the mayor's office, the village clerk's counter and the council chamber."
   },
   {
    "id": "library",
@@ -50,7 +50,7 @@
    "y": 20,
    "w": 120,
    "h": 140,
-   "description": "Sixty-bed hospital with an urgent-care desk, an emergency room and a pharmacy."
+   "description": "Small island hospital with sixty beds, an urgent-care desk, an emergency room and a pharmacy."
   },
   {
    "id": "gym",
@@ -64,13 +64,13 @@
   },
   {
    "id": "garage",
-   "name": "Auto Garage",
+   "name": "Boatyard",
    "kind": "industry",
    "x": 240,
    "y": 220,
    "w": 150,
    "h": 150,
-   "description": "Family-run garage with three service bays and a wall of tools."
+   "description": "Family-run boatyard with a slipway, three repair sheds and a wall of tools."
   },
   {
    "id": "office",
@@ -114,13 +114,13 @@
   },
   {
    "id": "homes",
-   "name": "Homes",
+   "name": "Cottages",
    "kind": "homes",
    "x": 340,
    "y": 580,
    "w": 160,
    "h": 100,
-   "description": "A tree-lined street of houses and townhouses where most residents live."
+   "description": "A lane of small cottages and fishermen's houses where most residents live."
   },
   {
    "id": "police",
@@ -134,23 +134,23 @@
   },
   {
    "id": "park",
-   "name": "Park",
+   "name": "Village Green",
    "kind": "landmark",
    "x": 520,
    "y": 430,
    "w": 320,
    "h": 250,
-   "description": "Sim Park Park with Maple Pond, 3.2 miles of trails, a picnic shelter and a ranger booth."
+   "description": "The Village Green with Maple Pond, 3.2 miles of trails along the shore, a picnic shelter and a ranger booth."
   },
   {
    "id": "theatre",
-   "name": "Theatre",
+   "name": "Harbour",
    "kind": "landmark",
    "x": 860,
    "y": 450,
    "w": 120,
    "h": 200,
-   "description": "Historic 312-seat theatre, a cinema until 1987, now the community stage. A locked projector room sits above the balcony."
+   "description": "The island harbour: 312 mooring places, a ferry jetty, a fish-and-chips kiosk and the old boathouse at the end of the main jetty, where the old motor boat is kept."
   }
  ]
 }

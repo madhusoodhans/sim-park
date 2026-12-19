@@ -1,8 +1,8 @@
 [
  {
   "id": "ev01_power_outage",
-  "title": "Power outage on Elm Street",
-  "description": "A transformer blows at dusk and Elm Street goes dark; the Caf\u00e9, the Supermarket and the Library lose power.",
+  "title": "Power outage on Quay Lane",
+  "description": "A transformer blows at dusk and Quay Lane goes dark; the Caf\u00e9, the General Store and the Library lose power.",
   "places": [
    "cafe",
    "supermarket",
@@ -68,14 +68,14 @@
  {
   "id": "ev05_road_works",
   "title": "Road works on the main road",
-  "description": "Elm Street is dug up for pipes; the shuttle bus is rerouted and the Supermarket deliveries are late.",
+  "description": "Quay Lane is dug up for pipes; the launch timetable is changed and the General Store deliveries are late.",
   "places": [
    "supermarket",
    "city_hall",
    "park"
   ],
   "involves_roles": [
-   "shuttle driver",
+   "launch skipper",
    "city clerk",
    "store manager",
    "events coordinator"
@@ -101,7 +101,7 @@
  },
  {
   "id": "ev07_price_dispute",
-  "title": "Supermarket price dispute",
+  "title": "General Store price dispute",
   "description": "A customer says the salmon fillet was charged above the shelf price; Janet comes to test the scales.",
   "places": [
    "supermarket",
@@ -149,15 +149,15 @@
  },
  {
   "id": "ev10_theatre_power_cut",
-  "title": "Power cut at the Theatre",
+  "title": "Power cut at the Harbour",
   "description": "The lights go out ten minutes before curtain on a sold-out night of 312 seats.",
   "places": [
    "theatre",
    "police"
   ],
   "involves_roles": [
-   "theatre manager",
-   "stage technician",
+   "harbour manager",
+   "harbour technician",
    "musician",
    "police officer"
   ],
@@ -165,7 +165,7 @@
  },
  {
   "id": "ev11_lost_dog",
-  "title": "A lost dog in the Park",
+  "title": "A lost dog in the Village Green",
   "description": "A golden retriever slips its leash at the off-leash dog area and runs for the road.",
   "places": [
    "park",
@@ -178,12 +178,12 @@
    "community officer",
    "retired pilot"
   ],
-  "stakes": "The dog could be hit on Elm Street and its owner is distraught."
+  "stakes": "The dog could fall off the quay and its owner is distraught."
  },
  {
   "id": "ev12_parking_dispute",
-  "title": "Parking dispute at the Caf\u00e9",
-  "description": "Two neighbours argue over one parking space outside the Caf\u00e9 and call the Police Station.",
+  "title": "Mooring dispute at the Caf\u00e9",
+  "description": "Two neighbours argue over one boat space outside the Caf\u00e9 and call the Police Station.",
   "places": [
    "cafe",
    "police",
@@ -200,7 +200,7 @@
  {
   "id": "ev13_budget_vote",
   "title": "Council budget vote",
-  "description": "The city council votes on the $38 million budget; the Library and the Park both ask for more.",
+  "description": "The city council votes on the $38 million budget; the Library and the Village Green both ask for more.",
   "places": [
    "city_hall",
    "library",
@@ -233,7 +233,7 @@
  {
   "id": "ev15_card_fraud",
   "title": "Bank card-fraud alert",
-  "description": "The Bank sees strange card charges at the Supermarket; Oliver flags 14 accounts.",
+  "description": "The Bank sees strange card charges at the General Store; Oliver flags 14 accounts.",
   "places": [
    "bank",
    "supermarket",
@@ -249,8 +249,8 @@
  },
  {
   "id": "ev16_garage_recall",
-  "title": "Garage recall notice",
-  "description": "A car maker recalls a brake part; the Garage has 22 cars to check this week.",
+  "title": "Boatyard recall notice",
+  "description": "An engine maker recalls a gasket part; the Boatyard has 22 boats to check this week.",
   "places": [
    "garage",
    "bank"
@@ -260,7 +260,7 @@
    "apprentice mechanic",
    "accountant"
   ],
-  "stakes": "Delays could leave customers without a car."
+  "stakes": "Delays could leave customers without a boat."
  },
  {
   "id": "ev17_bake_sale",
@@ -277,11 +277,11 @@
    "student",
    "store manager"
   ],
-  "stakes": "The school bus fund could fall short."
+  "stakes": "The school boat fund could fall short."
  },
  {
   "id": "ev18_park_concert",
-  "title": "Summer Concert in the Park",
+  "title": "Summer Concert in the Village Green",
   "description": "The last Saturday of July: Leo plays by Maple Pond and the shelter is fully booked.",
   "places": [
    "park",
@@ -292,7 +292,7 @@
    "musician",
    "park ranger",
    "events coordinator",
-   "stage technician"
+   "harbour technician"
   ],
   "stakes": "Rain could cancel it and the food stalls lose a day of sales."
  },
@@ -313,8 +313,8 @@
  },
  {
   "id": "ev20_freight_delay",
-  "title": "Supermarket delivery delay",
-  "description": "The produce truck is delayed and the Supermarket runs out of milk and eggs.",
+  "title": "General Store delivery delay",
+  "description": "The produce truck is delayed and the General Store runs out of milk and eggs.",
   "places": [
    "supermarket",
    "garage"
@@ -339,7 +339,7 @@
    "restaurant owner",
    "reporter",
    "records clerk",
-   "shuttle driver"
+   "launch skipper"
   ],
   "stakes": "The suitcase may hold something that upsets the town."
  },
@@ -362,7 +362,7 @@
  {
   "id": "ev23_remembrance_day",
   "title": "Storm remembrance evening",
-  "description": "On the anniversary of the Big Storm of 1996 the town gathers in the Park and names the volunteers.",
+  "description": "On the anniversary of the Big Storm of 1996 the town gathers in the Village Green and names the volunteers.",
   "places": [
    "park",
    "city_hall"
@@ -424,7 +424,7 @@
  {
   "id": "ev27_permit_lottery",
   "title": "Park permit lottery",
-  "description": "The Park has four picnic shelters for a holiday weekend and ten families apply.",
+  "description": "The Village Green has four picnic shelters for a holiday weekend and ten families apply.",
   "places": [
    "park",
    "city_hall"
@@ -453,7 +453,7 @@
  },
  {
   "id": "ev29_clock_stops",
-  "title": "The City Hall clock stops at noon",
+  "title": "The Town Hall clock stops at noon",
   "description": "The tower clock stops, and Ben offers to repair it alone.",
   "places": [
    "city_hall",

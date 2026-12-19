@@ -1,17 +1,16 @@
 import { lazy, Suspense } from "react";
 import { useEffect, useRef } from "react";
-import { CircleHelp, Moon, Sun } from "lucide-react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/arc/tabs/tabs";
-import { Button } from "@/components/arc/button/button";
+import { CircleHelp } from "lucide-react";
 import { fmt } from "./api";
-import { town } from "./names";
 import { StoreProvider, useStore } from "./store";
-import { useTheme } from "./ui";
 import { Town } from "./views/Town";
 import { Npcs } from "./views/Npcs";
 import { NpcPanel } from "./views/Person";
 import { GameProvider, useGame } from "./game/state";
-import { Intro, PauseMenu, Title, TopBar, Toasts, Won } from "./game/screens";
+import { HowTo, Intro, PauseMenu, Title, Won } from "./game/screens";
+import { Hud, Toasts } from "./game/Hud";
+import { Btn, Tabs } from "./game/ui/kit";
+import { useCopy } from "./game/copy";
 
 const Walk = lazy(() => import("./walk/Walk"));
 const Machine = lazy(() => import("./views/Machine").then((m) => ({ default: m.Machine })));
@@ -22,7 +21,7 @@ const Models = lazy(() => import("./views/Models").then((m) => ({ default: m.Mod
 const Capacity = lazy(() => import("./views/Capacity").then((m) => ({ default: m.Capacity })));
 
 const VIEWS = [
-  ["walk", "Walk"], ["town", "Town"], ["npcs", "NPCs"], ["machine", "Machine"], ["routing", "Routing"],
+  ["walk", "Walk"], ["town", "Town map"], ["npcs", "Characters"], ["machine", "Machine"], ["routing", "Routing"],
   ["d3", "D3 and Vela"], ["director", "Director"], ["capacity", "Capacity"], ["models", "Models and router"],
 ] as const;
 
@@ -45,7 +44,7 @@ function Kpi({ label, value, unit, state, sub, info }: { label: string; value: s
   );
 }
 
-function Header({ theme, toggle }: { theme: string; toggle: () => void }) {
+function Header() {
   const { overview: o, world, kpi, tUp, wUp } = useStore();
   const q = o?.servers?.qwen4;
   const tk = o?.totals?.tokens;
@@ -58,10 +57,6 @@ function Header({ theme, toggle }: { theme: string; toggle: () => void }) {
   const promptTps = tk?.prompt_tps ?? q?.prompt_tps;
   return (
     <header className="hdr">
-      <div className="brand">
-        <h1>{town.name}</h1>
-        <span className="muted small">{awake || 16} AI agents, one AMD MI300X</span>
-      </div>
       <div className="kpis">
         <Kpi label="Generating now" value={gen == null ? "-" : String(gen)} unit={` of ${awake || 16}`} sub={`${awake} awake, others between steps`}
           info={<>Each NPC is an agent loop: look around, think, call a tool (move, say, trade), wait for the result, repeat. At any instant only some of them are generating tokens on the GPU. The rest are waiting on tools or pausing.</>} />
@@ -75,9 +70,6 @@ function Header({ theme, toggle }: { theme: string; toggle: () => void }) {
       </div>
       <div className="hdr-r">
         <span className={`live ${tUp && wUp ? "up" : "down"}`} role="status"><i />{tUp && wUp ? "Live" : tUp || wUp ? "Partly live" : "Reconnecting"}</span>
-        <Button variant="ghost" size="sm" onClick={toggle} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
-          {theme === "dark" ? <Sun size={16} strokeWidth={1.75} aria-hidden="true" /> : <Moon size={16} strokeWidth={1.75} aria-hidden="true" />}
-        </Button>
       </div>
     </header>
   );
@@ -85,19 +77,21 @@ function Header({ theme, toggle }: { theme: string; toggle: () => void }) {
 
 const HOOD_VIEWS = VIEWS.filter(([v]) => v !== "walk");
 
-function Hood({ theme, toggle }: { theme: string; toggle: () => void }) {
+function Hood() {
   const { hood, openHood, closeHood, status } = useGame();
+  const copy = useCopy();
   const view = HOOD_VIEWS.some(([v]) => v === hood) ? (hood as string) : "town";
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { const prev = document.activeElement as HTMLElement | null; ref.current?.focus(); return () => prev?.focus?.(); }, []);
   return (
-    <div className="hood app-hood" role="dialog" aria-modal="true" aria-label="Under the hood" ref={ref} tabIndex={-1}>
-      <Header theme={theme} toggle={toggle} />
+    <div className="hood g-root app-hood" role="dialog" aria-modal="true" aria-label="Behind the scenes" ref={ref} tabIndex={-1}>
+      <div className="g-hood-top">
+        <div><h2 className="g-display">Behind the scenes</h2><p>{copy.pause.behind}</p></div>
+        <Btn variant="gold" onClick={closeHood}>{status === "playing" || status === "paused" ? "Back to the game" : "Back"}</Btn>
+      </div>
+      <Header />
       <nav className="nav" aria-label="Views">
-        <Tabs value={view} onValueChange={(v) => openHood(v)}>
-          <TabsList>{HOOD_VIEWS.map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}</TabsList>
-        </Tabs>
-        <Button variant="secondary" size="sm" onClick={closeHood}>{status === "playing" || status === "paused" ? "Back to the game" : "Back"}</Button>
+        <Tabs value={view} tabs={HOOD_VIEWS as unknown as readonly (readonly [string, string])[]} onChange={(v) => openHood(v)} label="Behind the scenes views" />
       </nav>
       <main className="main">
         <Suspense fallback={<div className="page note">Loading view</div>}>
@@ -117,17 +111,18 @@ function Hood({ theme, toggle }: { theme: string; toggle: () => void }) {
 }
 
 function Shell() {
-  const [theme, toggle] = useTheme();
-  const { status, menu, hood } = useGame();
+  const { status, menu, setMenu, hood, finale, openHood } = useGame();
+  const playing = status === "playing" || status === "paused";
   return (
     <div className="stage">
-      <Suspense fallback={<div className="page note">Loading the town</div>}><Walk /></Suspense>
-      {(status === "playing" || status === "paused") && <TopBar />}
-      {status === "title" && <Title theme={theme} toggle={toggle} />}
+      <Suspense fallback={<div className="page note">Loading the island</div>}><Walk /></Suspense>
+      {playing && <Hud />}
+      {status === "title" && <Title onBehind={() => openHood()} />}
       {status === "intro" && <Intro />}
-      {status === "won" && <Won />}
-      {menu !== null && (status === "playing" || status === "paused") && <PauseMenu theme={theme} toggle={toggle} />}
-      {hood !== null && <Hood theme={theme} toggle={toggle} />}
+      {status === "won" && finale !== "running" && <Won />}
+      {menu !== null && playing && <PauseMenu onBehind={() => openHood()} />}
+      {menu === "howto" && status === "title" && <HowTo onBack={() => setMenu(null)} />}
+      {hood !== null && <Hood />}
       <Toasts />
     </div>
   );

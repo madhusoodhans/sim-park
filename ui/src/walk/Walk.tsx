@@ -11,22 +11,20 @@ import { PRESETS, autoQuality, initialQuality, installQualityApi, isManualQualit
 import * as THREE from "three";
 import type { Group } from "three";
 import { Check, KeyRound } from "lucide-react";
-import { Button } from "@/components/arc/button/button";
-import { Badge } from "@/components/arc/badge/badge";
+import { Kbd, Prompt } from "../game/ui/kit";
 import { W, fmt, getJSON, postJSON } from "../api";
 import { EV, G, emit, on } from "../game/bus";
 import "./walk.css";
 import type { J } from "../api";
 import { useStore } from "../store";
-import { Avatar } from "../avatar";
 import { TownScene } from "../townart";
 import { first, placeName, town } from "../names";
 import { DECISION_COLOR } from "../ui";
 import { Humanoid } from "./Humanoid";
-import { Lineup } from "./people/Lineup";
+import { finaleState } from "./island/finale";
+import { Lineup } from "./people/Debug";
 import type { Anim } from "./Humanoid";
-import { Radar } from "./Radar";
-import { TourCam } from "./Tour";
+import { ShowCam, TourCam } from "./Tour";
 import type { TourShot } from "./Tour";
 import { CasePicker, CaseCard, MysteryButton, SolveForm, SuccessScreen } from "./Mystery";
 import { abandonCase, dismissEnd, loadIds, refresh as refreshMystery, solveCase, startCase, useMystery, worthIds, askChips, setGuide } from "../mystery";
@@ -36,6 +34,7 @@ import type { LabelSpec } from "./Labels";
 import { WalkChat } from "./Chat";
 import { useTalk } from "./talk/useTalk";
 import { Overheard } from "./talk/Overheard";
+import { sunU } from "./island/windfx";
 import { PROJECTOR, SPAWN, SPOTS3, clearAlong, edgeFog, layoutPlace, onLand, pastEdge, resolve, route, zoneOf } from "./world";
 import type { Spot } from "./world";
 
@@ -67,16 +66,19 @@ function daylight(hour: number): number { return sunAt(hour).day; }
 function Lighting({ hour, cloud, q }: { hour: number; cloud: number; q: Quality }) {
   const sun = useRef<THREE.DirectionalLight>(null);
   const scene = useThree((st) => st.scene);
+  const cam0 = useThree((st) => st.camera);
+  useEffect(() => { const w = window as unknown as Record<string, unknown>; w.__scene = scene; w.__cam = cam0; }, [scene, cam0]);
   const P = PRESETS[q];
   const { hor, s } = useMemo(() => skyColors(hour, cloud), [hour, cloud]);
   const warm = new THREE.Color("#fff1d6").lerp(new THREE.Color("#ff9a52"), s.golden);
-  const sunI = THREE.MathUtils.smoothstep(s.elev, -0.04, 0.22) * (3.1 - cloud * 1.6) * (0.75 + s.golden * 0.1);
+  const sunI = THREE.MathUtils.smoothstep(s.elev, -0.04, 0.22) * (3.6 - cloud * 1.6) * (0.75 + s.golden * 0.1);
   const morning = hour < 9 ? THREE.MathUtils.smoothstep(hour, 9, 5.5) : 0;   // low mist at first light
-  const fogNear = (q === "low" ? 35 : 55) - morning * 25, fogFar = (q === "low" ? 120 : 240) - morning * 90;
+  const fogNear = (q === "low" ? 60 : 140) - morning * 60, fogFar = (q === "low" ? 260 : 1300) - morning * 500;   // soft aerial perspective only: the sea runs to the horizon
   useFrame(() => {
     // near the loop edge the roads fade into thick fog
     const f = scene.fog as THREE.Fog | null;
     if (f) { (S as unknown as { fog: unknown }).fog = [f.near, f.far]; const e = edgeFog(S.player.x, S.player.z), k = e * e * (3 - 2 * e); f.near = fogNear * (1 - k) + 2 * k; f.far = fogFar * (1 - k) + 28 * k; }
+    sunU.dir.copy(s.dir); sunU.k.value = Math.min(1, sunI / 3);
     const l = sun.current; if (!l) return;
     // the shadow box follows the player, snapped to shadow texels so edges do not shimmer; low sun keeps its real angle
     const d = s.dir, up = Math.abs(d.y) > 0.99 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
@@ -91,9 +93,10 @@ function Lighting({ hour, cloud, q }: { hour: number; cloud: number; q: Quality 
     <>
       <fog attach="fog" args={[hor, fogNear, fogFar]} />
       <EnvMap hour={hour} cloud={cloud} q={q} />
-      <hemisphereLight args={[new THREE.Color("#a8c4ee").lerp(new THREE.Color("#ffd2a0"), s.golden).lerp(new THREE.Color("#4d62b0"), s.night), new THREE.Color("#8fa872").lerp(new THREE.Color("#35456a"), s.night), (0.3 + s.day * 0.2 + s.golden * 0.2 + s.night * 0.25) * (P.envSize ? 0.8 : 1.2)]} />
+      <hemisphereLight args={[new THREE.Color("#a8c4ee").lerp(new THREE.Color("#ffd2a0"), s.golden).lerp(new THREE.Color("#4d62b0"), s.night), new THREE.Color("#8fa872").lerp(new THREE.Color("#35456a"), s.night), (0.3 + s.day * 0.2 + s.golden * 0.2 + s.night * 0.25) * (P.envSize ? 0.85 : 1.2)]} />
       <directionalLight key={q} ref={sun} color={warm} intensity={sunI} castShadow={q !== "low" && sunI > 0.2} shadow-mapSize={[P.shadowMap || 512, P.shadowMap || 512]} shadow-bias={-0.0004} shadow-normalBias={0.06} shadow-radius={q === "high" ? 3 : 2} shadow-camera-left={-P.shadowRange} shadow-camera-right={P.shadowRange} shadow-camera-top={P.shadowRange} shadow-camera-bottom={-P.shadowRange} shadow-camera-near={5} shadow-camera-far={190} />
       {s.night > 0.05 && <directionalLight position={[-25, 55, -30]} color="#7f9cff" intensity={s.night * 1.25} />}
+      {s.day > 0.05 && <directionalLight position={[-s.dir.x * 40, 22, -s.dir.z * 40]} color="#b6cdee" intensity={0.6 * s.day * (1 - s.golden * 0.35) * (1 - cloud * 0.4)} />}   {/* cool sky fill from the shaded side: shadowed walls read blue-grey, never black */}
     </>
   );
 }
@@ -105,22 +108,22 @@ function Post({ q, hour, cloud }: { q: Quality; hour: number; cloud: number }) {
   const bloom = useRef<{ intensity: number; luminanceMaterial: { threshold: number } } | null>(null);
   const { s } = useMemo(() => skyColors(hour, cloud), [hour, cloud]);
   useEffect(() => {
-    const warm: [number, number, number] = [1.12, 0.98, 0.8], cool: [number, number, number] = [0.8, 0.92, 1.2], one: [number, number, number] = [1, 1, 1];
+    const warm: [number, number, number] = [1.1, 0.98, 0.82], cool: [number, number, number] = [0.8, 0.92, 1.2], one: [number, number, number] = [1, 1, 1];
     const mix = (a: [number, number, number], b: [number, number, number], t: number) => a.map((v, i) => v + (b[i] - v) * t) as [number, number, number];
     const earlyMorning = hour < 8.5 ? THREE.MathUtils.smoothstep(hour, 8.5, 6) : 0;
     let tint = mix(one, warm, Math.min(1, s.golden * 0.9 + earlyMorning * 0.35));
     tint = mix(tint, cool, s.night * 0.9);
-    grade.set(tint, 1.04 + s.golden * 0.12 - s.night * 0.2, 1.05 + s.night * 0.06, 0);
+    grade.set(tint, 1.12 + s.golden * 0.08 - s.night * 0.2, 1.1 + s.night * 0.06, 0);
     if (bloom.current) { bloom.current.intensity = 0.22 + s.night * 0.9 + s.golden * 0.25; bloom.current.luminanceMaterial.threshold = 1.0 - s.night * 0.4; }
   }, [grade, s, hour]);
   if (q === "low") return null;
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      {P.ssao ? <N8AO aoRadius={2.2} intensity={2.4} distanceFalloff={1.2} quality="medium" /> : <></>}
+      {P.ssao ? <N8AO aoRadius={1.3} intensity={1.3} distanceFalloff={1.0} quality={q === "high" ? "medium" : "low"} /> : <></>}
       <Bloom ref={bloom as never} intensity={0.5} luminanceThreshold={1} luminanceSmoothing={0.2} mipmapBlur radius={0.75} />
       <primitive object={grade} />
       <Vignette offset={0.3} darkness={0.5} />
-      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <ToneMapping mode={ToneMappingMode.AGX} />
       {P.smaa ? <SMAA /> : <></>}
     </EffectComposer>
   );
@@ -137,12 +140,13 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
   const camDist = useRef(10);
   const boostRef = useRef(0);
   const wasTalk = useRef(false);
+  const animSp = useRef(0), gap = useRef(0);   // animation speed from the real displacement; seconds since a movement key was last down
   useEffect(() => {
     const el = gl.domElement;
     let drag = false, lx = 0, ly = 0;
     const down = (e: PointerEvent) => { drag = true; lx = e.clientX; ly = e.clientY; el.setPointerCapture(e.pointerId); };
     const up = () => { drag = false; };
-    const move = (e: PointerEvent) => { if (!drag) return; S.cam.yaw -= (e.clientX - lx) * 0.006; S.cam.pitch = Math.max(0.04, Math.min(1.25, S.cam.pitch + (e.clientY - ly) * 0.004)); S.cam.orbitAt = performance.now(); lx = e.clientX; ly = e.clientY; };
+    const move = (e: PointerEvent) => { if (!drag) return; const sens = (window as unknown as { __sens?: number }).__sens ?? 1; S.cam.yaw -= (e.clientX - lx) * 0.006 * sens; S.cam.pitch = Math.max(0.04, Math.min(1.25, S.cam.pitch + (e.clientY - ly) * 0.004 * sens)); S.cam.orbitAt = performance.now(); lx = e.clientX; ly = e.clientY; };
     const wheel = (e: WheelEvent) => { e.preventDefault(); S.cam.dist = Math.max(3, Math.min(18, S.cam.dist + e.deltaY * 0.01)); };
     el.addEventListener("pointerdown", down); el.addEventListener("pointerup", up); el.addEventListener("pointermove", move); el.addEventListener("wheel", wheel, { passive: false });
     return () => { el.removeEventListener("pointerdown", down); el.removeEventListener("pointerup", up); el.removeEventListener("pointermove", move); el.removeEventListener("wheel", wheel); };
@@ -152,6 +156,8 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
   const fpsAcc = useRef({ n: 0, t: 0 });
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, 0.2);
+    // finale: seated on the boat bench once the island scene says so
+    if (finaleState.active) anim.current.pose = finaleState.pose || undefined; else if (anim.current.pose === "sit") anim.current.pose = undefined;
     // fps
     const f = fpsAcc.current; f.n++; f.t += dtRaw;
     if (f.t > 1) { S.fps = Math.round(f.n / f.t); f.n = 0; f.t = 0; }
@@ -174,15 +180,15 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
       if (k.has("ArrowLeft")) sd -= 1;
     }
     const any = fwd !== 0 || sd !== 0;
-    if (any) S.run += dt; else S.run = 0;
-    const speed = any ? (S.run > 1.0 ? 5.0 : 2.3) : 0;
+    if (any) { S.run += dt; gap.current = 0; } else { gap.current += dt; if (gap.current > 0.25) S.run = 0; }   // walk, then run after ~1 s and keep running while a key is held (switching keys does not reset it)
+    const speed = any ? (S.run > 0.9 ? 4.6 : 2.0) : 0;
     const sy = Math.sin(c.yaw), cy = Math.cos(c.yaw);
     let dx = -sy * fwd + cy * sd, dz = -cy * fwd - sy * sd;
     const len = Math.hypot(dx, dz) || 1; dx /= len; dz /= len;
     const ease = 1 - Math.exp(-dt * (any ? 8 : 11));
     p.vx += (dx * speed - p.vx) * ease; p.vz += (dz * speed - p.vz) * ease;
     if (!any && Math.hypot(p.vx, p.vz) < 0.08) { p.vx = 0; p.vz = 0; }
-    const sp = Math.hypot(p.vx, p.vz);
+    const sp = Math.hypot(p.vx, p.vz), ox = p.x, oz = p.z;
     if (sp > 0) {
       const total = sp * dt, n = Math.max(1, Math.ceil(total / 0.3));
       for (let i = 0; i < n; i++) {
@@ -190,10 +196,12 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
         p.x = r.x; p.z = r.z;
       }
     }
+    const real = dt > 0 ? Math.hypot(p.x - ox, p.z - oz) / dt : sp;   // blocked by a wall or the shore: the legs slow down instead of running on the spot
+    animSp.current += (Math.min(sp, real * 1.15 + 0.05) - animSp.current) * (1 - Math.exp(-dt * 14));
     if (sp > 0.3) p.yaw += angDiff(p.yaw, Math.atan2(p.vx, p.vz)) * (1 - Math.exp(-dt * 12));
     p.sp = sp; p.moving = sp > 0.3;
     { const tk = S.talk.id != null && S.talk.until > Date.now(); if (tk && !wasTalk.current) anim.current.greet = performance.now(); wasTalk.current = tk; }   // the traveller waves when a chat starts
-    anim.current.speed = sp; anim.current.paused = S.paused;
+    anim.current.speed = animSp.current < 0.12 ? 0 : animSp.current; anim.current.paused = S.paused;
     if (!S.edge && pastEdge(p.x, p.z)) { S.edge = 1; onEdge(); }
     if (g.current) { g.current.position.set(p.x, 0, p.z); g.current.rotation.y = p.yaw; }
     // the camera follows behind the walking direction: while walking away from it, and gently after the keys are released
@@ -238,9 +246,10 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
 interface NpcUi { live?: J; low?: boolean }
 function Npc({ n, target, ui }: { n: J; target: Spot; ui: NpcUi }) {
   const g = useRef<Group>(null), ring = useRef<THREE.Mesh>(null), dots = useRef<Group>(null);
-  const anim = useRef<Anim>({ walk: 0, speed: 0, talk: false, paused: false });
+  const anim = useRef<Anim>({ walk: 0, speed: 0, talk: false, paused: false, fade: 1 });
   const ph = useMemo(() => (n.id as string).split("").reduce((a: number, c: string) => a + c.charCodeAt(0), 0), [n.id]);
-  const st = useRef<{ x: number; z: number; yaw: number; path: { x: number; z: number }[]; tx: number; tz: number; init: boolean; want: { x: number; z: number } }>({ x: target.x, z: target.z, yaw: 0, path: [], tx: target.x, tz: target.z, init: false, want: { x: target.x, z: target.z } });
+  // x,z,yaw: pose; v: damped walking speed; path: waypoints; tx,tz: the target the path leads to; want: the latest target from the town; vanish: >0 while fading out for a long relocation
+  const st = useRef<{ x: number; z: number; yaw: number; v: number; path: { x: number; z: number }[]; tx: number; tz: number; init: boolean; want: { x: number; z: number }; vanish: number }>({ x: target.x, z: target.z, yaw: 0, v: 0, path: [], tx: target.x, tz: target.z, init: false, want: { x: target.x, z: target.z }, vanish: 0 });
   const wasHolding = useRef(false);
   const face = useRef({ x: target.fx, z: target.fz }); face.current = { x: target.fx, z: target.fz };
   useEffect(() => {
@@ -249,31 +258,50 @@ function Npc({ n, target, ui }: { n: J; target: Spot; ui: NpcUi }) {
     s.want = { x: target.x, z: target.z };   // queued: the frame loop starts walking unless this NPC is being talked to
   }, [target.x, target.z]); // eslint-disable-line react-hooks/exhaustive-deps
   useFrame(({ clock }, dtRaw) => {
-    const dt = Math.min(dtRaw, 0.15), s = st.current;
-    if (S.paused) { anim.current.speed = 0; anim.current.paused = true; return; }
-    let walking = false, wantYaw: number | null = null;
+    const dt = Math.min(dtRaw, 0.1), s = st.current, A = anim.current;
+    if (S.paused) { A.speed = 0; A.paused = true; return; }
+    A.paused = false;
     const holding = S.talk.id === n.id && S.talk.until > Date.now();
-    if (holding && !wasHolding.current) anim.current.greet = performance.now();   // wave when a chat starts
+    if (holding && !wasHolding.current) A.greet = performance.now();   // wave when a chat starts
     wasHolding.current = holding;
-    if (!holding && Math.hypot(s.want.x - s.tx, s.want.z - s.tz) > 0.05) { s.tx = s.want.x; s.tz = s.want.z; s.path = route({ x: s.x, z: s.z }, s.want); }
-    if (holding) {
-      wantYaw = Math.atan2(S.player.x - s.x, S.player.z - s.z) + (reduced ? 0 : Math.sin(clock.elapsedTime * 1.1 + ph) * 0.06);
-    } else if (s.path.length) {
-      const w = s.path[0], dx = w.x - s.x, dz = w.z - s.z, d = Math.hypot(dx, dz);
-      const step = 1.7 * dt;
-      if (d <= step) { s.x = w.x; s.z = w.z; s.path.shift(); } else { s.x += (dx / d) * step; s.z += (dz / d) * step; wantYaw = Math.atan2(dx, dz); }
-      walking = true;
-    } else {
-      const dx = S.player.x - s.x, dz = S.player.z - s.z;
-      if (Math.hypot(dx, dz) < 5) wantYaw = Math.atan2(dx, dz);
-      else wantYaw = Math.atan2(face.current.x - s.x, face.current.z - s.z) + (reduced ? 0 : Math.sin(clock.elapsedTime * 0.6 + ph) * 0.18);
+    // ---- a new target from the town: small shifts (crowd re-spacing) are ignored, long trips are walked, very long ones fade out and in ----
+    if (!holding && s.vanish === 0 && Math.hypot(s.want.x - s.tx, s.want.z - s.tz) > 0.8) {
+      const far = Math.hypot(s.want.x - s.x, s.want.z - s.z) > 40;
+      if (far) {
+        const seen = Math.min(Math.hypot(S.player.x - s.x, S.player.z - s.z), Math.hypot(S.player.x - s.want.x, S.player.z - s.want.z)) < 60;
+        if (seen) { s.vanish = 1; s.tx = s.want.x; s.tz = s.want.z; }
+        else { s.x = s.want.x; s.z = s.want.z; s.tx = s.want.x; s.tz = s.want.z; s.path = []; s.v = 0; }
+      } else { s.tx = s.want.x; s.tz = s.want.z; s.path = route({ x: s.x, z: s.z }, s.want); }
     }
-    if (wantYaw != null) { let a = wantYaw - s.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); s.yaw += a * Math.min(1, dt * (walking ? 10 : 3)); }
-    anim.current.speed = walking ? 1.7 : 0; anim.current.talk = holding; anim.current.paused = S.paused || Math.hypot(S.player.x - s.x, S.player.z - s.z) > 30;
+    if (s.vanish > 0) {   // fade out where it stands, reappear at the target, fade in
+      s.vanish -= dt / 0.5; s.v = 0; A.fade = Math.max(0, s.vanish);
+      if (s.vanish <= 0) { s.vanish = -1; s.x = s.tx; s.z = s.tz; s.path = []; }
+    } else if (s.vanish < 0) { A.fade = Math.min(1, (A.fade ?? 0) + dt / 0.5); if (A.fade >= 1) s.vanish = 0; }
+    let wantYaw: number | null = null, tv = 0, rate = 2.5, k = 3;
+    if (holding) {
+      s.v = 0; s.path = [];
+      wantYaw = Math.atan2(S.player.x - s.x, S.player.z - s.z) + (reduced ? 0 : Math.sin(clock.elapsedTime * 1.1 + ph) * 0.05);
+    } else if (s.path.length && s.vanish === 0) {
+      const w = s.path[0], dx = w.x - s.x, dz = w.z - s.z, d = Math.hypot(dx, dz), last = s.path.length === 1;
+      tv = last ? Math.max(0.45, Math.min(1.7, d * 1.6)) : 1.7;   // ease out into the last waypoint
+      s.v += (tv - s.v) * (1 - Math.exp(-dt * 5));
+      const step = s.v * dt;
+      if (d <= Math.max(step, 0.03)) { s.x = w.x; s.z = w.z; s.path.shift(); if (!s.path.length) s.v = 0; }
+      else { s.x += (dx / d) * step; s.z += (dz / d) * step; wantYaw = Math.atan2(dx, dz); }
+      rate = 6; k = 9;
+    } else {
+      s.v = 0;
+      const dx = S.player.x - s.x, dz = S.player.z - s.z;
+      if (Math.hypot(dx, dz) < 5) { const ty = Math.atan2(dx, dz); if (Math.abs(angDiff(s.yaw, ty)) > 0.12) wantYaw = ty; }   // dead band: no fidgeting while the player stands near
+      else wantYaw = Math.atan2(face.current.x - s.x, face.current.z - s.z) + (reduced ? 0 : Math.sin(clock.elapsedTime * 0.35 + ph) * 0.15);
+    }
+    if (wantYaw != null) { const a = angDiff(s.yaw, wantYaw), da = a * (1 - Math.exp(-dt * k)), mx = rate * dt; s.yaw += Math.max(-mx, Math.min(mx, da)); }
+    const walking = s.v > 0.1;
+    A.speed = walking ? s.v : 0; A.talk = holding;
     if (g.current) { g.current.position.set(s.x, 0, s.z); g.current.rotation.y = s.yaw; }
     S.npc.set(n.id, { x: s.x, z: s.z, walking });
     L.npc.set(n.id, { x: s.x, z: s.z });
-    if (ring.current && !reduced) { const k = 1 + Math.sin(clock.elapsedTime * 4) * 0.08; ring.current.scale.set(k, k, 1); }
+    if (ring.current && !reduced) { const kk = 1 + Math.sin(clock.elapsedTime * 4) * 0.08; ring.current.scale.set(kk, kk, 1); }
     if (dots.current && !reduced) dots.current.children.forEach((m, i) => { m.position.y = Math.sin(clock.elapsedTime * 6 + i * 0.8) * 0.08; });
   });
   useEffect(() => () => { S.npc.delete(n.id); L.npc.delete(n.id); }, [n.id]);
@@ -292,11 +320,11 @@ function LowMaterials({ low }: { low: boolean }) {
   const { scene, gl, camera } = useThree();
   const cache = useRef(new Map<string, THREE.Material>());
   useEffect(() => {
-    camera.far = low ? 130 : 700; camera.updateProjectionMatrix();
-    gl.toneMapping = low ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+    camera.far = low ? 200 : 1600; camera.updateProjectionMatrix();
+    gl.toneMapping = low ? THREE.NoToneMapping : THREE.AgXToneMapping;
     const apply = () => scene.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (!m.isMesh || Array.isArray(m.material)) return;
+      if (!m.isMesh || Array.isArray(m.material) || m.userData.noLow) return;
       const cur = m.material as THREE.Material & { isMeshStandardMaterial?: boolean };
       if (low && cur.isMeshStandardMaterial) {
         const st = cur as THREE.MeshStandardMaterial;
@@ -334,10 +362,10 @@ function Loading() {
   return (
     <div className="w3-loading" role="status">
       <div>
-        <h2>Walking into {town.name}</h2>
-        <p className="muted">{total ? `Loading the town… ${mb(done)} / ${mb(total)} MB (${pct}%)` : `Loading the town… ${pct}%`}</p>
+        <h2>Sailing to {town.name}</h2>
+        <p className="muted">{total ? `Loading the island… ${mb(done)} / ${mb(total)} MB (${pct}%)` : `Loading the island… ${pct}%`}</p>
         <div className="bar"><i style={{ width: `${pct}%` }} /></div>
-        <p className="muted small">Buildings and townsfolk are downloaded once, then cached by your browser.</p>
+        <p className="muted small">The island and its people are downloaded once, then kept by your browser.</p>
       </div>
     </div>
   );
@@ -414,7 +442,7 @@ function WalkInner() {
   // ambient talk (G): scene bubbles, "Overheard", and the NPC who walks up to the player (client-side only, the shared town is unchanged)
   const talk = useTalk({
     player: () => S.player, npcPos: () => S.npc, paused: () => S.paused, chatId, nameOf: (id) => String(nmap.get(id)?.name ?? id), events, seenAt,
-    onApproach: (name) => { setToast(`${first(name)} walks up to you. Press Space to answer`); setTimeout(() => setToast(null), 7000); },
+    onApproach: (name) => { emit(EV.tip, { id: "approach" }); setToast(`${first(name)} walks up to you. Press Space to answer`); setTimeout(() => setToast(null), 7000); },
   });
   const held = useRef(new Map<string, { place: string; sp: Spot }>());
   const targets = useMemo(() => {
@@ -592,6 +620,7 @@ function WalkInner() {
         if (!t) { setToast("Nobody close enough. Walk up to someone."); setTimeout(() => setToast(null), 2500); return; }
         setChatId(t); focusInput(); return;
       }
+      if (e.code === "KeyE" && ks.proj && !ks.chatId) { emit(EV.projector); return; }   // E starts the boat when standing at it
       if (e.code === "KeyE") {
         const list = ks.talkable; if (!list.length) return;
         const cur = ks.chatId ?? ks.focus;
@@ -675,7 +704,8 @@ function WalkInner() {
     return () => { window.removeEventListener("keydown", exit, true); window.removeEventListener("pointerdown", exit, true); window.removeEventListener("wheel", exit, true); };
   }, [tour, stopTour]);
   // the booth tour (button and 60 s idle start) is off in the game; startTour stays for Medium and the other demos
-  useEffect(() => () => { S.tourOn = false; }, []);
+  // the title screen and the cold open run on the cinematic camera (ShowCam): the player controller stands down until the day starts
+  useEffect(() => { const sync = () => { S.tourOn = tour || G.status === "title" || G.status === "intro"; }; sync(); const off = on(EV.state, sync); return () => { off(); S.tourOn = false; }; }, [tour]);
   void startTour;
 
   const liveAgents: Record<string, J> = overview?.live?.agents ?? {};
@@ -695,7 +725,7 @@ function WalkInner() {
       const pl = PLACE_LABELS.find((x) => x.id === k.place); if (!pl) continue;
       out.push({ key: "km:" + k.id, kind: "place", prio: 30, pos: [pl.pos[0], pl.pos[1] + 2.6, pl.pos[2]], node: k.status === "earned" ? <div className="w3-keymark done" title="Key earned"><Check size={14} strokeWidth={2.25} /></div> : <div className={`w3-keymark ${k.status === "in_progress" ? "live" : ""}`} title="A key is held here"><KeyRound size={15} strokeWidth={2} /></div> });
     }
-    out.push({ key: "you", kind: "you", prio: 95, dy: 2.7, node: <div className="w3-tag you">You</div> });
+    out.push({ key: "you", kind: "you", prio: 95, dy: 2.05, node: <div className="w3-tag you">You</div> });
     const nearIds = ui.near.slice(0, 12);
     let tags = 0, keepersShown = 0;
     for (const n of nearIds) {
@@ -716,9 +746,12 @@ function WalkInner() {
     return out;
   }, [ui, keepers, chatId, talkBubble, youSay, thought, nmap, gTick, talk.sig]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => { if (focusN && !chatId && G.status === "playing") emit(EV.tip, { id: "near_person" }); }, [focusN?.id, chatId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ui.proj && !chatId && (G.game?.keys_earned ?? 0) < 5) emit(EV.tip, { id: "boat_near" }); }, [ui.proj, chatId]);
+
   return (
     <div className="walk" data-fps={S.fps} ref={rootRef}>
-      <Canvas dpr={dpr} shadows={q !== "low" ? "soft" : false} camera={{ fov: 50, near: 0.1, far: 700, position: [-8, 8, 18] }} gl={{ antialias: q === "low" ? false : true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}>
+      <Canvas dpr={dpr} shadows={q !== "low" ? "soft" : false} camera={{ fov: 50, near: 0.15, far: 1600, position: [-8, 8, 18] }} gl={{ antialias: q === "low" ? false : true, powerPreference: "high-performance", toneMapping: THREE.AgXToneMapping, toneMappingExposure: 1.0 }}>
         <PerformanceMonitor flipflops={3} onDecline={() => { if (!isManualQuality()) setQ((x) => (x === "high" ? "medium" : "low")); }} />
         {q === "low" ? <color attach="background" args={[skyColors(qHour, cloud).hor.clone().lerp(skyColors(qHour, cloud).zen, 0.45)]} /> : <SkyDome hour={qHour} cloud={cloud} />}
         <Lighting hour={qHour} cloud={cloud} q={q} />
@@ -736,43 +769,20 @@ function WalkInner() {
         <LabelProjector root={rootRef} />
         <AutoQuality q={q} />
         <TourCam active={tour} getPlan={getPlan} getNpc={(id) => S.npc.get(id)} onShot={(i, shot) => setTourShot({ i, shot })} />
+        <ShowCam />
         <LowMaterials low={q === "low"} />
       </Canvas>
       <LabelLayer labels={labels} />
 
-      {/* HUD */}
-      <div className="w3-hud">
-        <div className="w3-card w3-near">
-          <b className="small">People near you</b>
-          <span className="muted small">You are at: <b>{zone ? placeName(zone) : "Out and about"}</b></span>
-          {ui.near.length === 0 && <span className="muted small">Nobody within 15 m. Head for the square.</span>}
-          {ui.near.slice(0, 3).map((n) => {
-            const live = liveAgents[n.id];
-            return (
-              <button key={n.id} className={`w3-person ${ui.focus === n.id ? "f" : ""}`} onClick={() => n.d < 9 && setChatId(n.id)}>
-                <svg width="26" height="30" viewBox="-14 -44 28 48" aria-hidden="true"><Avatar id={n.id} role={n.role} director={n.tier === 0} /></svg>
-                <span className="grow"><b className="small">{first(n.name)}</b> <span className="muted small">{n.role}</span><br /><span className="muted small">{live ? (live.phase === "prefill" ? "Reading on the GPU" : "Generating on the GPU") : n.task ? `Working on a ${n.task.skill} task` : "Between steps"}</span></span>
-                <span className="muted small num">{Math.round(n.d)} m</span>
-              </button>
-            );
-          })}
-        </div>
-        <Overheard lines={talk.over} />
-      </div>
+      {G.status === "playing" && <Overheard lines={talk.over} />}
+      {dbg.get("debug") && <div className="g-debug">{q} quality · {S.fps} fps</div>}
 
-      <div className="w3-top">
-        <Badge tone="neutral" size="sm">{q} quality</Badge>
-        <span className="muted small num">{S.fps} fps</span>
-      </div>
-
-      <Radar heading={() => S.player.yaw} keeperIds={new Set(keepers.keys())} targetId={chatId ?? ui.focus} liveIds={new Set(Object.keys(liveAgents))} worthIds={SIDE_CASES ? worthIds(ms) : new Set<string>()} guideId={SIDE_CASES ? ms.guide : null} keys={((G.game?.keys as J[] | undefined) ?? []).map((k) => ({ place: k.place as string, status: k.status as string }))} />
-
-      {ui.proj && !chatId && <div className="w3-prompt" role="status"><kbd>Space</kbd> use the projector</div>}
+      {ui.proj && !chatId && G.status === "playing" && <Prompt keys={["E"]}>Start the boat <small>({G.game?.keys_earned ?? 0}/5 keys)</small></Prompt>}
       {focusN && !chatId && !ui.proj && G.status === "playing" && (
-        <div className="w3-prompt" role="status"><kbd>Space</kbd> Talk to {first(focusN.name)}, the {focusN.role}{talkable.length > 1 && <span className="muted small"> (<kbd>E</kbd> for the next person)</span>}</div>
+        <Prompt keys={["Space"]}>Talk to <b>{first(focusN.name)}</b><small>{focusN.role}</small>{talkable.length > 1 && <small>· <Kbd>E</Kbd> next person</small>}</Prompt>
       )}
       {toast && <div className="w3-toast" role="status">{toast}</div>}
-      {chatNpc && <WalkChat key={chatNpc.id} npc={chatNpc} onClose={() => setChatId(null)} onStream={onStream} onSay={onSay} thought={thought} suggestions={suggestions} askChips={ms.data?.active && (ms.data.visit ?? []).some((v) => v.npc === chatNpc.id) ? askChips(ms.data.title) : undefined} />}
+      {chatNpc && G.status !== "won" && <WalkChat key={chatNpc.id} npc={chatNpc} onClose={() => setChatId(null)} onStream={onStream} onSay={onSay} thought={thought} suggestions={suggestions} askChips={ms.data?.active && (ms.data.visit ?? []).some((v) => v.npc === chatNpc.id) ? askChips(ms.data.title) : undefined} />}
 
       {tour && cap && (
         <div className="w3-tour" role="status" aria-live="polite">

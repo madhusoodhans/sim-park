@@ -4,11 +4,11 @@ This book collects numbers and facts about the town's landmarks, as recorded by 
 
 Maple Pond covers 4 acres and is about 9 feet deep at its deepest point.
 
-The Park has 3.2 miles of trails, and entry is free.
+The Village Green has 3.2 miles of trails, and entry is free.
 
 A fishing permit for Maple Pond costs $15 per year and a kayak rental costs $20 per hour.
 
-Parking at the Park costs $3 per day.
+The picnic shelter at the Village Green costs $3 per day.
 
 The tallest tree in town is an old sugar maple behind the Library, measured at 96 feet in 2020.
 

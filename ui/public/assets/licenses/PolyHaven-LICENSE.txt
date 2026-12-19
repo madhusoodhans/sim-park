@@ -1,0 +1,13 @@
+Poly Haven assets (3D models and their textures)
+
+The models in assets/world/models/ were downloaded from https://polyhaven.com
+(ids in models/index.json, file name = Poly Haven asset id) and converted for
+this project (single-piece variants picked, decimated, textures resized and
+re-encoded as WebP, meshopt compressed, origin moved to the base).
+
+All Poly Haven assets are released under CC0 1.0 Universal (public domain
+dedication): they can be used for any purpose, including commercial, without
+attribution. Attribution to the Poly Haven authors is appreciated but not required.
+
+  https://creativecommons.org/publicdomain/zero/1.0/
+  https://polyhaven.com/license

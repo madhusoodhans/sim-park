@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { EV, emit } from "../game/bus";
-import { Send, ShieldAlert, X } from "lucide-react";
-import { Button } from "@/components/arc/button/button";
+import { Send, X } from "lucide-react";
 import { W } from "../api";
 import type { J } from "../api";
-import { Avatar } from "../avatar";
 import { first, placeName } from "../names";
+import { Portrait } from "../game/ui/Portrait";
 import { applyMeta } from "../mystery";
 
 export interface ChatMsg { id: number; from: "you" | "npc" | "guard"; text: string; streaming?: boolean; meta?: J; verdict?: string }
@@ -37,7 +36,7 @@ async function askStream(npc: string, text: string, on: { status: (s: string) =>
         if (!line) continue;
         let j: J; try { j = JSON.parse(line); } catch { continue; }
         if (j.type === "status") {
-          on.status(j.phase === "guard" ? "The guard is checking your message… (on the CPU)" : j.phase === "queued" ? `${nm} is waiting for the GPU…` : j.phase === "tool" ? `${nm} is ${TOOL_WORDS[j.tool] ?? "using a tool"}${j.tool ? ` (${j.tool})` : ""}…` : `${nm} is replying on the GPU…`);
+          on.status(j.phase === "guard" ? "Checking your message…" : j.phase === "queued" ? `${nm} is thinking…` : j.phase === "tool" ? `${nm} is ${TOOL_WORDS[j.tool] ?? "thinking it over"}…` : `${nm} is replying…`);
         } else if (j.type === "blocked") {
           finished = true; on.done({ id: ++mid, from: "guard", text: j.reply ?? "Blocked.", verdict: j.verdict });
         } else if (j.type === "token") { acc += j.text ?? ""; on.token(acc); }
@@ -64,12 +63,10 @@ function MetaCard({ m }: { m: J }) {
   if (m.decode_tps != null) rows.push(["Speed", `${Math.round(m.decode_tps)} tok/s`]);
   if (m.prompt_tokens != null) rows.push(["Context read", `${Number(m.prompt_tokens).toLocaleString("en-US")} tokens`]);
   if (m.total_s != null) rows.push(["Total", `${Number(m.total_s).toFixed(1)} s`]);
-  const dec = m.decision ? String(m.decision).replace(/^\w/, (x: string) => x.toUpperCase()) : "Reply";
-  const summary = [dec, m.ttft_s != null ? `${Number(m.ttft_s).toFixed(1)} s first token` : null, g.verdict ? `guard ${g.verdict === "normal" ? "ok" : g.verdict}` : null].filter(Boolean).join(" · ");
   return (
-    <details className="how">
-      <summary className="small"><b>How this answer was made</b><span className="muted"> · {summary}</span></summary>
-      <dl>{rows.map(([k, v]) => <div key={k}><dt className="muted small">{k}</dt><dd className="small num">{v}</dd></div>)}</dl>
+    <details className="g-how">
+      <summary>How this answer was made</summary>
+      <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="num">{v}</dd></div>)}</dl>
     </details>
   );
 }
@@ -85,16 +82,30 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
   const end = useRef<HTMLDivElement>(null);
   const ctl = useRef<AbortController | null>(null);
   const msgs = threads.get(id) ?? [];
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs.length, live, status]);
+  const logRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = logRef.current; if (!el) return;
+    const last = el.querySelector<HTMLElement>(".g-msg:last-of-type");
+    // a long finished reply is shown from its first line; everything else follows the newest text
+    if (!busy && last && last.offsetHeight > el.clientHeight * 0.7 && last.classList.contains("npc")) el.scrollTop = last.offsetTop - el.offsetTop - 4;
+    else end.current?.scrollIntoView({ block: "end" });
+  }, [msgs.length, live, status, busy]);
   useEffect(() => { if (!busy) return; const t0 = Date.now(); const t = setInterval(() => setElapsed(Math.round((Date.now() - t0) / 1000)), 500); return () => clearInterval(t); }, [busy]);
   useEffect(() => () => { ctl.current?.abort(); onStream(id, null); }, [id, onStream]);
+  useEffect(() => { emit(EV.tip, { id: "chat_open" }); }, []);
+  // Esc closes the chat (before the pause menu sees it)
+  const closeRef = useRef(onClose); closeRef.current = onClose;
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeRef.current(); } };
+    window.addEventListener("keydown", h, true); return () => window.removeEventListener("keydown", h, true);
+  }, []);
 
   const send = async (t: string) => {
     t = t.trim();
     if (!t || busy) return;
     setText(""); onSay(t);
     threads.set(id, [...(threads.get(id) ?? []), { id: ++mid, from: "you", text: t }]);
-    setStatus("Sending…"); setLive(null); setElapsed(0); force((x) => x + 1);
+    setStatus(`${nm} is thinking…`); setLive(null); setElapsed(0); force((x) => x + 1);
     ctl.current = new AbortController();
     try {
       await askStream(id, t, {
@@ -111,34 +122,34 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
   };
 
   return (
-    <aside className="w3-chat" role="dialog" aria-label={`Talk to ${npc.name}`}>
+    <aside className="g-root g-chat g-panel" role="dialog" aria-label={`Talk to ${npc.name}`}>
       <header>
-        <svg className="big-av" width="64" height="74" viewBox="-30 -58 60 66" aria-hidden="true"><Avatar id={id} role={npc.role} director={npc.tier === 0} /></svg>
-        <div className="grow"><h2>{npc.name}</h2><p className="muted small">{npc.role}, {placeName(npc.place)}</p>{thought && <p className="w3-thought-line small">{thought}</p>}</div>
-        <button className="intro-x static" onClick={onClose} aria-label="Close chat"><X size={18} strokeWidth={1.75} /></button>
+        <Portrait id={id} name={String(npc.name)} />
+        <div className="g-chat-id"><h2 className="g-display">{npc.name}</h2><p>{npc.role}, {placeName(npc.place)}</p></div>
+        <button className="g-x" onClick={onClose} aria-label="Close chat (Esc)" title="Close (Esc)"><X size={18} strokeWidth={2.5} aria-hidden="true" /></button>
       </header>
-      <div className="chat-note small"><ShieldAlert size={14} strokeWidth={1.75} aria-hidden="true" /> You are a traveller. A guard model checks your message first, then {nm} answers in character. Esc or a click outside gives control back.</div>
-      <div className="chat-log" aria-live="polite">
-        {msgs.length === 0 && <div className="chat-empty muted small">Say hello to {nm}.</div>}
+      <div className="g-chat-log" aria-live="polite" ref={logRef}>
+        {msgs.length === 0 && <p className="g-chat-empty">Say hello to {nm}. They are an AI character and will answer in their own words.</p>}
         {msgs.map((m) => (
-          <div key={m.id} className={`msg ${m.from}`}>
-            <div className="msg-b">{m.from === "guard" && <b className="small">{m.verdict ? `Blocked by the guard (${m.verdict})` : "Guard"}</b>}<p>{m.text}</p>{m.meta && <MetaCard m={m.meta} />}</div>
+          <div key={m.id} className={`g-msg ${m.from}`}>
+            <div className="g-bub">{m.from === "guard" && <b>{m.verdict ? `Message blocked (${m.verdict})` : "Not sent"}</b>}<p>{m.text}</p>{m.meta && <MetaCard m={m.meta} />}</div>
           </div>
         ))}
         {busy && (
-          <div className="msg npc"><div className="msg-b">
-            {live ? <p>{live}<span className="caret" /></p> : <div className="typing-b"><i /><i /><i /></div>}
-            <p className="small muted" role="status">{status} {elapsed} s</p>
+          <div className="g-msg npc"><div className="g-bub">
+            {live ? <p>{live}<span className="g-caret" /></p> : <div className="g-typing" aria-label={`${nm} is typing`}><i /><i /><i /></div>}
+            <small role="status">{status}{elapsed >= 6 ? ` ${elapsed} s` : ""}</small>
           </div></div>
         )}
         <div ref={end} />
       </div>
-      {askChips && askChips.length > 0 && !busy && <div className="sugg ask"><span className="small muted">Ask:</span>{askChips.map((s) => <button key={s} onClick={() => void send(s)}>{s}</button>)}</div>}
-      {msgs.length === 0 && !askChips?.length && <div className="sugg">{suggestions.map((s) => <button key={s} onClick={() => void send(s)}>{s}</button>)}</div>}
-      <form className="chat-in" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Message ${nm}`} aria-label={`Message ${nm}`} disabled={busy} maxLength={300} autoFocus />
-        <Button type="submit" disabled={busy || !text.trim()} loading={busy} aria-label="Send"><Send size={14} strokeWidth={1.75} aria-hidden="true" /> Send</Button>
+      {askChips && askChips.length > 0 && !busy && <div className="g-chips"><span>Ask:</span>{askChips.map((s) => <button className="g-chip" key={s} onClick={() => void send(s)}>{s}</button>)}</div>}
+      {msgs.length === 0 && !askChips?.length && <div className="g-chips">{suggestions.map((s) => <button className="g-chip" key={s} onClick={() => void send(s)}>{s}</button>)}</div>}
+      <form className="g-chat-in" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Say something to ${nm}`} aria-label={`Message ${nm}`} disabled={busy} maxLength={300} autoFocus />
+        <button type="submit" className="g-btn primary sm" disabled={busy || !text.trim()} aria-label="Send"><Send size={15} strokeWidth={2.5} aria-hidden="true" />Send</button>
       </form>
+      <p className="g-chat-hint"><kbd className="g-kbd">Enter</kbd> to send · <kbd className="g-kbd">Esc</kbd> to close</p>
     </aside>
   );
 }

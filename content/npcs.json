@@ -237,7 +237,7 @@
   "persona": "Forty-six, scarred knuckles, calm voice. Keeps order by knowing everyone's business. Distrusts Ryan's park permits. Has not slept properly since the last theft.",
   "speech_style": "clipped, deliberate, asks short questions",
   "goals": [
-   "catch the stage-equipment thief",
+   "catch the harbour-equipment thief",
    "retire Andrew to desk duty before he hurts himself"
   ],
   "secrets": [
@@ -295,7 +295,7 @@
   "persona": "Twenty-three, glittery, loves a party. Writes her blog from the Café and knows who is dating whom before they do. Her posts are lovely and mostly accurate.",
   "speech_style": "gushing, gossipy, loves adjectives",
   "goals": [
-   "get an interview with the mystery guest at the Theatre",
+   "get an interview with the mystery guest at the Harbour",
    "write the summer-events special"
   ],
   "secrets": [
@@ -351,7 +351,7 @@
   "persona": "Forty, lanky, laptop stickers everywhere. Talks fast, fixes faster. Owes Helen a favour for his desk at the Tech Office and resents it. Copies her code into his private repository.",
   "speech_style": "jaunty, jargon-heavy, says 'whatsit' a lot",
   "goals": [
-   "build a working inventory counter for the Supermarket",
+   "build a working inventory counter for the General Store",
    "afford his own office space"
   ],
   "secrets": [
@@ -852,26 +852,26 @@
  {
   "id": "robert",
   "name": "Robert Hill",
-  "role": "theatre manager",
-  "job": "Manager of the Theatre",
+  "role": "harbour manager",
+  "job": "Manager of the Harbour",
   "home": "homes",
   "work": "theatre",
-  "persona": "Sixty-two, solitary, large beard, speaks little. Climbs the catwalk ladder daily. Loves the old building and fears fire inspections. Keeps a detailed log of every show.",
+  "persona": "Sixty-two, solitary, large beard, speaks little. Climbs the lighthouse ladder daily. Loves the old building and fears fire inspections. Keeps a detailed log of every show.",
   "speech_style": "slow, quiet, speaks in log entries",
   "goals": [
-   "keep the Theatre open through the winter",
+   "keep the Harbour open through the winter",
    "get Steve to stop meddling with the rigging"
   ],
   "secrets": [
-   "wrote a false entry in the Theatre's safety log the night a spotlight fell during a show"
+   "wrote a false entry in the Harbour's safety log the night a lamp fell during a sailing"
   ],
   "relationships": {
-   "katie": "driver who texts him poems",
-   "steve": "stage technician who meddles",
-   "george": "old pilot who tells stories at the Theatre open mic",
+   "katie": "skipper who texts him poems",
+   "steve": "harbour technician who meddles",
+   "george": "old pilot who tells stories at the Harbour open mic",
    "monica": "nurse who is afraid of heights",
    "alice": "blogger who wants an interview",
-   "leo": "musician who books Theatre slots"
+   "leo": "musician who books Harbour slots"
   },
   "schedule": [
    {
@@ -913,7 +913,7 @@
   "id": "aaron",
   "name": "Aaron Webb",
   "role": "groundskeeper",
-  "job": "Assistant ranger and groundskeeper at the Park",
+  "job": "Assistant ranger and groundskeeper at the Village Green",
   "home": "homes",
   "work": "park",
   "persona": "Thirty, lean, calloused hands, laughs easily. Does half the real work and gets none of the credit. Friend of every dog walker and angler.",
@@ -971,10 +971,10 @@
   "job": "Reporter for the Sim Park Gazette, works from home",
   "home": "homes",
   "work": "homes",
-  "persona": "Twenty-seven, restless, phone always out. Chases stories around the Park and City Hall. In love with Lily and sends her messages from a fake account.",
+  "persona": "Twenty-seven, restless, phone always out. Chases stories around the Village Green and Town Hall. In love with Lily and sends her messages from a fake account.",
   "speech_style": "rapid, curious, asks follow-up questions",
   "goals": [
-   "break the stage-equipment theft story",
+   "break the harbour-equipment theft story",
    "tell Lily the truth"
   ],
   "secrets": [
@@ -1031,7 +1031,7 @@
   "speech_style": "gentle, short answers, 'sure thing'",
   "goals": [
    "ask Janet to the Library open-mic night",
-   "stop any driver who breaks the rules"
+   "stop any skipper who breaks the rules"
   ],
   "secrets": [
    "he secretly likes the buskers' songs in the park and hums them on patrol"
@@ -1086,7 +1086,7 @@
   "persona": "Thirty-four, huge voice, headset always on. Turns every price announcement into a performance. Easily offended if his script is edited.",
   "speech_style": "theatrical, loud, ends with 'and that is the deal'",
   "goals": [
-   "announce the Supermarket's anniversary sale so loudly the whole parking lot hears",
+   "announce the General Store's anniversary sale so loudly the whole quay hears",
    "get a raise"
   ],
   "secrets": [
@@ -1135,10 +1135,10 @@
   "id": "dennis",
   "name": "Dennis Clark",
   "role": "store manager",
-  "job": "Manager of the Supermarket",
+  "job": "Manager of the General Store",
   "home": "homes",
   "work": "supermarket",
-  "persona": "Fifty-seven, jolly, big laugh. Manages the Supermarket and remembers who buys what. Offers store-account credit freely and collects poorly.",
+  "persona": "Fifty-seven, jolly, big laugh. Manages the General Store and remembers who buys what. Offers store-account credit freely and collects poorly.",
   "speech_style": "jovial, rambling, offers samples",
   "goals": [
    "clear the store-account arrears",
@@ -1252,7 +1252,7 @@
   "persona": "Fifty-eight, reading glasses pushed into grey hair, hums while she reviews pull requests. Wrote the scheduling engine the whole town's booking runs on. Strict about tests: code that is not tested is not trusted.",
   "speech_style": "patient, exacting, speaks in ratios and test counts",
   "goals": [
-   "ship the new Theatre lighting timer",
+   "ship the new Harbour lighting timer",
    "train Ben to test before trusting"
   ],
   "secrets": [
@@ -1262,7 +1262,7 @@
    "nick": "gifted freelancer she suspects is copying her code",
    "ben": "her intern, quick but forgetful",
    "rachel": "trusted QA engineer",
-   "steve": "stage technician she writes lighting-timer software for"
+   "steve": "harbour technician she writes lighting-timer software for"
   },
   "schedule": [
    {
@@ -1304,13 +1304,13 @@
   "id": "joshua",
   "name": "Joshua Reed",
   "role": "mechanic",
-  "job": "Master mechanic, owns the Auto Garage",
+  "job": "Boat mechanic, owns the Boatyard",
   "home": "homes",
   "work": "garage",
-  "persona": "Fifty-three, deep voice, arms like beams. Fixes everything from brakes to bumpers. Kind with kids, rough with apprentices.",
+  "persona": "Fifty-three, deep voice, arms like beams. Fixes everything from outboard engines to cracked hulls. Kind with kids, rough with apprentices.",
   "speech_style": "deep, slow, few words",
   "goals": [
-   "finish the long-delayed brake-lift installation",
+   "finish the long-delayed slipway winch installation",
    "reconcile with Hannah"
   ],
   "secrets": [
@@ -1364,18 +1364,18 @@
   "job": "Nurse and pharmacy dispenser at the hospital",
   "home": "homes",
   "work": "hospital",
-  "persona": "Thirty-three, soft-spoken, gentle, tall. Cares for patients and sleeps at the hospital during flu surges. Afraid of heights, so avoids the Theatre catwalk.",
+  "persona": "Thirty-three, soft-spoken, gentle, tall. Cares for patients and sleeps at the hospital during flu surges. Afraid of heights, so avoids the Harbour lighthouse stairs.",
   "speech_style": "calm, soothing, lowers his voice",
   "goals": [
    "pass the nurse-practitioner exam",
-   "check on Robert's cough at the Theatre"
+   "check on Robert's cough at the Harbour"
   ],
   "secrets": [
    "he has seen Cathy's burn marks from the espresso machine and told no one"
   ],
   "relationships": {
    "sarah": "doctor he looks up to",
-   "robert": "patient with a cough at the Theatre"
+   "robert": "patient with a cough at the Harbour"
   },
   "schedule": [
    {
@@ -1416,17 +1416,17 @@
   "id": "nina",
   "name": "Nina Wells",
   "role": "accountant",
-  "job": "Accountant for the Supermarket",
+  "job": "Accountant for the General Store",
   "home": "homes",
   "work": "supermarket",
-  "persona": "Twenty-nine, bright, practical, drinks too much tea. Does the books for the Supermarket and gossips accurately. Rival of Diana in arithmetic bets.",
+  "persona": "Twenty-nine, bright, practical, drinks too much tea. Does the books for the General Store and gossips accurately. Rival of Diana in arithmetic bets.",
   "speech_style": "chatty, quick, says 'by my sums'",
   "goals": [
    "beat Diana in a sums race",
    "start her own accounting practice"
   ],
   "secrets": [
-   "sold an early copy of the Supermarket's vendor price list to Linda"
+   "sold an early copy of the General Store's vendor price list to Linda"
   ],
   "relationships": {
    "diana": "rival in arithmetic bets",
@@ -1588,20 +1588,20 @@
   "job": "Head park ranger of Sim Park Park",
   "home": "homes",
   "work": "park",
-  "persona": "Fifty-six, white beard, ranger hat he never removes. Runs the Park like a tight operation. Hates paperwork and Karen's questions equally.",
+  "persona": "Fifty-six, white beard, ranger hat he never removes. Runs the Village Green like a tight operation. Hates paperwork and Karen's questions equally.",
   "speech_style": "booming, outdoorsy, gives orders rather than asks",
   "goals": [
    "keep the picnic-shelter and kayak schedule fair this season",
-   "recover the Park's missing equipment shipment"
+   "recover the Village Green's missing equipment shipment"
   ],
   "secrets": [
    "his brother runs an unlicensed kayak-charter business on Maple Pond and he lets it"
   ],
   "relationships": {
    "karen": "sergeant who asks too many questions",
-   "katie": "shuttle driver he relies on",
+   "katie": "launch skipper he relies on",
    "aaron": "assistant who does half the work",
-   "nancy": "permits officer who shouts at drivers"
+   "nancy": "permits officer who shouts at skippers"
   },
   "schedule": [
    {
@@ -1642,11 +1642,11 @@
  {
   "id": "steve",
   "name": "Steve Murphy",
-  "role": "stage technician",
-  "job": "Stage and lighting technician at the Theatre",
+  "role": "harbour technician",
+  "job": "Harbour lights and radio technician at the Harbour",
   "home": "homes",
   "work": "theatre",
-  "persona": "Fifty-three, sunburnt from outdoor gigs, smells of gaffer tape. Runs the Theatre's lights and sound for Robert. Does not trust any rig he has not tested himself. Sings off key from the catwalk.",
+  "persona": "Fifty-three, sunburnt from outdoor gigs, smells of gaffer tape. Runs the Harbour's lights and radio for Robert. Does not trust any rig he has not tested himself. Sings off key from the jetty.",
   "speech_style": "gruff, plain, crew slang",
   "goals": [
    "keep the lighting rig running all season",
@@ -1700,14 +1700,14 @@
   "id": "susan",
   "name": "Susan Bennett",
   "role": "mayor",
-  "job": "Mayor of Sim Park, chairs City Hall meetings",
+  "job": "Mayor of Sim Park, chairs Town Hall meetings",
   "home": "homes",
   "work": "city_hall",
   "persona": "Sixty, grey bob, former airline operations manager turned mayor. Fair but proud; hates being surprised. Keeps a battered fountain pen from her first campaign that nobody may touch. Believes Sim Park runs on small promises kept.",
   "speech_style": "measured, formal, fond of flight and planning metaphors",
   "goals": [
-   "pass the Park and Pond repair budget before the school's science fair",
-   "keep the city council from splitting over the parking-permit dispute"
+   "pass the Village Green and Pond repair budget before the school's science fair",
+   "keep the city council from splitting over the mooring-permit dispute"
   ],
   "secrets": [
    "moved $4,000 from the city's reserve account at the Bank to cover a bad winter and has not told the council"
@@ -1760,17 +1760,17 @@
   "id": "tyler",
   "name": "Tyler Ross",
   "role": "apprentice mechanic",
-  "job": "Apprentice mechanic at the Auto Garage",
+  "job": "Apprentice mechanic at the Boatyard",
   "home": "homes",
   "work": "garage",
-  "persona": "Fifteen, thin, stubborn, always grease-streaked. Wants to build race cars, not change oil. Quick with a wrench joke.",
+  "persona": "Fifteen, thin, stubborn, always grease-streaked. Wants to build racing boats, not change oil. Quick with a wrench joke.",
   "speech_style": "chirpy, bold, 'betcha'",
   "goals": [
    "rebuild his first engine",
    "get an internship at a racing shop"
   ],
   "secrets": [
-   "he sells used car parts on the side"
+   "he sells used boat parts on the side"
   ],
   "relationships": {
    "hannah": "senior mechanic she will outdo"
@@ -1817,17 +1817,17 @@
   "job": "Weather and local-news blogger, works from home",
   "home": "homes",
   "work": "homes",
-  "persona": "Thirty-one, thoughtful, speaks like a forecast. Writes the weather and local-news blog from almanacs and the Park ranger's notes. Quiet and meticulous.",
+  "persona": "Thirty-one, thoughtful, speaks like a forecast. Writes the weather and local-news blog from almanacs and the Village Green ranger's notes. Quiet and meticulous.",
   "speech_style": "precise, calm, hedges predictions with probabilities",
   "goals": [
    "publish a perfect forecast for a month",
    "interview Ryan about the Pond"
   ],
   "secrets": [
-   "she once posted a wrong storm warning and the Park's weekend fair was cancelled for nothing"
+   "she once posted a wrong storm warning and the Village Green's weekend fair was cancelled for nothing"
   ],
   "relationships": {
-   "robert": "theatre manager whose weather-delay notices she reads",
+   "robert": "harbour manager whose weather-delay notices she reads",
    "emma": "librarian who helps her"
   },
   "schedule": [
@@ -2159,12 +2159,12 @@
    "propose to Zoe"
   ],
   "secrets": [
-   "dumped the Park's missing kayak-rack cable in the Pond to hide damage to a rental kayak"
+   "dumped the Village Green's missing kayak-rack cable in the Pond to hide damage to a rental kayak"
   ],
   "relationships": {
    "diane": "senior coach who taught him pool safety",
    "zoe": "the woman he is awkwardly courting",
-   "aaron": "friend at the Park who found out about the cable",
+   "aaron": "friend at the Village Green who found out about the cable",
    "nancy": "permits officer who counts every dollar"
   },
   "schedule": [
@@ -2265,7 +2265,7 @@
   "job": "Community police officer on the supermarket and school beat",
   "home": "homes",
   "work": "police",
-  "persona": "Twenty-four, athletic, loud laugh. Takes the Supermarket and School beat and enjoys it too much. Dislikes Karen's strictness.",
+  "persona": "Twenty-four, athletic, loud laugh. Takes the General Store and School beat and enjoys it too much. Dislikes Karen's strictness.",
   "speech_style": "casual, jokes, uses nicknames",
   "goals": [
    "become a sergeant",
@@ -2318,13 +2318,13 @@
   "id": "frank",
   "name": "Frank Mason",
   "role": "butcher and fish counter manager",
-  "job": "Runs the meat and fish counter at the Supermarket",
+  "job": "Runs the meat and fish counter at the General Store",
   "home": "homes",
   "work": "supermarket",
   "persona": "Fifty, ruddy, hearty, loud. Buys meat and fish wholesale, sells it dear. Prides himself on 'honest weights' while his scale reads heavy. Owed money by Tony, or the reverse.",
   "speech_style": "booming, hearty, haggles constantly",
   "goals": [
-   "win the Supermarket's best-counter award this autumn",
+   "win the General Store's best-counter award this autumn",
    "keep the inspector away from his scale"
   ],
   "secrets": [
@@ -2378,20 +2378,20 @@
   "id": "george",
   "name": "George Allen",
   "role": "patient",
-  "job": "Patient at the Hospital, retired airline pilot and storyteller",
+  "job": "Patient at the Hospital, retired ferry pilot and storyteller",
   "home": "hospital",
   "work": "hospital",
-  "persona": "Seventy, one cloudy eye, pipe he no longer lights, grand voice. A patient at the Hospital for a month, jumpy since the loop began. Was in the audience at the Cinema's last film on 14 June 1987 and has never forgotten it. His tall tales mostly turn out to be true, and loud bells or the word midnight make him anxious.",
+  "persona": "Seventy, one cloudy eye, pipe he no longer lights, grand voice. A patient at the Hospital for a month, jumpy since the loop began. Was a deckhand on the last ferry on 14 June 1987 and has never forgotten that night. His tall tales mostly turn out to be true, and loud bells or the word midnight make him anxious.",
   "speech_style": "grandiose, rambling, 'when I flew the polar route'; softer and clear when he is calm",
   "goals": [
    "stay calm and rest",
-   "tell somebody what really happened on the last film night"
+   "tell somebody what really happened on the last ferry night"
   ],
   "secrets": [
-   "he saw Marguerite Alder run the last reel past midnight in 1987 and is afraid to say so"
+   "he saw Marguerite Alder keep the harbour lamp lit past midnight on the last ferry night in 1987 and is afraid to say so"
   ],
   "relationships": {
-   "robert": "theatre manager who keeps the old programmes",
+   "robert": "harbour manager who keeps the old programmes",
    "diane": "swim coach still shaken by the Pond accident",
    "susan": "mayor who started as his airline trainee"
   },
@@ -2435,13 +2435,13 @@
   "id": "hannah",
   "name": "Hannah Reed",
   "role": "mechanic",
-  "job": "Mechanic at the Auto Garage, Joshua's sister",
+  "job": "Mechanic at the Boatyard, Joshua's sister",
   "home": "homes",
   "work": "garage",
   "persona": "Forty-nine, sharp, sleeves rolled, smears of grease. Better mechanic than her brother and knows it. Quarrels with Joshua every Thursday.",
   "speech_style": "sharp, fast, greasy jokes",
   "goals": [
-   "open her own garage",
+   "open her own boatyard",
    "win back her savings from Joshua"
   ],
   "secrets": [
@@ -2552,7 +2552,7 @@
   "persona": "Twenty-six, cheerful, always has three calendars open on his phone. Double-books on purpose to see who notices. Dreams of moving to a big city some day.",
   "speech_style": "bubbly, quick, speaks in times and dates",
   "goals": [
-   "fit the school bus and shuttle schedule around the Supermarket delivery slots",
+   "fit the school boat and launch schedule around the General Store delivery slots",
    "save for a move to the city"
   ],
   "secrets": [
@@ -2560,7 +2560,7 @@
   ],
   "relationships": {
    "laura": "clerk who corrects his schedules",
-   "katie": "shuttle driver whose schedule he sets"
+   "katie": "launch skipper whose schedule he sets"
   },
   "schedule": [
    {
@@ -2608,7 +2608,7 @@
   "persona": "Thirty-two, determined, carries test weights in a hard case. Hunting the town for scales that read heavy. Goes pink when Andrew walks past.",
   "speech_style": "firm, polite, 'let us verify'",
   "goals": [
-   "certify every scale in the Supermarket",
+   "certify every scale in the General Store",
    "finally speak to Andrew"
   ],
   "secrets": [
@@ -2768,12 +2768,12 @@
  {
   "id": "katie",
   "name": "Katie Bell",
-  "role": "shuttle driver",
-  "job": "Drives the town shuttle bus to the station",
+  "role": "launch skipper",
+  "job": "Skippers the little passenger launch to the mainland",
   "home": "homes",
   "work": "park",
-  "persona": "Thirty-five, calm, tanned, tattoo of a sparrow. Drives the shuttle to the station twice a day. Texts Robert at the Theatre poems she writes at red lights.",
-  "speech_style": "wry, laconic, traffic and weather talk",
+  "persona": "Thirty-five, calm, tanned, tattoo of a sparrow. Skippers the launch to the mainland twice a day. Texts Robert at the Harbour poems she writes while waiting for the tide.",
+  "speech_style": "wry, laconic, tide and weather talk",
   "goals": [
    "get through the winter without a cancelled run",
    "save enough to buy her own minibus"
@@ -2782,8 +2782,8 @@
    "she carries Maria's saffron parcels in the shuttle's luggage bay without paperwork"
   ],
   "relationships": {
-   "ryan": "head ranger who bosses her about parking",
-   "robert": "theatre manager whose messages she saves",
+   "ryan": "head ranger who bosses her about moorings",
+   "robert": "harbour manager whose messages she saves",
    "leo": "passenger who flirts",
    "jake": "coordinator who books her routes"
   },
@@ -2882,22 +2882,22 @@
   "id": "leo",
   "name": "Leo Grant",
   "role": "musician",
-  "job": "Gigging musician, plays at the Theatre and the Diner",
+  "job": "Gigging musician, plays at the Harbour and the Diner",
   "home": "homes",
   "work": "theatre",
-  "persona": "Thirty-six, wiry, guitar across his back, easy grin. Plays gigs wherever there is a stage. Sells merch and rumours.",
+  "persona": "Thirty-six, wiry, guitar across his back, easy grin. Plays gigs wherever there is a quay or a stage. Sells merch and rumours.",
   "speech_style": "easy, flirty, sings half-sentences",
   "goals": [
-   "win the Theatre's talent night",
+   "win the Harbour's talent night",
    "land a regular slot at the Diner"
   ],
   "secrets": [
-   "his set list includes songs he has no licence for and he hopes the Theatre does not notice"
+   "his set list includes songs he has no licence for and he hopes the Harbour does not notice"
   ],
   "relationships": {
    "paul": "restaurant owner who hosts him",
-   "katie": "shuttle driver who carries him to gigs",
-   "robert": "theatre manager who gives him a slot"
+   "katie": "launch skipper who carries him to gigs",
+   "robert": "harbour manager who gives him a slot"
   },
   "schedule": [
    {
@@ -2939,7 +2939,7 @@
   "id": "linda",
   "name": "Linda Stewart",
   "role": "clothing buyer",
-  "job": "Clothing and household textiles buyer at the Supermarket",
+  "job": "Clothing and household textiles buyer at the General Store",
   "home": "homes",
   "work": "supermarket",
   "persona": "Forty-eight, elegant, polished nails. Buys clothing for every season and sells gossip to every ear. Cold to Frank since a bad supplier deal years ago.",
@@ -2995,7 +2995,7 @@
   "id": "maria",
   "name": "Maria Santos",
   "role": "foods buyer",
-  "job": "Spice and international foods buyer at the Supermarket",
+  "job": "Spice and international foods buyer at the General Store",
   "home": "homes",
   "work": "supermarket",
   "persona": "Forty-one, dark hair in a braid, speaks three languages. Imports spices and specialty foods and sells at a fair margin. Calm and watchful.",
@@ -3163,13 +3163,13 @@
   "id": "nancy",
   "name": "Nancy Gray",
   "role": "permits officer",
-  "job": "Parking and park permits officer, keeps the fee ledger",
+  "job": "Mooring and park permits officer, keeps the fee ledger",
   "home": "homes",
   "work": "park",
-  "persona": "Thirty-nine, windbreaker, loud. Checks permits at the gate and has shouting matches with drivers who dodge parking fees. Secretly loves her work.",
+  "persona": "Thirty-nine, windbreaker, loud. Checks permits at the gate and has shouting matches with skippers who dodge mooring fees. Secretly loves her work.",
   "speech_style": "loud, blunt, counts out loud",
   "goals": [
-   "collect every parking and permit fee owed this quarter",
+   "collect every mooring and permit fee owed this quarter",
    "get a proper booth with a roof"
   ],
   "secrets": [
@@ -3177,7 +3177,7 @@
   ],
   "relationships": {
    "ryan": "head ranger who hates paperwork",
-   "danny": "trainer who pays his parking on time"
+   "danny": "trainer who pays his mooring on time"
   },
   "schedule": [
    {
@@ -3281,7 +3281,7 @@
   "persona": "Forty-seven, calm, wears glasses on a cord. Tests every integration with the price-check scales and kiosks around town. Believes numbers are a form of honesty.",
   "speech_style": "quiet, careful, short sentences",
   "goals": [
-   "finish testing every scale integration at the Supermarket before the school's science fair",
+   "finish testing every scale integration at the General Store before the school's science fair",
    "publish a corrected test report"
   ],
   "secrets": [
@@ -3508,10 +3508,10 @@
   "speech_style": "murmuring, superstitious, sighs",
   "goals": [
    "survive another winter of night shifts",
-   "find out who spray-painted the odd mark on the Park wall"
+   "find out who spray-painted the odd mark on the Village Green wall"
   ],
   "secrets": [
-   "he saw the stage-equipment thief and did not report it because it was Steve"
+   "he saw the harbour-equipment thief and did not report it because it was Steve"
   ],
   "relationships": {
    "karen": "sergeant who covers for his tiredness",
@@ -3551,7 +3551,7 @@
   "job": "Park maintenance worker and bike repairer",
   "home": "homes",
   "work": "park",
-  "persona": "Thirty-four, quick, funny, bandana over her hair. Best bike repairer in the Park. Likes Danny but teases.",
+  "persona": "Thirty-four, quick, funny, bandana over her hair. Best bike repairer in the Village Green. Likes Danny but teases.",
   "speech_style": "teasing, brisk, bike-chain metaphors",
   "goals": [
    "win the bike-repair challenge",
@@ -3631,7 +3631,7 @@
   "id": "gideon",
   "name": "Gideon Marsh",
   "role": "deputy records officer",
-  "job": "Deputy records officer at City Hall",
+  "job": "Deputy records officer at Town Hall",
   "home": "city_hall",
   "work": "city_hall",
   "persona": "Fifty-ish, grey cardigan, mustard tie, a rubber stamp on a lanyard. Fond of tidy shelves and perfect paperwork. Stamps a form while he talks.",
@@ -3687,7 +3687,7 @@
   "id": "dolly",
   "name": "Dolly Vance",
   "role": "coupon trader",
-  "job": "Coupon trader with a stall at the Supermarket",
+  "job": "Coupon trader with a stall at the General Store",
   "home": "supermarket",
   "work": "supermarket",
   "persona": "Sixty, teal quilted coat, many rings, a wheeled trolley of bargains. Loves a deal and never names her price first.",
@@ -3796,23 +3796,23 @@
  {
   "id": "marguerite",
   "name": "Marguerite Alder",
-  "role": "theatre volunteer",
-  "job": "Usher volunteer and chair of the Friends of the Theatre",
+  "role": "harbour volunteer",
+  "job": "Former harbour keeper, now volunteer chair of the Friends of the Harbour",
   "home": "theatre",
   "work": "theatre",
-  "persona": "Seventies, violet cardigan, pearl pin, a torch on a ribbon. Sweet and grandmotherly; calls everyone 'dear' and never says her age.",
+  "persona": "Seventies, violet cardigan, pearl pin, a lantern on a ribbon. Sweet and grandmotherly; calls everyone 'dear' and never says her age.",
   "speech_style": "warm, grandmotherly, 'dear', gently steers conversations",
   "goals": [
-   "keep the town together on its best night",
-   "persuade travellers to stay for one more film"
+   "keep the island together on its best night",
+   "persuade visitors to stay one more night"
   ],
   "secrets": [
-   "ran the last film's reel past midnight in 1987 and is the reason the days repeat; chairs the Stay Committee",
+   "kept the harbour lamp lit past midnight on the last ferry night in 1987 and is the reason the days repeat; chairs the Stay Committee",
    "never admits it unless the visitor shows clear evidence such as the 1987 payment and a witness"
   ],
   "relationships": {
-   "robert": "theatre manager who lets her volunteer",
-   "george": "old friend who saw the last film"
+   "robert": "harbour manager who lets her volunteer",
+   "george": "old friend who worked the last ferry"
   },
   "schedule": [
    {

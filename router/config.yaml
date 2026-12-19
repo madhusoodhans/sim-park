@@ -106,7 +106,7 @@ recipes:
       description: What this NPC turn is about.
       question:
         type: choice
-        instructions: This is what a character in a modern suburb notices right now, before they act. What does the moment mostly call for?
+        instructions: This is what a character in a small island village notices right now, before they act. What does the moment mostly call for?
         choices:
         - key: chatter
           description: 'a calm ordinary moment with no tension: nothing new, a greeting, small talk, gossip, weather, going about the usual day, walking somewhere, or a simple friendly question like opening

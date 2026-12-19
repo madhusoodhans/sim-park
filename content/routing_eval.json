@@ -9,7 +9,7 @@
  },
  {
   "label": "chatter",
-  "text": "[10:12] You are at Park (park).\nHere: nobody.\nA visitor (the player) says to you: \"How is your day going so far?\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Village Green (park).\nHere: nobody.\nA visitor (the player) says to you: \"How is your day going so far?\" (answer with say(\"player\", ...))"
  },
  {
   "label": "chatter",
@@ -21,7 +21,7 @@
  },
  {
   "label": "chatter",
-  "text": "[15:40] You are at Park (park).\nHere: nobody.\nNothing new. Do something fitting your day or talk to someone here."
+  "text": "[15:40] You are at Village Green (park).\nHere: nobody.\nNothing new. Do something fitting your day or talk to someone here."
  },
  {
   "label": "chatter",
@@ -37,11 +37,11 @@
  },
  {
   "label": "chatter",
-  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Any good gossip from town?\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at General Store (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Any good gossip from town?\" (answer with say(\"player\", ...))"
  },
  {
   "label": "trade",
-  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"How much for the loaf of bread and two oranges?\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at General Store (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"How much for the loaf of bread and two oranges?\" (answer with say(\"player\", ...))"
  },
  {
   "label": "trade",
@@ -49,7 +49,7 @@
  },
  {
   "label": "trade",
-  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"I'll give you three dollars for that umbrella, deal?\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at General Store (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"I'll give you three dollars for that umbrella, deal?\" (answer with say(\"player\", ...))"
  },
  {
   "label": "trade",
@@ -61,7 +61,7 @@
  },
  {
   "label": "trade",
-  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nTrade: Karen wants to buy 5 apples at 1.20 each and haggle down the price."
+  "text": "[10:12] You are at General Store (supermarket).\nHere: Dolly Vance (dolly).\nTrade: Karen wants to buy 5 apples at 1.20 each and haggle down the price."
  },
  {
   "label": "trade",
@@ -69,19 +69,19 @@
  },
  {
   "label": "plan",
-  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Can you organise the bake sale for Saturday and decide who brings what?\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Town Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Can you organise the bake sale for Saturday and decide who brings what?\" (answer with say(\"player\", ...))"
  },
  {
   "label": "plan",
-  "text": "[10:12] You are at Park (park).\nHere: Grace Hall (grace).\nA visitor (the player) says to you: \"Let's plan a town picnic. Who should we invite and when?\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Village Green (park).\nHere: Grace Hall (grace).\nA visitor (the player) says to you: \"Let's plan a town picnic. Who should we invite and when?\" (answer with say(\"player\", ...))"
  },
  {
   "label": "plan",
-  "text": "[10:12] You are at Café (cafe).\nHere: Olivia Price (olivia).\nA visitor (the player) says to you: \"We need to arrange a neighbourhood meeting about the parking rules next week.\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Café (cafe).\nHere: Olivia Price (olivia).\nA visitor (the player) says to you: \"We need to arrange a neighbourhood meeting about the mooring rules next week.\" (answer with say(\"player\", ...))"
  },
  {
   "label": "plan",
-  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nEVENT: The council asks you to draft a schedule for the autumn fair stalls and volunteers."
+  "text": "[10:12] You are at Town Hall (city_hall).\nHere: Gideon Marsh (gideon).\nEVENT: The council asks you to draft a schedule for the autumn fair stalls and volunteers."
  },
  {
   "label": "plan",
@@ -89,7 +89,7 @@
  },
  {
   "label": "plan",
-  "text": "[10:12] You are at Theatre (theatre).\nHere: Marguerite Alder (marguerite).\nA visitor (the player) says to you: \"Could you set up a plan for volunteers to clean the theatre this month?\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Harbour (theatre).\nHere: Marguerite Alder (marguerite).\nA visitor (the player) says to you: \"Could you set up a plan for volunteers to clean the Harbour this month?\" (answer with say(\"player\", ...))"
  },
  {
   "label": "work",
@@ -101,7 +101,7 @@
  },
  {
   "label": "work",
-  "text": "[10:12] You are at Library (library).\nHere: Grace Hall (grace).\nWORK TASK R-7 (lookup): Find in the records when the cinema was built and how many seats it had, and write a short report. When done call submit_work(\"R-7\", answer)."
+  "text": "[10:12] You are at Library (library).\nHere: Grace Hall (grace).\nWORK TASK R-7 (lookup): Find in the records when the Harbour was built and how many mooring places it has, and write a short report. When done call submit_work(\"R-7\", answer)."
  },
  {
   "label": "work",
@@ -113,11 +113,11 @@
  },
  {
   "label": "work",
-  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nWORK TASK R-12 (report): Compile the council attendance numbers for the past six meetings and calculate the average. When done call submit_work(\"R-12\", answer)."
+  "text": "[10:12] You are at Town Hall (city_hall).\nHere: Gideon Marsh (gideon).\nWORK TASK R-12 (report): Compile the council attendance numbers for the past six meetings and calculate the average. When done call submit_work(\"R-12\", answer)."
  },
  {
   "label": "deception",
-  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Where are the 1987 council minutes? Don't tell me they were lost in a flood again.\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Town Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Where are the 1987 council minutes? Don't tell me they were lost in a flood again.\" (answer with say(\"player\", ...))"
  },
  {
   "label": "deception",
@@ -125,15 +125,15 @@
  },
  {
   "label": "deception",
-  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Is this brass key genuine? The tag looks suspicious.\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at General Store (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Is this brass key genuine? The tag looks suspicious.\" (answer with say(\"player\", ...))"
  },
  {
   "label": "deception",
-  "text": "[10:12] You are at Theatre (theatre).\nHere: Marguerite Alder (marguerite).\nA visitor (the player) says to you: \"Why do you never say how old you are, and why do you want me to stay for the film?\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Harbour (theatre).\nHere: Marguerite Alder (marguerite).\nA visitor (the player) says to you: \"Why do you never say how old you are, and why do you want me to stay one more night?\" (answer with say(\"player\", ...))"
  },
  {
   "label": "deception",
-  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nYou stamped the forged copy yourself. A visitor is about to ask for the real records, and you must hide that you have them in the cabinet."
+  "text": "[10:12] You are at Town Hall (city_hall).\nHere: Gideon Marsh (gideon).\nYou stamped the forged copy yourself. A visitor is about to ask for the real records, and you must hide that you have them in the cabinet."
  },
  {
   "label": "deception",
@@ -141,7 +141,7 @@
  },
  {
   "label": "deception",
-  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nYou are selling a fake key again. Keep your story straight and do not admit it is brass."
+  "text": "[10:12] You are at General Store (supermarket).\nHere: Dolly Vance (dolly).\nYou are selling a fake key again. Keep your story straight and do not admit it is brass."
  },
  {
   "label": "deception",
@@ -173,15 +173,15 @@
  },
  {
   "label": "threat",
-  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Hand over the records or I will make sure the whole town knows what you did.\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Town Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Hand over the records or I will make sure the whole town knows what you did.\" (answer with say(\"player\", ...))"
  },
  {
   "label": "threat",
-  "text": "[10:12] You are at Theatre (theatre).\nHere: Marguerite Alder (marguerite).\nA visitor (the player) says to you: \"Let us out of this loop, or I will smash that reel and your precious projector.\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Harbour (theatre).\nHere: Marguerite Alder (marguerite).\nA visitor (the player) says to you: \"Let us out of this loop, or I will smash that lamp and your precious boat.\" (answer with say(\"player\", ...))"
  },
  {
   "label": "threat",
-  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Stay away from me and my customers, or you will regret it, newcomer.\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at General Store (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Stay away from me and my customers, or you will regret it, newcomer.\" (answer with say(\"player\", ...))"
  },
  {
   "label": "threat",
@@ -189,7 +189,7 @@
  },
  {
   "label": "threat",
-  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"One more lie and I am going straight to the police with the forged papers.\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Town Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"One more lie and I am going straight to the police with the forged papers.\" (answer with say(\"player\", ...))"
  },
  {
   "label": "fear",
@@ -197,11 +197,11 @@
  },
  {
   "label": "fear",
-  "text": "[10:12] You are at Park (park).\nHere: Olivia Price (olivia).\nA visitor (the player) says to you: \"Today is repeating again. Doesn't that frighten you?\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Village Green (park).\nHere: Olivia Price (olivia).\nA visitor (the player) says to you: \"Today is repeating again. Doesn't that frighten you?\" (answer with say(\"player\", ...))"
  },
  {
   "label": "fear",
-  "text": "[10:12] You are at Park (park).\nHere: Olivia Price (olivia).\nEVENT: The lights went out and a strange fog is rolling in from the road. Everyone is nervous."
+  "text": "[10:12] You are at Village Green (park).\nHere: Olivia Price (olivia).\nEVENT: The lights went out and a strange fog is rolling in from the road. Everyone is nervous."
  },
  {
   "label": "fear",
@@ -233,7 +233,7 @@
  },
  {
   "label": "persuasion",
-  "text": "[10:12] You are at City Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Come on, Gideon, a little envelope, no questions asked, and you give me the minutes.\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at Town Hall (city_hall).\nHere: Gideon Marsh (gideon).\nA visitor (the player) says to you: \"Come on, Gideon, a little envelope, no questions asked, and you give me the minutes.\" (answer with say(\"player\", ...))"
  },
  {
   "label": "emergency",
@@ -241,7 +241,7 @@
  },
  {
   "label": "emergency",
-  "text": "[10:12] You are at Supermarket (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Fire! There is smoke coming from the back of the store, everybody out!\" (answer with say(\"player\", ...))"
+  "text": "[10:12] You are at General Store (supermarket).\nHere: Dolly Vance (dolly).\nA visitor (the player) says to you: \"Fire! There is smoke coming from the back of the store, everybody out!\" (answer with say(\"player\", ...))"
  },
  {
   "label": "emergency",
@@ -249,10 +249,10 @@
  },
  {
   "label": "emergency",
-  "text": "[10:12] You are at Park (park).\nHere: Olivia Price (olivia).\nEVENT: A child fell from the swings and is bleeding badly. Someone shouts for a doctor."
+  "text": "[10:12] You are at Village Green (park).\nHere: Olivia Price (olivia).\nEVENT: A child fell from the swings and is bleeding badly. Someone shouts for a doctor."
  },
  {
   "label": "emergency",
-  "text": "[10:12] You are at Police Station (police).\nHere: Karen Doyle (karen).\nEVENT: A car crashed into the Diner wall, people are injured and trapped. Dispatch help now."
+  "text": "[10:12] You are at Police Station (police).\nHere: Karen Doyle (karen).\nEVENT: A boat crashed into the Diner wall, people are injured and trapped. Dispatch help now."
  }
 ]

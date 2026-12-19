@@ -7,8 +7,8 @@ import { PRESETS } from "../quality";
 import { useQuality } from "../quality";
 
 /** how each street lamp is turned (its arm reaches over the pavement) */
-export const lampRy = (x: number, z: number) => (z > 0 && Math.abs(z) < 8 ? Math.PI : z < 0 && Math.abs(z) < 8 ? 0 : x > 0 ? Math.PI / 2 : -Math.PI / 2);
-const HEAD_Y = 4.55, ARM = 1.55;
+export const lampRy = (_x: number, _z: number) => 0;
+const HEAD_Y = 3.62, ARM = 0;
 /** world position of every lamp head */
 export const LAMP_HEADS: [number, number, number][] = LAMPS.map(([x, z]) => { const r = lampRy(x, z); return [x - ARM * Math.sin(r), HEAD_Y, z - ARM * Math.cos(r)]; });
 

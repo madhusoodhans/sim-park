@@ -37,8 +37,8 @@ function Street({ x1, z1, x2, z2 }: { x1: number; z1: number; x2: number; z2: nu
   const [ax, ay, bx, by] = [px(x1), py(z1), px(x2), py(z2)];
   return (
     <g>
-      {horiz ? <rect x={ax} y={ay - 55} width={bx - ax} height="110" fill={C.walk} /> : <rect x={ax - 55} y={ay} width="110" height={by - ay} fill={C.walk} />}
-      {horiz ? <rect x={ax} y={ay - 40} width={bx - ax} height="80" fill={C.road} /> : <rect x={ax - 40} y={ay} width="80" height={by - ay} fill={C.road} />}
+      {horiz ? <rect x={Math.min(ax, bx)} y={ay - 55} width={Math.abs(bx - ax)} height="110" fill={C.walk} /> : <rect x={ax - 55} y={Math.min(ay, by)} width="110" height={Math.abs(by - ay)} fill={C.walk} />}
+      {horiz ? <rect x={Math.min(ax, bx)} y={ay - 40} width={Math.abs(bx - ax)} height="80" fill={C.road} /> : <rect x={ax - 40} y={Math.min(ay, by)} width="80" height={Math.abs(by - ay)} fill={C.road} />}
       <line x1={ax} y1={ay} x2={bx} y2={by} stroke={C.lane} strokeWidth="3" strokeDasharray="18 18" />
     </g>
   );

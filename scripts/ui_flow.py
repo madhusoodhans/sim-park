@@ -2,8 +2,8 @@
 
   .venv/bin/python scripts/ui_flow.py [OUTDIR]
 
-title -> New game -> Easy -> Start -> intro Skip -> playing (clock runs, arrow key moves the player)
--> Esc (paused: server clock stops) -> Esc (resumed) -> chat with Cathy (Space) -> Quit to title -> Continue.
+title -> Play -> cold open -> Skip intro -> How to play -> Start the day -> playing (clock runs, arrow key moves the player)
+-> Esc (paused: server clock stops) -> Esc (resumed) -> chat with Cathy (Space) -> Behind the scenes -> Quit to title -> Continue.
 Fresh browser profile = fresh player id. Saves screenshots to OUTDIR. Exit 1 on the first failed check.
 """
 import os, sys, time
@@ -31,16 +31,17 @@ with sync_playwright() as p:
     shot = lambda n: pg.screenshot(path=os.path.join(OUT, f"flow-{n}.png"))
 
     pg.goto(f"http://127.0.0.1:8690/?q=low&key={key}")   # low preset: software WebGL is slow; time.sleep(15)
-    check(pg.get_by_role("button", name="New game").is_visible(), "title screen shows New game")
+    check(pg.get_by_role("button", name="Play", exact=True).is_visible(), "title screen shows Play")
     check(game()["status"] == "title", "new player starts at title")
     shot("1-title")
-    pg.get_by_role("button", name="New game").click(); time.sleep(1)
-    shot("2-difficulty")
-    pg.get_by_role("button", name="Start").click(); time.sleep(3)
-    check(game()["status"] == "intro", "after Start: status intro")
-    shot("3-intro")
-    pg.get_by_role("button", name="Skip").click(); time.sleep(4)
-    g = game(); check(g["status"] == "playing", f"after Skip: status playing ({g['status']})")
+    pg.get_by_role("button", name="Play", exact=True).click(); time.sleep(3)
+    check(game()["status"] == "intro", "after Play: status intro")
+    shot("2-cold-open")
+    pg.get_by_role("button", name="Skip intro").click(); time.sleep(1)
+    check(pg.get_by_role("button", name="Start the day").is_visible(), "How to play card shows Start the day")
+    shot("3-how-to-play")
+    pg.get_by_role("button", name="Start the day").click(); time.sleep(4)
+    g = game(); check(g["status"] == "playing", f"after Start the day: status playing ({g['status']})")
     t0 = g["elapsed_s"]; p0 = pos()
     pg.mouse.click(720, 600)   # focus the 3D view
     # software WebGL runs at ~1-10 fps and the walk step is clamped per frame: hold until the player moves (max 20 s)
@@ -63,14 +64,14 @@ with sync_playwright() as p:
     shot("5-paused")
     pg.keyboard.press("Escape"); time.sleep(2)
     check(game()["status"] == "playing", "Esc again resumes")
-    # Under the hood from the menu, then back
+    # Behind the scenes from the menu, then back
     pg.keyboard.press("Escape"); time.sleep(1)
-    pg.get_by_role("button", name="Under the hood").click(); time.sleep(4)
-    shot("6-hood")
+    pg.get_by_role("button", name="Behind the scenes").click(); time.sleep(4)
+    shot("6-behind")
     pg.keyboard.press("Escape"); time.sleep(1); pg.keyboard.press("Escape"); time.sleep(1)
     if game()["status"] != "playing":
         pg.keyboard.press("Escape"); time.sleep(1)
-    check(game()["status"] == "playing", "back to playing after Under the hood")
+    check(game()["status"] == "playing", "back to playing after Behind the scenes")
     # quit + continue
     pg.keyboard.press("Escape"); time.sleep(1)
     pg.get_by_role("button", name="Quit to title").click(); time.sleep(2)

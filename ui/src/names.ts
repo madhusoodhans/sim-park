@@ -1,8 +1,8 @@
 import type { J } from "./api";
 
 export const PLACE_NAMES: Record<string, string> = {
-  cafe: "Café", supermarket: "Supermarket", city_hall: "City Hall", library: "Library", hospital: "Hospital", gym: "Motel", garage: "Auto Garage",
-  restaurant: "Diner", park: "Park", bank: "Bank", office: "Tech Office", theatre: "Theatre", police: "Police Station", school: "School", homes: "Homes", projector: "Old projector",
+  cafe: "Café", supermarket: "General Store", city_hall: "Town Hall", library: "Library", hospital: "Hospital", gym: "Motel", garage: "Boatyard",
+  restaurant: "Diner", park: "Village Green", bank: "Bank", office: "Tech Office", theatre: "Harbour", police: "Police Station", school: "School", homes: "Cottages", projector: "The boat",
 };
 export const town = { name: "Sim Park" };
 /** the API's place names win when it serves them (call from the world poll) */

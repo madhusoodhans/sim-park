@@ -1,25 +1,25 @@
-# History of the Sim Park Theatre
+# History of the Sim Park Harbour
 
-This book tells the story of the Theatre on Elm Street, from its first film to today's community plays and concerts.
+This book tells the story of the Harbour on Quay Lane, from its first ferry to today's boat trips and regattas.
 
-The Theatre was built in 1931 as a cinema and first showed a silent film to a crowd of 280 people.
+The Harbour was built in 1931 as the ferry landing and first welcomed the ferry to a crowd of 280 people.
 
-The Theatre has 312 seats on two levels.
+The Harbour has 312 mooring places along two jetties.
 
-In 1987 the cinema closed and the community bought it, turning it into the community theatre.
+In 1987 the ferry service ended and the village bought the old ferry boat, turning the landing into the village harbour.
 
-An adult ticket costs $18, a child ticket costs $10, and a senior ticket costs $12.
+An adult boat-trip fare costs $18, a child fare costs $10, and a senior fare costs $12.
 
-A season pass costs $120 and covers all six main productions.
+A season pass costs $120 and covers all six main sailings.
 
-Popcorn costs $6 at the Theatre counter and is made fresh before every show.
+Fish and chips cost $6 at the Harbour kiosk and are made fresh before every sailing.
 
-Robert Hill has managed the Theatre since 2010, and Steve Murphy runs the stage lights and sound.
+Robert Hill has managed the Harbour since 2010, and Steve Murphy runs the harbour lights and radio.
 
-The stage is 9 metres wide and the lighting rig holds 48 lamps.
+The main jetty is 9 metres wide and the harbour light rig holds 48 lamps.
 
-The backup generator was installed in 2015 after a power cut cancelled the winter play.
+The backup generator was installed in 2015 after a power cut cancelled the winter regatta.
 
-The Theatre's longest-running play, a mystery comedy, ran for 63 performances in 1994.
+The Harbour's longest regatta season, in 1994, ran for 63 races.
 
-The old projector room sits above the balcony. It holds the original 1931 projector and has been kept locked since the community bought the Theatre in 1987.
+The old boathouse sits at the end of the main jetty. It holds the old motor boat, the village's former ferry, and the boat has been kept locked up since the village bought it in 1987.

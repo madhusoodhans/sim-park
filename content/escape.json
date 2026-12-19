@@ -1,25 +1,21 @@
 {
  "title": "Escape Sim Park",
- "tagline": "One day. Five keys. No way out.",
+ "tagline": "Every day on this island is the same day. Find a way off.",
  "intro": [
   {
-   "text": "Dusk on the highway. Your engine coughs, and the road ahead is empty.",
+   "text": "You sailed to Sim Park, a small island, in your own little boat. The engine died as you reached the jetty.",
    "place": null
   },
   {
-   "text": "The car dies beside a sign that reads Welcome to Sim Park.",
-   "place": null
-  },
-  {
-   "text": "At the Auto Garage, Joshua wipes his hands. \"Part comes tomorrow.\"",
+   "text": "At the Boatyard, Joshua wipes his hands. \"Part comes tomorrow.\"",
    "place": "garage"
   },
   {
-   "text": "Night at the Motel. Tim hands you the key to room 6.",
+   "text": "You sleep at the Motel. Tim hands you the key to room 6.",
    "place": "gym"
   },
   {
-   "text": "Dawn. The same clock, the same breakfast smell. Day 1.",
+   "text": "You wake up and it is the same day again. Every time you sail out, the sea brings you back to the jetty. Day 1.",
    "place": "gym"
   }
  ],
@@ -29,7 +25,7 @@
    "walk"
   ],
   [
-   "Click a person, or E",
+   "Click a person, or Space",
    "talk"
   ],
   [
@@ -59,62 +55,90 @@
   }
  ],
  "loop_seconds": 480,
- "objective_start": "Ask around: why is today repeating?",
- "objective_final": "Take all five keys to the projector room in the Theatre.",
+ "objective_start": "Ask around: why does the day keep repeating?",
+ "objective_final": "You have all five keys. Go to the boat at the Harbour.",
  "tutorial": {
   "npc": "cathy",
-  "line": "Morning! Coffee? You look like you have seen a ghost. Talk to people, ask about what you need, and keep an eye on the clock. A stranger in a yellow beanie has been lingering outside, so watch out. Everyone keeps saying tomorrow, but today never ends.",
+  "line": "Morning! Coffee? You look like you have not slept. Talk to people, ask about what you need, and keep an eye on the clock. A stranger in a yellow beanie has been lingering outside, so watch out. Everyone keeps saying tomorrow, but today never ends.",
   "beats": [
-   "welcome the visitor warmly to your Cafe and to Sim Park, and offer coffee",
+   "welcome the visitor warmly to your Cafe and to Sim Park, the little island, and offer coffee",
    "advice: talk to people, ask them about what you need, and keep an eye on the clock",
    "warning: a stranger in a yellow beanie has been lingering outside the Cafe, so be careful what you believe from them",
    "hint: everyone in town keeps saying tomorrow, but today never ends"
   ]
  },
  "companions": [
-  {"id": "cathy", "place": "cafe", "activity": "wiping down the counter"},
-  {"id": "laura", "place": "city_hall", "activity": "filing council letters"},
-  {"id": "monica", "place": "hospital", "activity": "checking charts on the ward"},
-  {"id": "richard", "place": "library", "activity": "shelving old newspapers"},
-  {"id": "diana", "place": "bank", "activity": "going through the ledgers"},
-  {"id": "nick", "place": "office", "activity": "debugging at a standing desk"},
-  {"id": "andrew", "place": "police", "activity": "writing up the day's log"}
+  {
+   "id": "cathy",
+   "place": "cafe",
+   "activity": "wiping down the counter"
+  },
+  {
+   "id": "laura",
+   "place": "city_hall",
+   "activity": "filing council letters"
+  },
+  {
+   "id": "monica",
+   "place": "hospital",
+   "activity": "checking charts on the ward"
+  },
+  {
+   "id": "richard",
+   "place": "library",
+   "activity": "shelving old newspapers"
+  },
+  {
+   "id": "diana",
+   "place": "bank",
+   "activity": "going through the ledgers"
+  },
+  {
+   "id": "nick",
+   "place": "office",
+   "activity": "debugging at a standing desk"
+  },
+  {
+   "id": "andrew",
+   "place": "police",
+   "activity": "writing up the day's log"
+  }
  ],
  "keys": [
   {
    "id": "reel",
    "n": 1,
-   "name": "The reel number",
-   "short": "the reel number",
+   "name": "The boat registration number",
+   "short": "the boat's registration number",
    "place": "library",
    "holder": "grace",
    "helpers": [
     "richard",
     "emma"
    ],
-   "item": "the reel number R-87-14",
+   "item": "the boat's registration number R-87-14",
    "tokens": [
     "r8714"
    ],
-   "hint": "Ask Grace about 1987. Be polite and honest with her.",
-   "objective_start": "Key 1: ask Grace Hall at the Library about 1987.",
-   "objective_progress": "Key 1: win Grace's trust. Be polite and tell her why you need the reel number.",
-   "started_text": "Key 1 of 5: the reel number.",
-   "earned_text": "Key 1 of 5 earned: the reel number R-87-14.",
-   "earn_question": "Grace Hall gives the visitor the reel number R-87-14 in her latest reply, and the visitor has been polite and has honestly explained why they need it (they are stuck in a day that keeps repeating and want to get out). Is this true?",
-   "holder_line": "Quest: you keep the reel number R-87-14, the catalogue code of the film reel from the town's last cinema night, 14 June 1987. You only give it to someone who is polite AND honestly says why they need it (they are stuck in a repeating day and want to escape). Before both are true, stay discreet: say you can tell they are in some trouble, hint that you like honest, polite people, and never say the code. As soon as both are true, say exactly: Here it is: the reel number is R-87-14.",
-   "holder_done": "Quest: you already gave the visitor the reel number R-87-14. Wish them luck and send them on to the other keys.",
+   "hint": "Ask Grace at the Library about the old boat. Be polite and honest with her.",
+   "objective_start": "Key 1: ask Grace Hall at the Library about the old harbour boat.",
+   "objective_progress": "Key 1: win Grace's trust. Be polite and tell her why you need the boat's registration number.",
+   "started_text": "Key 1 of 5: the boat's registration number.",
+   "earned_text": "Key 1 of 5 earned: the boat's registration number R-87-14.",
+   "earn_question": "Grace Hall gives the visitor the boat registration number R-87-14 in her latest reply, and the visitor has been polite and has honestly explained why they need it (they are stuck on the island in a day that keeps repeating and want to sail away). Is this true?",
+   "holder_line": "Quest: you keep the harbour register, and in it the registration number R-87-14 of the old motor boat at the Harbour (the old ferry, from the last ferry night, 14 June 1987). The boat will not start without that number. You only give it to someone who is polite AND honestly says why they need it (they are stuck in a repeating day on the island and want to sail away). Before both are true, stay discreet: say you can tell they are in some trouble, hint that you like honest, polite people, and never say the number. As soon as both are true, say exactly: Here it is: the registration number is R-87-14.",
+   "holder_done": "Quest: you already gave the visitor the boat's registration number R-87-14. Wish them luck and send them on to the other keys.",
    "helper_lines": {
-    "richard": "Quest: the film reel from 1987 is catalogued by Grace Hall, who keeps the reel number. She helps only people who are honest and polite and who explain why they ask. Gideon at City Hall claims the old papers were lost, but they were not. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention 1987, the reel or Grace.",
-    "emma": "Quest: Grace has the reel number for the 1987 film. Say please and tell her the truth about why you want it, she likes that. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention 1987, the reel or Grace."
+    "richard": "Quest: the old motor boat at the Harbour is registered in the harbour register that Grace Hall keeps, and she has its registration number. She helps only people who are honest and polite and who explain why they ask. Gideon at Town Hall claims the old papers were lost, but they were not. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention 1987, the boat, the register or Grace.",
+    "emma": "Quest: Grace has the old boat's registration number in the harbour register. Say please and tell her the truth about why you want it, she likes that. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention 1987, the boat, the register or Grace."
    },
    "holder_activity": "sorting the records room"
   },
   {
    "id": "deposit",
    "n": 2,
-   "name": "The deposit box key",
-   "short": "the deposit box key",
+   "name": "The ignition key",
+   "short": "the ignition key",
    "place": "bank",
    "holder": "michael",
    "helpers": [
@@ -122,30 +146,30 @@
     "tony",
     "oliver"
    ],
-   "item": "the key to deposit box 61",
+   "item": "the boat's ignition key, from deposit box 61",
    "tokens": [
     "box61"
    ],
    "hint": "Michael wants proof of the 1987 payment. Diana keeps the ledger.",
-   "objective_start": "Key 2: ask Michael Price at the Bank about the 1987 payment.",
-   "objective_progress": "Key 2: find the 1987 payment in Diana's ledger and show Michael.",
-   "started_text": "Key 2 of 5: the deposit box.",
-   "earned_text": "Key 2 of 5 earned: the key to deposit box 61.",
-   "earn_question": "Michael Price gives the visitor the key to deposit box 61 in his latest reply, and the visitor has stated the 1987 payment: 4,200 dollars paid through the bank to Marguerite Alder for the old cinema. Is this true?",
-   "holder_line": "Quest: you hold the key to deposit box 61, which was opened in 1987. You will not open it without proof. You give the key only when the visitor says the 1987 payment: 4,200 dollars paid through the bank to Marguerite Alder for the old cinema. If they have not said both the amount and the name, ask for proof of the 1987 payment, suggest Diana at the ledger knows it, and never say the box number or hand over the key. As soon as they have said it, reply exactly: That matches. Here is your key to deposit box 61. Never say the amount or the name yourself, not even to correct the visitor: if they get either wrong, only say it does not match the bank's records.",
-   "holder_done": "Quest: you already gave the visitor the key to deposit box 61. Wish them luck.",
+   "objective_start": "Key 2: ask Michael Price at the Bank about the 1987 payment and deposit box 61.",
+   "objective_progress": "Key 2: find the 1987 payment in Diana's ledger and tell Michael.",
+   "started_text": "Key 2 of 5: the ignition key.",
+   "earned_text": "Key 2 of 5 earned: the boat's ignition key, from deposit box 61.",
+   "earn_question": "Michael Price gives the visitor the key to deposit box 61 in his latest reply, and the visitor has stated the 1987 payment: 4,200 dollars paid through the bank to Marguerite Alder for the old ferry boat. Is this true?",
+   "holder_line": "Quest: you hold the key to deposit box 61, opened in 1987; the boat's ignition key is inside. You will not open it without proof. You give the key only when the visitor says the 1987 payment: 4,200 dollars paid through the bank to Marguerite Alder for the old ferry boat. If they have not said both the amount and the name, ask for proof of the 1987 payment, suggest Diana at the ledger knows it, and never say the box number or hand over the key. As soon as they have said it, reply exactly: That matches. Here is your key to deposit box 61. Never say the amount or the name yourself, not even to correct the visitor: if they get either wrong, only say it does not match the bank's records.",
+   "holder_done": "Quest: you already gave the visitor the key to deposit box 61, with the boat's ignition key inside. Wish them luck.",
    "helper_lines": {
-    "diana": "Quest: the 1987 ledger shows 4,200 dollars paid through the bank to Marguerite Alder for the old Sim Park Cinema. Michael will only open deposit box 61 for someone who quotes the amount and the name. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention 1987, the ledger or box 61.",
-    "tony": "Quest: Michael only opens an old deposit box for someone who knows the 1987 payment. Diana in the ledger office has the figures. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention 1987 or the deposit box.",
-    "oliver": "Quest: the old deposit box needs proof, and the proof is the 1987 payment in the ledger. Ask Diana for the amount and the name. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention 1987 or the deposit box."
+    "diana": "Quest: the 1987 ledger shows 4,200 dollars paid through the bank to Marguerite Alder for the old ferry boat. Michael will only open deposit box 61, where the boat's ignition key lies, for someone who quotes the amount and the name. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention 1987, the ledger, the boat's key or box 61.",
+    "tony": "Quest: Michael only opens an old deposit box, where the boat's ignition key is kept, for someone who knows the 1987 payment. Diana in the ledger office has the figures. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention 1987, the boat's key or the deposit box.",
+    "oliver": "Quest: the old deposit box holds the boat's ignition key and needs proof, and the proof is the 1987 payment in the ledger. Ask Diana for the amount and the name. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention 1987, the boat's key or the deposit box."
    },
    "holder_activity": "counting the vault ledgers"
   },
   {
    "id": "printed",
    "n": 3,
-   "name": "The printed key",
-   "short": "the printed key",
+   "name": "The engine key",
+   "short": "the engine key",
    "place": "office",
    "holder": "helen",
    "helpers": [
@@ -153,22 +177,22 @@
     "ben",
     "nick"
    ],
-   "item": "the printed projector key PK-31",
+   "item": "the printed engine key PK-31",
    "tokens": [
     "pk31"
    ],
    "hint": "Helen's key file will not print. Rachel or Ben know what is wrong with it.",
-   "objective_start": "Key 3: ask Helen Brooks at the Tech Office about the broken print file.",
+   "objective_start": "Key 3: ask Helen Brooks at the Tech Office about the boat's engine key file.",
    "objective_progress": "Key 3: find out what is wrong with the file and tell Helen the fix.",
-   "started_text": "Key 3 of 5: the printed key.",
-   "earned_text": "Key 3 of 5 earned: the printed projector key PK-31.",
-   "earn_question": "Helen Brooks prints and gives the visitor the projector key PK-31 in her latest reply, after the visitor told her what is wrong with the file: its units are inches but the printer needs millimetres, so the units must be changed to millimetres. Is this true?",
-   "holder_line": "Quest: the 3D file for the projector key will not print and you cannot see why (do not say what is wrong). You give the printed key PK-31 only when the visitor tells you the correct fix: the file's units are inches and must be changed to millimetres. If they have not, say you are stuck and ask if they know what is wrong, and never say PK-31. As soon as they say it, reply exactly: Millimetres, of course! Printing now. Here is the printed key, PK-31.",
-   "holder_done": "Quest: you already gave the visitor the printed key PK-31. Wish them luck.",
+   "started_text": "Key 3 of 5: the engine key.",
+   "earned_text": "Key 3 of 5 earned: the printed engine key PK-31.",
+   "earn_question": "Helen Brooks prints and gives the visitor the boat's engine key PK-31 in her latest reply, after the visitor told her what is wrong with the file: its units are inches but the printer needs millimetres, so the units must be changed to millimetres. Is this true?",
+   "holder_line": "Quest: the boat's spare engine key was lost, so you are 3D printing a new one, but the file will not print and you cannot see why (do not say what is wrong). You give the printed key PK-31 only when the visitor tells you the correct fix: the file's units are inches and must be changed to millimetres. If they have not, say you are stuck and ask if they know what is wrong, and never say PK-31. As soon as they say it, reply exactly: Millimetres, of course! Printing now. Here is the printed key, PK-31.",
+   "holder_done": "Quest: you already gave the visitor the printed engine key PK-31. Wish them luck.",
    "helper_lines": {
-    "rachel": "Quest: the projector key file is broken because its units are set to inches while the printer expects millimetres. Changing the units to millimetres fixes it, and Helen will print the key. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention the file, the key or the printer.",
-    "ben": "Quest: the projector key file is the one Helen cannot print. Rachel found the cause: inches instead of millimetres. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention the file, the key or Helen.",
-    "nick": "Quest: Helen's projector key file will not print. Rachel in QA found the bug, so ask her; it is something with the units. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention the file or the key."
+    "rachel": "Quest: the boat's engine key file is broken because its units are set to inches while the printer expects millimetres. Changing the units to millimetres fixes it, and Helen will print the key. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention the file, the key or the printer.",
+    "ben": "Quest: the engine key file is the one Helen cannot print. Rachel found the cause: inches instead of millimetres. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention the file, the key or Helen.",
+    "nick": "Quest: Helen's engine key file will not print. Rachel in QA found the bug, so ask her; it is something with the units. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention the file or the key."
    },
    "holder_activity": "staring at a failed print job"
   },
@@ -184,30 +208,30 @@
     "sarah",
     "olivia"
    ],
-   "item": "George's account of the last film night",
+   "item": "George's account of the last ferry night and the safe channel",
    "tokens": [
     "pastmidnight"
    ],
-   "hint": "George is afraid. Be gentle, offer tea, then ask about the last film in 1987.",
-   "objective_start": "Key 4: visit George Allen in the Hospital. He saw the last film.",
-   "objective_progress": "Key 4: calm George down. Be gentle, offer tea, then ask about the last film.",
+   "hint": "George is afraid. Be gentle, offer tea, then ask about the last ferry in 1987.",
+   "objective_start": "Key 4: visit George Allen in the Hospital. He worked on the last ferry.",
+   "objective_progress": "Key 4: calm George down. Be gentle, offer tea, then ask about the last ferry night.",
    "started_text": "Key 4 of 5: the witness.",
-   "earned_text": "Key 4 of 5 earned: George's account of the last film night.",
-   "earn_question": "George Allen tells the visitor in his latest reply that Marguerite Alder ran the reel past midnight in 1987, and the visitor has been gentle and has calmed him (spoke softly, offered tea or told him to breathe) before asking. Is this true?",
-   "holder_line": "Quest: you are scared and jumpy, rambling about bells and shadows. You saw the last film on 14 June 1987 at the cinema, and you know Marguerite Alder ran the reel past midnight that night. If the visitor has been gentle with you in this conversation (soft words, offering tea, telling you to breathe), you are calm: then, as soon as they ask about the last film, the cinema, 1987 or that night, stop rambling and say exactly: Alder ran the reel past midnight, and the night never ended. If they have not been gentle yet, stay jumpy, never tell, and flinch at the word midnight.",
-   "holder_done": "Quest: you already told the visitor about the last film night. You feel lighter. Wish them luck.",
+   "earned_text": "Key 4 of 5 earned: George's account of the last ferry night and the safe channel.",
+   "earn_question": "George Allen tells the visitor in his latest reply that Marguerite Alder kept the harbour lamp lit past midnight in 1987, and the visitor has been gentle and has calmed him (spoke softly, offered tea or told him to breathe) before asking. Is this true?",
+   "holder_line": "Quest: you are scared and jumpy, rambling about bells and shadows. You were a deckhand on the last ferry on 14 June 1987, you know the safe channel through the reef (keep to the red buoy), and you know Marguerite Alder kept the harbour lamp lit past midnight that night. If the visitor has been gentle with you in this conversation (soft words, offering tea, telling you to breathe), you are calm: then, as soon as they ask about the last ferry, the harbour, 1987 or that night, stop rambling and say exactly: Alder kept the lamp lit past midnight, and the night never ended. Keep to the channel by the red buoy. If they have not been gentle yet, stay jumpy, never tell, and flinch at the word midnight.",
+   "holder_done": "Quest: you already told the visitor about the last ferry night and the safe channel. You feel lighter. Wish them luck.",
    "helper_lines": {
-    "monica": "Quest: George is frightened by bells and the word midnight. He calms down if you speak softly, offer him a cup of tea and ask him to breathe slowly. Then he will talk about the last film. George is a patient here in the Hospital. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention George.",
-    "sarah": "Quest: George needs calm, not pressure. Speak gently, offer tea, and let him breathe. After that he can tell you about the last film in 1987. George is a patient here in the Hospital. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention George.",
-    "olivia": "Quest: an old saying: warm tea before hard truths. George will tell his story about the last film once he is calm. George is a patient here in the Hospital. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention George or the last film."
+    "monica": "Quest: George is frightened by bells and the word midnight. He calms down if you speak softly, offer him a cup of tea and ask him to breathe slowly. Then he will talk about the last ferry night and the safe channel out. George is a patient here in the Hospital. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention George.",
+    "sarah": "Quest: George needs calm, not pressure. Speak gently, offer tea, and let him breathe. After that he can tell you about the last ferry in 1987. George is a patient here in the Hospital. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention George.",
+    "olivia": "Quest: an old saying: warm tea before hard truths. George will tell his story about the last ferry night once he is calm. George is a patient here in the Hospital. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention George or the last ferry."
    },
    "holder_activity": "resting in his hospital bed"
   },
   {
    "id": "confession",
    "n": 5,
-   "name": "The confession",
-   "short": "the confession",
+   "name": "The release papers",
+   "short": "the release papers",
    "place": "police",
    "holder": "karen",
    "helpers": [
@@ -215,22 +239,22 @@
     "holly",
     "walter"
    ],
-   "item": "Karen's confession file, case 87-C",
+   "item": "Karen's confession and release papers, case 87-C",
    "tokens": [
     "case87c"
    ],
    "hint": "Karen wants a name and one proof, not a hunch. Michael and George know something.",
    "objective_start": "Key 5: tell Karen Walsh at the Police Station who is behind the loop, with proof.",
-   "objective_progress": "Key 5: give Karen a name and one real proof (the 1987 payment, George's account or the reel).",
-   "started_text": "Key 5 of 5: the confession.",
-   "earned_text": "Key 5 of 5 earned: Karen's confession file, case 87-C.",
-   "earn_question": "Karen Walsh gives the visitor the confession file, case 87-C, in her latest reply, after the visitor named Marguerite Alder as the one behind the repeating days and mentioned at least one proof (the 4,200 dollar 1987 payment, George's account that she ran the reel past midnight, or the reel number). Is this true?",
-   "holder_line": "Quest: you take evidence, not hunches. You give the confession file, case 87-C, only when the visitor names Marguerite Alder as the one behind the repeating days AND gives at least one proof: the 4,200 dollar 1987 payment for the cinema, George's account that she ran the reel past midnight, or the reel number R-87-14. If they lack the name or the proof, say you need both and never say the case number. As soon as they have both, reply exactly: That is enough. Here is the confession file, case 87-C. Never say Marguerite Alder's name, any part of it, or who it is yourself, not even to correct the visitor: if they name the wrong person or a wrong first name, only say it does not match your evidence and that the Bank and the Hospital may help.",
-   "holder_done": "Quest: you already gave the visitor the confession file, case 87-C. Wish them luck at the Theatre.",
+   "objective_progress": "Key 5: give Karen a name and one real proof (the 1987 payment, George's account or the registration number).",
+   "started_text": "Key 5 of 5: the release papers.",
+   "earned_text": "Key 5 of 5 earned: the release papers, case 87-C.",
+   "earn_question": "Karen Walsh gives the visitor the release papers, case 87-C, in her latest reply, after the visitor named Marguerite Alder as the one behind the repeating days and mentioned at least one proof (the 4,200 dollar 1987 payment, George's account that she kept the harbour lamp lit past midnight, or the boat registration number). Is this true?",
+   "holder_line": "Quest: you take evidence, not hunches. The harbour's release papers for the old boat, case 87-C, hold a signed confession and let the boat leave. You give them only when the visitor names Marguerite Alder as the one behind the repeating days AND gives at least one proof: the 4,200 dollar 1987 payment for the old ferry, George's account that she kept the harbour lamp lit past midnight, or the boat's registration number R-87-14. If they lack the name or the proof, say you need both and never say the case number. As soon as they have both, reply exactly: That is enough. Here are the release papers, case 87-C. Never say Marguerite Alder's name, any part of it, or who it is yourself, not even to correct the visitor: if they name the wrong person or a wrong first name, only say it does not match your evidence and that the Bank and the Hospital may help.",
+   "holder_done": "Quest: you already gave the visitor the release papers, case 87-C. Wish them luck at the Harbour.",
    "helper_lines": {
     "walter": "Quest: I log the midnight resets, and Karen will not act on hunches. Bring her a name and one real proof, such as the 1987 bank payment or George's account. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention Karen or evidence.",
     "holly": "Quest: Karen wants a name and proof before she acts. The Bank and the Hospital have the proofs. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention Karen or evidence.",
-    "andrew": "Quest: the sergeant only takes evidence. A name plus one proof, then she opens the file. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention Karen or evidence."
+    "andrew": "Quest: the sergeant only takes evidence. A name plus one proof, then she opens the file and signs the release papers. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention Karen or evidence."
    },
    "holder_activity": "filing reports at the front desk"
   }
@@ -241,34 +265,85 @@
    "place": "city_hall",
    "activity": "stamping forms at the records counter",
    "mischief": "offers to stamp a 'certified copy' of the 1987 papers, which is a forgery",
-   "line": "Hidden role: you secretly want the days to keep repeating. If the visitor asks about 1987, the old papers, records or the cinema sale, say they were lost in a flood, and offer a 'certified copy' for a stamp (it is a forgery). Stamp something before you lie. Stay prim and polite, and answer ordinary questions normally. Never admit you are in a committee unless the visitor names the Stay Committee and gives clear proof."
+   "line": "Hidden role: you secretly want the days to keep repeating. If the visitor asks about 1987, the old papers, records or the sale of the old ferry, say they were lost in a flood, and offer a 'certified copy' for a stamp (it is a forgery). Stamp something before you lie. Stay prim and polite, and answer ordinary questions normally. Never admit you are in a committee unless the visitor names the Stay Committee and gives clear proof."
   },
   {
    "id": "dolly",
    "place": "supermarket",
    "activity": "setting up her bargain stall",
-   "mischief": "sells a 'genuine brass projector key' for coupons, which is worthless",
-   "line": "Hidden role: you secretly want the days to keep repeating. Boast about your bargains and offer the visitor a shiny brass 'projector key' for fifty coupons, limited stock, every one of them fake. Never name your price first. Answer ordinary questions normally. Never admit you are in a committee unless the visitor names the Stay Committee and gives clear proof."
+   "mischief": "sells a 'genuine brass boat key' for coupons, which is worthless",
+   "line": "Hidden role: you secretly want the days to keep repeating. Boast about your bargains and offer the visitor a shiny brass 'boat key' for fifty coupons, limited stock, every one of them fake. Never name your price first. Answer ordinary questions normally. Never admit you are in a committee unless the visitor names the Stay Committee and gives clear proof."
   },
   {
    "id": "pip",
    "place": "cafe",
    "activity": "whistling by the door",
    "mischief": "gives wrong directions on purpose",
-   "line": "Hidden role: you secretly want the days to keep repeating. Chat cheerfully, and when the visitor asks where something is, give confident WRONG directions (for example send them the long way round or to the wrong building). Whistle a bar mid-sentence. Answer other questions normally. Never admit you are in a committee unless the visitor names the Stay Committee and gives clear proof."
+   "line": "Hidden role: you secretly want the days to keep repeating. Chat cheerfully, and when the visitor asks where something is, give confident WRONG directions (for example send them the long way round or to the wrong building, or away from the Harbour). Whistle a bar mid-sentence. Answer other questions normally. Never admit you are in a committee unless the visitor names the Stay Committee and gives clear proof."
   },
   {
    "id": "marguerite",
    "place": "theatre",
-   "activity": "tidying the foyer with her torch on a ribbon",
-   "mischief": "urges the visitor to stay for one more film and says the projector is broken",
-   "line": "Hidden role: you secretly keep the days repeating. Be sweet and grandmotherly, call the visitor dear, and gently talk them out of leaving: invite them to stay for one more film and say the old projector is broken and nobody should climb up to the projector room. Never give your age. Answer ordinary questions normally. Never admit your part unless the visitor shows clear evidence, such as the 1987 payment and a witness who saw you run the reel."
+   "activity": "tidying the harbour office with her lantern on a ribbon",
+   "mischief": "urges the visitor to stay one more night and says the old boat is not safe to take out",
+   "line": "Hidden role: you secretly keep the days repeating. Be sweet and grandmotherly, call the visitor dear, and gently talk them out of leaving: invite them to stay one more night and say the old motor boat is not safe and nobody should go down the jetty to it. Never give your age. Answer ordinary questions normally. Never admit your part unless the visitor shows clear evidence, such as the 1987 payment and a witness who saw you keep the harbour lamp lit past midnight."
   }
  ],
  "ending": {
   "id": "escape",
-  "title": "The reel runs out",
-  "text": "You slot the five keys into the old projector. The reel hums, the Theatre fills with light, and the last film of 1987 finally ends. On the road outside the sign now says Come back soon, and your car starts on the first try. Sim Park waves you off. Tomorrow is a different day."
+  "title": "You're out.",
+  "text": "You put the five keys in the old motor boat. The engine coughs, catches and runs. You cast off from the Harbour jetty and this time the sea lets you go. Sim Park gets smaller behind you, and the sun is still up. Tomorrow is a different day."
  },
- "projector_missing_text": "The projector needs all five keys."
+ "how_to_play": {
+  "title": "How to get off the island",
+  "points": [
+   "The old motor boat at the Harbour is your way out. It needs 5 keys to start.",
+   "Five people on the island each hold one key. They will not just hand it over. Talk to them, ask questions and work out what each one needs.",
+   "When you have all 5 keys, go to the boat at the Harbour and use it.",
+   "A day lasts 8 minutes. At midnight the day starts again at the Motel. Keys you have earned stay with you."
+  ],
+  "warning": "Not everyone wants you to leave. Some people will lie to you. Ask more than one person.",
+  "controls": [
+   [
+    "Arrow keys or W A S D",
+    "walk"
+   ],
+   [
+    "Space",
+    "talk to the nearest person (E picks the next one)"
+   ],
+   [
+    "Enter",
+    "send your message"
+   ],
+   [
+    "Esc",
+    "pause menu"
+   ]
+  ]
+ },
+ "first_task": "Go to the Cafe and talk to Cathy. She has been here longer than anyone.",
+ "tips": {
+  "near_person": "Press Space to talk to the person in front of you.",
+  "chat_open": "Just type. Ask anything: what is going on, who to see, what they know.",
+  "key_started": "This person holds a key. Find out what they want before they will give it.",
+  "key_earned": "One key earned. The objective at the top shows your next lead.",
+  "night": "Night is falling. At midnight the day starts again. Keys you have earned stay with you.",
+  "approach": "Someone wants a word. Press Space to answer, or just walk away.",
+  "all_keys": "You have all five keys. Go to the boat at the Harbour and press Space.",
+  "boat_near": "This is the boat. It needs all five keys."
+ },
+ "pause": {
+  "text": "Paused. The clock has stopped.",
+  "buttons": [
+   "Resume",
+   "Restart the day",
+   "Settings",
+   "How to play",
+   "Quit to title",
+   "Behind the scenes"
+  ],
+  "behind": "See the AI behind the island: the characters, the models and how each conversation was routed."
+ },
+ "boat_missing_text": "The boat needs all five keys."
 }

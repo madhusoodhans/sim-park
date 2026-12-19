@@ -1,0 +1,20 @@
+/* Behind the scenes: the existing views inside a game frame. Their Arc tokens are re-pointed at the island palette. */
+:root { --font-body: var(--g-ui); --font-display: var(--g-display); }
+.stage { position: fixed; inset: 0; background: #08202b; }
+.stage .walk { position: absolute; inset: 0; }
+.hood {
+  --background: #08202b; --surface: #0e3141; --surface-raised: #123b4d; --surface-muted: #0a2836;
+  --foreground: #fff3d4; --text-secondary: #b4cbcf; --text-muted: #86a3aa;
+  --border: rgba(255, 243, 212, .2); --border-strong: rgba(255, 243, 212, .38); --border-subtle: rgba(255, 243, 212, .1);
+  --accent: #ffc938; --accent-strong: #ffe27a; --accent-subtle: rgba(255, 201, 56, .15); --accent-foreground: #3d2800;
+  --success: #52d68a; --warning: #ffb040; --danger: #ff7a7a;
+  position: fixed; inset: 0; z-index: 90; display: grid; grid-template-rows: auto auto auto 1fr; background: radial-gradient(ellipse at 20% 0%, #124256, #08202b 60%); min-width: 0; color: var(--foreground); font-family: var(--g-ui); color-scheme: dark;
+}
+.hood .hdr { background: transparent; border-bottom: 0; padding: .4rem 1.5rem; min-width: 0; flex-wrap: wrap; }
+.hood .nav { display: block; padding: .6rem 1.5rem; border-bottom: 2px solid var(--g-line); background: transparent; }
+.hood .main { overflow: auto; min-height: 0; position: relative; }
+.g-hood-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.5rem .3rem; }
+.g-hood-top h2 { font-size: 2rem; line-height: 1; color: var(--g-gold-l); text-shadow: 0 2px 0 #000a; }
+.g-hood-top p { color: var(--g-dim); font-weight: 700; margin-top: .25rem; max-width: 52rem; }
+.hood .panel, .hood .blk, .hood .card, .hood .mcard { border-radius: 16px; border-width: 2px; }
+.hood .kpi b, .hood .stat b { font-weight: 400; }

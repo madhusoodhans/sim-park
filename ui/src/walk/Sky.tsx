@@ -9,7 +9,7 @@ export function sunAt(hour: number): SunState {
   const t = (hour - 5.5) / 14;
   const a = t * Math.PI;
   const elev = Math.sin(a);
-  const dir = new THREE.Vector3(-Math.cos(a) * 0.9, Math.max(-0.4, elev), -0.45 + 0.1 * Math.cos(a)).normalize();
+  const dir = new THREE.Vector3(Math.cos(a) * 0.9, Math.max(-0.4, elev), 0.5 - 0.1 * Math.cos(a)).normalize();   // the sun arcs through the southern sky: it rises in the east and sets over the sea in the south-west
   const day = THREE.MathUtils.smoothstep(elev, 0.02, 0.4);
   const golden = THREE.MathUtils.clamp(1 - Math.abs(elev - 0.12) / 0.28, 0, 1) * (elev > -0.05 ? 1 : 0);
   const night = 1 - THREE.MathUtils.smoothstep(elev, -0.12, 0.08);
@@ -18,23 +18,35 @@ export function sunAt(hour: number): SunState {
 
 const VERT = `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }`;
 const FRAG = `
-varying vec3 vDir; uniform vec3 uSun; uniform vec3 uZenith; uniform vec3 uHorizon; uniform float uNight; uniform float uTime; uniform float uCloud; uniform vec3 uSunCol;
+varying vec3 vDir; uniform vec3 uSun; uniform vec3 uZenith; uniform vec3 uHorizon; uniform float uNight; uniform float uTime; uniform float uCloud; uniform vec3 uSunCol; uniform vec3 uMoon;
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
-float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<4;i++){ v+=a*n2(p); p*=2.03; a*=.5; } return v; }
+float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*n2(p); p*=2.03; a*=.5; } return v; }
 void main(){
-  vec3 d = normalize(vDir); float e = clamp(d.y, -0.2, 1.0);
-  vec3 col = mix(uHorizon, uZenith, pow(max(e,0.0), 0.55));
-  float sd = max(dot(d, normalize(uSun)), 0.0);
-  col += uSunCol * (pow(sd, 380.0) * 2.2 + pow(sd, 14.0) * 0.28 + pow(sd, 3.0) * 0.1);
-  if (d.y > 0.02) {
-    vec2 uv = d.xz / (d.y + 0.25) * 1.6 + vec2(uTime * 0.012, 0.0);
-    float c = smoothstep(0.48 - uCloud * 0.2, 0.85, fbm(uv));
-    vec3 cc = mix(vec3(1.0), uSunCol * 0.9 + 0.25, 0.35) * (1.0 - uNight * 0.85) + uNight * vec3(0.08, 0.1, 0.2);
-    col = mix(col, cc, c * smoothstep(0.02, 0.25, d.y) * (0.75 + uCloud * 0.25));
+  vec3 d = normalize(vDir); float e = clamp(d.y, 0.0, 1.0);
+  vec3 col = mix(uHorizon, uZenith, pow(e, 0.45));
+  if (d.y < 0.0) col = uHorizon;
+  vec3 sdir = normalize(uSun);
+  float sd = max(dot(d, sdir), 0.0);
+  float sunUp = smoothstep(-0.08, 0.05, sdir.y);
+  col += uSunCol * (pow(sd, 6.0) * 0.12 + pow(sd, 48.0) * 0.35 + pow(sd, 700.0) * 1.2) * sunUp;
+  float disc = smoothstep(0.99955, 0.99975, sd);
+  col = mix(col, uSunCol * 9.0, disc * sunUp);
+  if (d.y > 0.0) {
+    vec2 uv = d.xz / (d.y + 0.18) * 1.1 + vec2(uTime * 0.01, 0.0);
+    float c = smoothstep(0.58 - uCloud * 0.25, 0.9, fbm(uv));
+    vec3 cc = mix(vec3(1.0), uSunCol * 0.9 + 0.25, 0.3) * (1.0 - uNight * 0.85) + uNight * vec3(0.06, 0.08, 0.16);
+    float shade = 0.82 + 0.18 * fbm(uv * 2.7 + 3.1);
+    col = mix(col, cc * shade, c * smoothstep(0.0, 0.2, d.y) * (0.8 + uCloud * 0.2));
   }
-  if (uNight > 0.01 && d.y > 0.0) { float s = step(0.9965, h21(floor(d.xz / (d.y + 0.2) * 220.0))); col += s * uNight * 0.9 * (1.0 - 0.5 * fbm(d.xz*8.0)); }
+  if (uNight > 0.01) {
+    float md = dot(d, normalize(uMoon));
+    col = mix(col, vec3(0.92, 0.95, 1.0) * 3.0, smoothstep(0.9993, 0.9996, md) * uNight);
+    col += vec3(0.5, 0.6, 0.9) * pow(max(md, 0.0), 60.0) * 0.18 * uNight;
+    if (d.y > 0.0) { float st = step(0.9965, h21(floor(d.xz / (d.y + 0.2) * 220.0))); col += st * uNight * 0.9 * (1.0 - 0.5 * fbm(d.xz*8.0)); }
+  }
   gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
 }`;
 
 const FRAG_SIMPLE = `varying vec3 vDir; uniform vec3 uSun; uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uSunCol; uniform float uNight; void main(){ vec3 d = normalize(vDir); float e = clamp(d.y, 0.0, 1.0); vec3 col = mix(uHorizon, uZenith, sqrt(e)); float sd = max(dot(d, normalize(uSun)), 0.0); col += uSunCol * (pow(sd, 300.0) * 1.8 + pow(sd, 8.0) * 0.22); gl_FragColor = vec4(col, 1.0); }`;
@@ -42,9 +54,9 @@ const FRAG_SIMPLE = `varying vec3 vDir; uniform vec3 uSun; uniform vec3 uZenith;
 export function SkyDome({ hour, cloud, simple = false }: { hour: number; cloud: number; simple?: boolean }) {
   const mat = useRef<THREE.ShaderMaterial>(null);
   const s = useMemo(() => sunAt(hour), [hour]);
-  const uniforms = useMemo(() => ({ uSun: { value: new THREE.Vector3() }, uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uNight: { value: 0 }, uTime: { value: 0 }, uCloud: { value: 0 }, uSunCol: { value: new THREE.Color() } }), []);
-  const zen = new THREE.Color("#3f86d8").lerp(new THREE.Color("#4a6fb5"), s.golden).lerp(new THREE.Color("#050a22"), s.night);
-  const hor = new THREE.Color("#cfe6f6").lerp(new THREE.Color("#ffb77c"), s.golden).lerp(new THREE.Color("#1b2a55"), s.night);
+  const uniforms = useMemo(() => ({ uSun: { value: new THREE.Vector3() }, uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uNight: { value: 0 }, uTime: { value: 0 }, uCloud: { value: 0 }, uSunCol: { value: new THREE.Color() }, uMoon: { value: new THREE.Vector3(-0.45, 0.62, -0.64) } }), []);
+  const zen = new THREE.Color("#1f62d2").lerp(new THREE.Color("#2b68c4"), s.golden).lerp(new THREE.Color("#050a22"), s.night);
+  const hor = new THREE.Color("#a9d4f4").lerp(new THREE.Color("#ffb77c"), s.golden).lerp(new THREE.Color("#1b2a55"), s.night);
   const sunCol = new THREE.Color("#fff2d8").lerp(new THREE.Color("#ff9a48"), s.golden).lerp(new THREE.Color("#8fa8ff"), s.night * 0.7);
   zen.lerp(new THREE.Color("#6f7d90"), cloud * 0.35 * (1 - s.night)); hor.lerp(new THREE.Color("#a9b2bd"), cloud * 0.4 * (1 - s.night));
   uniforms.uSun.value.copy(s.dir); uniforms.uZenith.value.copy(zen); uniforms.uHorizon.value.copy(hor); uniforms.uNight.value = s.night; uniforms.uCloud.value = cloud; uniforms.uSunCol.value.copy(sunCol);
@@ -61,8 +73,8 @@ export function SkyDome({ hour, cloud, simple = false }: { hour: number; cloud: 
 }
 export function skyColors(hour: number, cloud: number) {
   const s = sunAt(hour);
-  const hor = new THREE.Color("#cfe6f6").lerp(new THREE.Color("#ffb77c"), s.golden).lerp(new THREE.Color("#1b2a55"), s.night).lerp(new THREE.Color("#a9b2bd"), cloud * 0.4 * (1 - s.night));
-  const zen = new THREE.Color("#3f86d8").lerp(new THREE.Color("#4a6fb5"), s.golden).lerp(new THREE.Color("#050a22"), s.night);
+  const hor = new THREE.Color("#a9d4f4").lerp(new THREE.Color("#ffb77c"), s.golden).lerp(new THREE.Color("#1b2a55"), s.night).lerp(new THREE.Color("#a9b2bd"), cloud * 0.4 * (1 - s.night));
+  const zen = new THREE.Color("#1f62d2").lerp(new THREE.Color("#2b68c4"), s.golden).lerp(new THREE.Color("#050a22"), s.night);
   return { hor, zen, s };
 }
 

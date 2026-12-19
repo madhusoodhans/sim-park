@@ -114,7 +114,7 @@
  {
   "id": "ct017",
   "skill": "code",
-  "prompt": "Theatre ticket prices in dollars: adult 18, child 10, senior 12. Write ticket_price(kind) taking 'adult', 'child' or 'senior' (any case) and returning the price as an int; return None for anything else. Put the function in solution.py.",
+  "prompt": "Harbour boat-trip fare prices in dollars: adult 18, child 10, senior 12. Write ticket_price(kind) taking 'adult', 'child' or 'senior' (any case) and returning the price as an int; return None for anything else. Put the function in solution.py.",
   "tests": "from solution import ticket_price\n\ndef test_a():\n    assert ticket_price('adult')==18\n    assert ticket_price('SENIOR')==12\n    assert ticket_price('Child')==10\n    assert ticket_price('dog') is None\n",
   "entry": "ticket_price"
  },

@@ -77,3 +77,17 @@ Screenshots in this sandbox use software WebGL (slow); measure with `renderer.in
 Each workstream: builds clean (`npm run build` via flock), `scripts/ui_flow.py` still passes, screenshots in
 `/tmp/claude-1001/s/815554959552/scratchpad/phase3/<workstream>/` (absolute paths in the report), a short report of what changed, budgets
 measured, and anything left undone. The lead reviews the screenshots before anything is shown to the user.
+
+## Finale wiring (I, 2026-12-18)
+`ui/src/walk/island/Finale.tsx` is mounted inside `<Scenery>` (so inside the Canvas). It starts on `EV.finale` (`"game-finale"`) or from the console with
+`window.__finale()` (`window.__finale(8)` starts 8 s in, for screenshots), runs 16.5 s and then emits `EV.finaleDone` (`"game-finale-done"`).
+Esc or a click ends it early (same event). How it drives the other parts:
+- **Player position**: it writes `window.__walk.player.{x,z,yaw}` (the `S` object in Walk.tsx) every frame before `Player` runs, and sets `p.vx/p.vz` so
+  that Player's own walk animation plays while the traveller jogs down the jetty. It sets `S.edge = 99` so the "walked into the sea" respawn cannot fire
+  while the boat is out at sea (the HUD is hidden by U anyway). While seated it keeps the player on the boat's bench by writing x/z each frame.
+- **Camera**: it only changes `S.cam.yaw/pitch/dist` (the orbit around the player), so Player's existing camera code does the rest.
+- **Pose for C**: `import { finaleState } from "./island/finale"`; `finaleState.active` is true while the finale runs and `finaleState.pose` is `"sit"` once
+  the traveller is on the bench (otherwise `""`). `Player` should pass `pose={finaleState.pose || undefined}` to `<Humanoid>`; until then the traveller
+  stands in the boat (it is a one-line change in Player, see notes/phase3-requests.md).
+- **Boat**: `finaleRefs.boat` (a `THREE.Group`, bow along local +z, waterline at y = 0) is registered by `<Boats>` in `Scenery.tsx`; the finale moves it,
+  with a wake and bow spray (one `THREE.Points`). Heading is out to sea, a little west of south, towards the sun (the sun arcs through the southern sky).

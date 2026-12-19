@@ -1,8 +1,8 @@
 # City Charter and Fee Schedule of Sim Park
 
-The City Charter was adopted at incorporation and is amended by the city council. The City Clerk at City Hall collects the fees listed here.
+The City Charter was adopted at incorporation and is amended by the city council. The City Clerk at Town Hall collects the fees listed here.
 
-An annual parking permit costs $60 and is issued at City Hall.
+An annual mooring permit costs $60 and is issued at Town Hall.
 
 A dog licence costs $25 and must be renewed each year.
 
@@ -20,6 +20,6 @@ Article 4: the mayor serves a term of four years and may be re-elected once.
 
 Article 6: the City Clerk must publish every council decision on the city website within 7 days.
 
-Article 9: a parking fine issued by the Police Station is $45 and may be appealed at City Hall within 30 days.
+Article 9: a mooring fine issued by the Police Station is $45 and may be appealed at Town Hall within 30 days.
 
-Article 11: a dog must be on a leash everywhere in town except the off-leash dog area in the Park.
+Article 11: a dog must be on a leash everywhere in town except the off-leash dog area in the Village Green.

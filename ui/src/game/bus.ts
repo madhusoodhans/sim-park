@@ -24,10 +24,16 @@ export const EV = {
   projector: "game-projector",
   /** walk -> shell. The player walked off the map edge and was put back at the welcome sign. detail: {} */
   edge: "game-edge",
+  /** walk -> shell: show a one-time tip. detail: { id: "near_person" | "chat_open" | "approach" | "boat_near" | ... } */
+  tip: "game-tip",
   /** anyone -> shell. detail: { text: string, tone?: "good" | "bad" | "info" } */
   toast: "game-toast",
   /** anyone -> shell: re-read GET /api/game now (e.g. after a chat reply). detail: {} */
   refresh: "game-refresh",
+  /** shell -> world. The boat is started and the game says "won" in this session: hide the HUD, play the finale. detail: {} */
+  finale: "game-finale",
+  /** world -> shell. The finale cutscene ended (or was skipped). The shell shows the win screen (after 20 s anyway). detail: {} */
+  finaleDone: "game-finale-done",
   /** shell -> walk: G changed (status, hour, keys). detail: {} */
   state: "game-state",
 } as const;

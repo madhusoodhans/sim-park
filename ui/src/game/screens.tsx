@@ -1,253 +1,218 @@
+/** Player-facing screens: title, cold open, how to play, pause, settings, win. Game UI kit only (no Arc). */
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { Check, Compass, KeyRound, Lock, Pause, Play, X } from "lucide-react";
-import { Button } from "@/components/arc/button/button";
-import { Switch } from "@/components/arc/switch/switch";
-import { placeName } from "../names";
-import type { J } from "../api";
+import { AlertTriangle } from "lucide-react";
+import { setShow } from "../walk/Tour";
+import { emphasise, useCopy } from "./copy";
+import { setSettings, useSettings } from "./settings";
+import type { QualityPref } from "./settings";
 import { useGame } from "./state";
-import "./game.css";
+import { BoatIcon, Btn, Kbd, KeyIcon, Modal, Seg, Slider } from "./ui/kit";
+import "./screens.css";
 
-/** Modal shell: backdrop, role=dialog, focus trap, focus restore. */
-export function Modal({ title, children, wide, label, onClose }: { title?: string; children: ReactNode; wide?: boolean; label?: string; onClose?: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    const el = ref.current!;
-    const items = () => Array.from(el.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input, [tabindex]:not([tabindex="-1"])')).filter((x) => x.offsetParent !== null);
-    (items()[0] ?? el).focus();
-    const h = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
-      const l = items(); if (!l.length) { e.preventDefault(); return; }
-      const f = l[0], z = l[l.length - 1];
-      if (e.shiftKey && (document.activeElement === f || document.activeElement === el)) { e.preventDefault(); z.focus(); }
-      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); f.focus(); }
-    };
-    el.addEventListener("keydown", h);
-    return () => { el.removeEventListener("keydown", h); prev?.focus?.(); };
-  }, []);
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+/* ---------------- settings ---------------- */
+export function SettingsBody({ onBack }: { onBack: () => void }) {
+  const s = useSettings();
   return (
-    <div className="gm-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}>
-      <div className={`gm-card${wide ? " wide" : ""}`} role="dialog" aria-modal="true" aria-label={label ?? title} tabIndex={-1} ref={ref}>
-        {title && <h2 className="gm-h">{title}</h2>}
-        {children}
+    <>
+      <div>
+        <div className="g-row"><span className="t">Graphics quality<small>Auto picks the best one your computer can run smoothly.</small></span>
+          <Seg<QualityPref> label="Graphics quality" value={s.quality} onChange={(quality) => setSettings({ quality })} options={[["auto", "Auto"], ["low", "Low"], ["medium", "Medium"], ["high", "High"]]} /></div>
+        <div className="g-row"><span className="t">Mouse sensitivity<small>How fast dragging turns the camera.</small></span>
+          <Slider label="Mouse sensitivity" value={s.sens} min={0.5} max={2} step={0.1} onChange={(sens) => setSettings({ sens })} fmt={(v) => `${v.toFixed(1)}x`} /></div>
+        <div className="g-row"><span className="t">Interface size<small>Makes the menus and text bigger or smaller.</small></span>
+          <Slider label="Interface size" value={s.scale} min={0.85} max={1.3} step={0.05} onChange={(scale) => setSettings({ scale })} fmt={(v) => `${Math.round(v * 100)}%`} /></div>
       </div>
+      <div className="g-actions"><Btn onClick={onBack}>Back</Btn></div>
+    </>
+  );
+}
+
+/* ---------------- logo + title ---------------- */
+export function Logo() {
+  return (
+    <div className="g-logo" aria-label="Escape Sim Park">
+      <svg viewBox="0 0 120 60" className="g-logo-mark" aria-hidden="true">
+        <circle cx="60" cy="42" r="26" fill="#ffc938" stroke="#a46c00" strokeWidth="3" />
+        <path d="M0 46c10-7 20-7 30 0s20 7 30 0 20-7 30 0 20 7 30 0v14H0z" fill="#2a9fd6" stroke="#0a4d70" strokeWidth="3" />
+        <path d="M0 53c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0" fill="none" stroke="#bfeaff" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+      <span className="g-logo-1 g-display">Escape</span>
+      <span className="g-logo-2 g-display">Sim Park</span>
     </div>
   );
 }
 
-export function SettingsBody({ theme, toggle, onBack }: { theme: string; toggle: () => void; onBack: () => void }) {
-  return (
-    <>
-      <div className="gm-row">
-        <label htmlFor="gm-dark">Dark theme<span className="muted small">Easier on the eyes at night.</span></label>
-        <Switch id="gm-dark" checked={theme === "dark"} onCheckedChange={toggle} label="Dark theme" />
-      </div>
-      <div className="gm-actions"><Button variant="secondary" onClick={onBack}>Back</Button></div>
-    </>
-  );
-}
-
-export function ControlsBody({ onBack }: { onBack: () => void }) {
-  const { content } = useGame();
-  return (
-    <>
-      <dl className="gm-keys">
-        {(content.controls as [string, string][]).map(([k, v]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{v}</dd></div>)}
-      </dl>
-      <div className="gm-actions"><Button variant="secondary" onClick={onBack}>Back</Button></div>
-    </>
-  );
-}
-
-/* ---------------- title ---------------- */
-export function Title({ theme, toggle }: { theme: string; toggle: () => void }) {
-  const { game, starting, content, act, openHood, busy } = useGame();
-  const [view, setView] = useState<"main" | "new" | "settings" | "controls">("main");
-  const [diff, setDiff] = useState("easy");
+export function Title({ onBehind }: { onBehind: () => void }) {
+  const { game, starting, act, busy, setMenu } = useGame();
+  const copy = useCopy();
+  const [confirm, setConfirm] = useState(false);
+  const [settings, setSettingsOpen] = useState(false);
+  useEffect(() => { setShow("title"); }, []);
   const canContinue = !!game && !game.ending && (game.day > 1 || game.keys_earned > 0 || game.elapsed_s > 0);
-  const diffs: J[] = content.difficulties ?? [];
+  const play = () => void act("new", { difficulty: "easy" });
   const cont = async () => {
     const r = await act("resume");
     if (r && r.status !== "playing" && r.status !== "paused" && r.ok !== false) await act("start");
   };
   return (
-    <div className="gm-screen title">
-      <Modal wide label="Escape Sim Park">
-        {view === "main" && (
-          <>
-            <h1 className="gm-title">{content.title}</h1>
-            <p className="gm-tag">{content.tagline}</p>
-            {starting
-              ? <p className="gm-note" role="status"><i className="gm-dot" />Game server starting. This page retries on its own.</p>
-              : null}
-            <div className="gm-menu">
-              {canContinue && <Button size="lg" onClick={cont} disabled={busy}>Continue{game.day > 1 ? `, day ${game.day}` : ""}</Button>}
-              <Button size="lg" variant={canContinue ? "secondary" : "primary"} onClick={() => setView("new")} disabled={starting}>New game</Button>
-              <Button size="lg" variant="secondary" onClick={() => setView("settings")}>Settings</Button>
-              <Button size="lg" variant="secondary" onClick={() => setView("controls")}>Controls</Button>
-              <Button variant="ghost" onClick={() => openHood()}>Under the hood</Button>
+    <div className="g-root g-title">
+      <div className="g-title-in">
+        <Logo />
+        <p className="g-tagline">{copy.tagline}</p>
+        {starting && <p className="g-note" role="status">The game server is starting. This page tries again on its own.</p>}
+        <div className="g-menu g-title-menu">
+          {canContinue && <Btn variant="primary" size="lg" autoFocus onClick={cont} disabled={busy}>Continue{game.day > 1 ? `, day ${game.day}` : ""}</Btn>}
+          {!canContinue && <Btn variant="primary" size="lg" autoFocus onClick={play} disabled={busy || starting}>Play</Btn>}
+          {canContinue && !confirm && <Btn size="lg" onClick={() => setConfirm(true)} disabled={starting}>New game</Btn>}
+          {canContinue && confirm && (
+            <div className="g-confirm g-panel" role="alertdialog" aria-label="Start a new game">
+              <p>Start over? Your saved progress is replaced.</p>
+              <div className="g-actions"><Btn size="sm" onClick={() => setConfirm(false)}>Cancel</Btn><Btn size="sm" variant="danger" onClick={play} disabled={busy}>Start over</Btn></div>
             </div>
-          </>
-        )}
-        {view === "new" && (
-          <>
-            <h2 className="gm-h">Choose a difficulty</h2>
-            <div className="gm-diffs" role="radiogroup" aria-label="Difficulty">
-              {diffs.map((d) => {
-                const on = d.available && diff === d.id;
-                return (
-                  <button key={d.id} role="radio" aria-checked={on} disabled={!d.available} className={`gm-diff${on ? " on" : ""}`} onClick={() => setDiff(d.id)}>
-                    <b>{d.name ?? String(d.id).replace(/^./, (c: string) => c.toUpperCase())}</b>
-                    <span className="muted small">{d.available ? "One loop is eight real minutes. No limit on days." : "Later"}</span>
-                  </button>
-                );
-              })}
-            </div>
-            {canContinue && <p className="gm-note">Starting a new game replaces your saved progress.</p>}
-            <div className="gm-actions">
-              <Button variant="secondary" onClick={() => setView("main")}>Back</Button>
-              <Button onClick={async () => { await act("new", { difficulty: diff }); }} disabled={busy}>Start</Button>
-            </div>
-          </>
-        )}
-        {view === "settings" && <><h2 className="gm-h">Settings</h2><SettingsBody theme={theme} toggle={toggle} onBack={() => setView("main")} /></>}
-        {view === "controls" && <><h2 className="gm-h">Controls</h2><ControlsBody onBack={() => setView("main")} /></>}
-      </Modal>
-    </div>
-  );
-}
-
-/* ---------------- intro ---------------- */
-export function Intro() {
-  const { content, act, busy } = useGame();
-  const beats: J[] = content.intro?.length ? content.intro : [{ text: "The car dies beside the welcome sign.", place: "" }];
-  const [i, setI] = useState(0);
-  const last = i >= beats.length - 1;
-  const b = beats[i];
-  const begin = () => void act("start");
-  return (
-    <div className="gm-screen intro">
-      <Modal wide label={`Story, part ${i + 1} of ${beats.length}`}>
-        <div className="gm-beat" key={i}>
-          <span className="muted small">{i + 1} of {beats.length}{b.place ? `, ${placeName(b.place)}` : ""}</span>
-          <p className="gm-story">{b.text}</p>
+          )}
+          <Btn size="lg" onClick={() => setSettingsOpen(true)}>Settings</Btn>
+          <div className="g-title-small"><Btn variant="ghost" size="sm" onClick={() => setMenu("howto")}>How to play</Btn><Btn variant="ghost" size="sm" onClick={onBehind}>Behind the scenes</Btn></div>
         </div>
-        <div className="gm-dots" aria-hidden="true">{beats.map((_, k) => <i key={k} className={k === i ? "on" : k < i ? "done" : ""} />)}</div>
-        <div className="gm-actions">
-          <Button variant="ghost" onClick={begin} disabled={busy}>Skip</Button>
-          {last ? <Button onClick={begin} disabled={busy}>Begin day 1</Button> : <Button onClick={() => setI(i + 1)}>Next</Button>}
-        </div>
-      </Modal>
-    </div>
-  );
-}
-
-/* ---------------- top bar ---------------- */
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-
-export function TopBar() {
-  const { game, clock, openPause, status } = useGame();
-  const c = clock();
-  const keys: J[] = game?.keys?.length ? game.keys : Array.from({ length: 5 }, (_, n) => ({ id: String(n), n: n + 1, name: "Locked", place_name: "", status: "locked" }));
-  const low = status === "playing" && c.remaining > 0 && c.remaining < 60;
-  return (
-    <div className="gm-top" role="region" aria-label="Game status">
-      <div className="gm-bar">
-        <span className="gm-day">{`Day ${game?.day ?? 1}`}</span>
-        <span className={`gm-clock num${low ? " low" : ""}`} aria-label={`Loop clock ${c.text}`}>
-          {c.text}
-          {low && <small>{mmss(c.remaining)} left</small>}
-        </span>
-        <span className="gm-ring" role="list" aria-label={`Keys, ${game?.keys_earned ?? 0} of 5 earned`}>
-          {keys.map((k) => {
-            const Icon = k.status === "earned" ? Check : k.status === "in_progress" ? KeyRound : Lock;
-            return (
-              <span className="gm-slot-w" role="listitem" key={k.id}>
-                <button className={`gm-slot ${k.status}`} aria-label={`Key ${k.n}: ${k.name}${k.place_name ? `, ${k.place_name}` : ""}, ${String(k.status).replace("_", " ")}`}>
-                  <Icon size={14} strokeWidth={2} aria-hidden="true" />
-                </button>
-                <span className="gm-tip" role="tooltip">
-                  <b>{k.name}</b>
-                  {k.place_name && <span>{k.place_name}{k.holder_name ? `, ${k.holder_name}` : ""}</span>}
-                  <span className="muted">{k.status === "earned" ? "Earned" : k.status === "in_progress" ? "In progress" : "Locked"}{k.hint && k.status !== "earned" ? `. ${k.hint}` : ""}</span>
-                </span>
-              </span>
-            );
-          })}
-          <span className="gm-count num">{game?.keys_earned ?? 0}/5</span>
-        </span>
-        <Button variant="ghost" size="sm" onClick={openPause} aria-label="Pause menu (Esc)"><Pause size={16} strokeWidth={1.75} aria-hidden="true" /></Button>
+        <p className="g-smallprint"><span className="g-ai" aria-hidden="true">AI</span>{copy.smallprint}</p>
       </div>
-      {game?.objective && <p className="gm-obj"><Compass size={14} strokeWidth={1.75} aria-hidden="true" />{game.objective}</p>}
+      {settings && <Modal label="Settings" title="Settings" onClose={() => setSettingsOpen(false)}><SettingsBody onBack={() => setSettingsOpen(false)} /></Modal>}
+    </div>
+  );
+}
+
+/* ---------------- how to play ---------------- */
+const Em = ({ text }: { text: string }) => <>{emphasise(text).map((p, i) => (typeof p === "string" ? p : <b key={i}>{p.b}</b>))}</>;
+
+function KeyCaps({ label }: { label: string }) {
+  // "Arrow keys or W A S D" -> caps for each key; plain words stay words
+  const parts = label.split(/\s+or\s+/i);
+  return (
+    <span className="g-caps">
+      {parts.map((p, i) => (
+        <span key={i}>{i > 0 && <i>or</i>}
+          {/arrow/i.test(p) ? <>{["←", "↑", "↓", "→"].map((a) => <Kbd key={a}>{a}</Kbd>)}</> : p.split(" ").map((w, j) => <Kbd key={j}>{w}</Kbd>)}</span>
+      ))}
+    </span>
+  );
+}
+
+export function HowTo({ onGo, goLabel, onBack }: { onGo?: () => void; goLabel?: string; onBack?: () => void }) {
+  const { busy } = useGame();
+  const copy = useCopy();
+  const h = copy.howto;
+  return (
+    <Modal wide label={h.title} className="g-howto" onClose={onBack}>
+      <h2>{h.title}</h2>
+      <div className="g-howto-grid">
+        <ol className="g-points">
+          {h.points.map((p, i) => <li key={i}><span className="g-num g-display" aria-hidden="true">{i + 1}</span><p><Em text={p} /></p></li>)}
+        </ol>
+        <div className="g-controls">
+          <span className="g-label">Controls</span>
+          <dl>{h.controls.map(([k, v]) => <div key={k}><dt><KeyCaps label={k} /></dt><dd>{v}</dd></div>)}</dl>
+        </div>
+      </div>
+      <div className="g-warn"><AlertTriangle size={22} strokeWidth={2.5} aria-hidden="true" /><p>{h.warning}</p></div>
+      {goLabel && <p className="g-first"><span className="g-label">Your first task</span>{copy.firstTask}</p>}
+      <div className="g-actions">
+        {onBack && <Btn onClick={onBack}>Back</Btn>}
+        {onGo && <Btn variant="gold" size="lg" onClick={onGo} disabled={busy}>{goLabel ?? "Done"}</Btn>}
+      </div>
+    </Modal>
+  );
+}
+
+/* ---------------- cold open ---------------- */
+export function Intro() {
+  const { act, busy } = useGame();
+  const copy = useCopy();
+  const beats = copy.intro;
+  const [i, setI] = useState(0);
+  const [card, setCard] = useState(false);
+  const stage = useRef({ i, card }); stage.current = { i, card };
+  const advance = () => { const s = stage.current; if (s.card) return; if (s.i >= beats.length - 1) setCard(true); else setI(s.i + 1); };
+  useEffect(() => { setShow(card ? "howto" : `open${Math.min(i, 3)}`); }, [i, card]);
+  useEffect(() => { if (card) return; const t = window.setTimeout(advance, 6500); return () => window.clearTimeout(t); }, [i, card]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (stage.current.card) return;
+      if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); advance(); }
+      if (e.code === "Escape") { e.preventDefault(); setCard(true); }
+    };
+    window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const begin = () => void act("start");
+  if (card) return <div className="g-root"><HowTo onGo={begin} goLabel="Start the day" /></div>;
+  return (
+    <div className="g-root g-open" onClick={advance}>
+      <div className="g-open-band">
+        <p className="g-open-text" key={i} aria-live="polite">{beats[i]?.text}</p>
+        <div className="g-open-foot">
+          <span className="g-dots" aria-hidden="true">{beats.map((_, k) => <i key={k} className={k === i ? "on" : k < i ? "done" : ""} />)}</span>
+          <span className="g-open-hint"><Kbd>Space</Kbd> or click to continue</span>
+          <Btn variant="ghost" size="sm" disabled={busy} onClick={(e) => { e.stopPropagation(); setCard(true); }}>Skip intro</Btn>
+        </div>
+      </div>
     </div>
   );
 }
 
 /* ---------------- pause ---------------- */
-export function PauseMenu({ theme, toggle }: { theme: string; toggle: () => void }) {
-  const { menu, setMenu, closePause, act, openHood, game, busy } = useGame();
+export function PauseMenu({ onBehind }: { onBehind: () => void }) {
+  const { menu, setMenu, closePause, act, game, busy } = useGame();
+  const copy = useCopy();
   const [confirm, setConfirm] = useState(false);
-  if (menu === "settings") return <Modal label="Settings"><h2 className="gm-h">Settings</h2><SettingsBody theme={theme} toggle={toggle} onBack={() => setMenu("pause")} /></Modal>;
-  if (menu === "controls") return <Modal label="Controls"><h2 className="gm-h">Controls</h2><ControlsBody onBack={() => setMenu("pause")} /></Modal>;
+  if (menu === "settings") return <Modal label="Settings" title="Settings" onClose={() => setMenu("pause")}><SettingsBody onBack={() => setMenu("pause")} /></Modal>;
+  if (menu === "howto") return <HowTo onBack={() => setMenu("pause")} />;
+  const [head, ...rest] = copy.pause.text.split(/(?<=\.)\s+/);
   return (
-    <Modal title="Paused" label="Pause menu" onClose={closePause}>
-      <p className="muted gm-sub">The clock is stopped. The town keeps going.</p>
+    <Modal title={head.replace(/\.$/, "")} label="Pause menu" onClose={closePause}>
+      <p className="g-sub">{rest.join(" ") || "The clock has stopped."}</p>
       {confirm ? (
         <>
-          <p className="gm-note">Restart the loop? It goes back to 06:00 on day {(game?.day ?? 1) + 1}. Keys you earned stay; keys in progress reset.</p>
-          <div className="gm-actions">
-            <Button variant="secondary" onClick={() => setConfirm(false)}>Cancel</Button>
-            <Button variant="danger" disabled={busy} onClick={async () => { const r = await act("restart_loop"); setConfirm(false); setMenu(null); if (r?.status === "paused") await act("resume"); }}>Restart loop</Button>
+          <p className="g-note">Restart the day? It goes back to 06:00 at the Motel on day {(game?.day ?? 1) + 1}. Keys you have earned stay with you. Keys you were still working on start again.</p>
+          <div className="g-actions">
+            <Btn onClick={() => setConfirm(false)}>Cancel</Btn>
+            <Btn variant="danger" disabled={busy} onClick={async () => { const r = await act("restart_loop"); setConfirm(false); setMenu(null); if (r?.status === "paused") await act("resume"); }}>Restart the day</Btn>
           </div>
         </>
       ) : (
-        <div className="gm-menu">
-          <Button size="lg" onClick={closePause}><Play size={16} strokeWidth={1.75} aria-hidden="true" />Resume</Button>
-          <Button size="lg" variant="secondary" onClick={() => setConfirm(true)}>Restart loop</Button>
-          <Button size="lg" variant="secondary" onClick={() => setMenu("settings")}>Settings</Button>
-          <Button size="lg" variant="secondary" onClick={() => setMenu("controls")}>Controls</Button>
-          <Button size="lg" variant="secondary" onClick={() => openHood()}>Under the hood</Button>
-          <Button variant="ghost" disabled={busy} onClick={async () => { setMenu(null); await act("quit"); }}>Quit to title</Button>
+        <div className="g-menu">
+          <Btn size="lg" variant="primary" onClick={closePause}>Resume</Btn>
+          <Btn size="lg" onClick={() => setConfirm(true)}>Restart the day</Btn>
+          <Btn size="lg" onClick={() => setMenu("settings")}>Settings</Btn>
+          <Btn size="lg" onClick={() => setMenu("howto")}>How to play</Btn>
+          <Btn size="lg" disabled={busy} onClick={async () => { setMenu(null); await act("quit"); }}>Quit to title</Btn>
+          <Btn variant="ghost" onClick={onBehind} title={copy.pause.behind}>Behind the scenes</Btn>
         </div>
       )}
     </Modal>
   );
 }
 
-/* ---------------- won ---------------- */
+/* ---------------- win ---------------- */
 export function Won() {
   const { game, act, busy } = useGame();
+  const copy = useCopy();
   const e = game?.ending ?? {};
   return (
-    <div className="gm-screen won">
-      <Modal wide label="You escaped">
-        <h1 className="gm-title won">{e.title ?? "You escaped"}</h1>
-        <p className="gm-story">{e.text ?? "The reel runs, the road opens, and the town lets go."}</p>
-        <dl className="gm-stats">
-          <div><dt>Days</dt><dd className="num">{e.days ?? game?.day ?? 1}</dd></div>
-          <div><dt>Play time</dt><dd className="num">{mmss(e.play_seconds ?? game?.elapsed_s ?? 0)}</dd></div>
-          <div><dt>Keys</dt><dd className="num">5/5</dd></div>
+    <div className="g-root g-won">
+      <div className="g-won-in">
+        <div className="g-won-keys" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <KeyIcon key={i} size="2rem" />)}<BoatIcon size="2rem" /></div>
+        <h1 className="g-display">{copy.ending.title}</h1>
+        <p className="g-won-line">{copy.ending.text}</p>
+        <dl className="g-stats">
+          <div><dt>Days</dt><dd className="g-display">{e.days ?? game?.day ?? 1}</dd></div>
+          <div><dt>Time</dt><dd className="g-display">{mmss(e.play_seconds ?? game?.elapsed_s ?? 0)}</dd></div>
+          <div><dt>Keys</dt><dd className="g-display">5/5</dd></div>
         </dl>
-        <div className="gm-actions">
-          <Button variant="secondary" disabled={busy} onClick={() => void act("quit")}>Back to title</Button>
-          <Button disabled={busy} onClick={() => void act("new", { difficulty: game?.difficulty ?? "easy" })}>Play again</Button>
+        <div className="g-actions" style={{ justifyContent: "center" }}>
+          <Btn variant="primary" size="lg" disabled={busy} onClick={() => void act("new", { difficulty: game?.difficulty ?? "easy" })}>Play again</Btn>
+          <Btn size="lg" disabled={busy} onClick={() => void act("quit")}>Back to title</Btn>
         </div>
-      </Modal>
-    </div>
-  );
-}
-
-export function Toasts() {
-  const { toasts, dismissToast } = useGame();
-  return (
-    <div className="gm-toasts" role="status" aria-live="polite">
-      {toasts.map((t) => (
-        <div key={t.id} className={`gm-toast ${t.tone}`}>
-          <span>{t.text}</span>
-          <button aria-label="Dismiss" onClick={() => dismissToast(t.id)}><X size={14} strokeWidth={1.75} aria-hidden="true" /></button>
-        </div>
-      ))}
+      </div>
     </div>
   );
 }

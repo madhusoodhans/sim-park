@@ -19,3 +19,4 @@ router/.sr-bench/
 .venv-sr/
 # downloaded art sources (only processed files go to ui/public/assets)
 art-src/
+scripts/art/node_modules

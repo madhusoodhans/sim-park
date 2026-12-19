@@ -6,8 +6,11 @@ import type { J } from "../api";
 import { EV, G, emit, on } from "./bus";
 import type { GameStatus } from "./bus";
 
-export type Menu = null | "pause" | "settings" | "controls";
-export interface Toast { id: number; text: string; tone: "good" | "bad" | "info" }
+export type Menu = null | "pause" | "settings" | "howto";
+export interface Toast { id: number; text: string; tone: "good" | "bad" | "info"; title?: string }
+/** the big "key earned" moment */
+export interface Moment { id: number; n: number; name: string; total: number }
+export type FinalePhase = "none" | "running" | "done";
 
 export const FALLBACK_CONTENT: J = {
   title: "Escape Sim Park", tagline: "One day. Five keys. No way out.", intro: [],
@@ -27,7 +30,10 @@ interface Ctx {
   openHood: (tab?: string) => void;
   closeHood: () => void;
   toasts: Toast[];
-  toast: (text: string, tone?: Toast["tone"]) => void;
+  toast: (text: string, tone?: Toast["tone"], title?: string) => void;
+  moment: Moment | null;
+  dismissMoment: () => void;
+  finale: FinalePhase;
   dismissToast: (id: number) => void;
   act: (path: string, body?: J) => Promise<J | null>;
   openPause: () => void;
@@ -53,6 +59,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [tick, setTick] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [moment, setMoment] = useState<Moment | null>(null);
+  const [finale, setFinale] = useState<FinalePhase>("none");
+  const finaleT = useRef<number | undefined>(undefined);
   const at = useRef(0);               // performance.now() when `game` was received
   const gameRef = useRef<J | null>(null);
   const seen = useRef<Set<number> | null>(null);
@@ -62,9 +71,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const kick = useRef<() => void>(() => {});
   menuRef.current = menu;
 
-  const toast = useCallback((text: string, tone: Toast["tone"] = "info") => {
+  const toast = useCallback((text: string, tone: Toast["tone"] = "info", title?: string) => {
     const id = toastId.current++;
-    setToasts((t) => [...t.slice(-3), { id, text, tone }]);
+    setToasts((t) => [...t.slice(-3), { id, text, tone, title }]);
     window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 6000);
   }, []);
   const dismissToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
@@ -82,8 +91,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
     else for (const e of evs) {
       if (seen.current.has(e.id)) continue;
       seen.current.add(e.id);
-      if (e.text) toast(e.text, e.kind === "key_earned" || e.kind === "won" ? "good" : "info");
+      if (e.kind === "key_earned") {
+        const n = (g.keys_earned as number) ?? 1;
+        const k = (g.keys as J[] | undefined)?.find((x) => x.status === "earned" && !(prev?.keys as J[] | undefined)?.some((y) => y.id === x.id && y.status === "earned"));
+        setMoment({ id: e.id, n, name: k?.name ?? "A key", total: 5 });
+        if (e.text) toast(e.text, "good", `Key ${n} of 5`);
+      } else if (e.kind === "key_started") { if (e.text) toast(e.text, "info", "New lead"); }
+      else if (e.kind === "won") { /* the finale and the win screen say it */ }
+      else if (e.text) toast(e.text, "info");
     }
+    if (g.status === "won" && prev && prev.status !== "won") {   // won in this session: play the finale first, then the win screen
+      setFinale("running"); emit(EV.finale);
+      window.clearTimeout(finaleT.current); finaleT.current = window.setTimeout(() => setFinale("done"), 45000);   // fallback only: the finale itself emits finaleDone (slow GPUs take longer than its 16.5 s)
+    } else if (g.status !== "won") { setFinale("none"); window.clearTimeout(finaleT.current); }
     if (first.current) { first.current = false; if (g.status === "paused") setMenuS("pause"); }
     else if (g.status === "paused" && prev?.status === "playing" && menuRef.current === null) setMenuS("pause");   // the server paused it (idle): show the menu
     if (g.status !== "paused" && g.status !== "playing" && menuRef.current === "pause") setMenuS(null);
@@ -135,7 +155,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const overlayUp = status !== "playing" || menu !== null || hood !== null;
   useEffect(() => {
     G.status = status; G.game = game; G.paused = overlayUp;
-    G.hour = game && (status === "playing" || status === "paused") ? (game.clock?.hour ?? null) : null;
+    G.hour = game && (status === "playing" || status === "paused") ? (game.clock?.hour ?? null) : status === "title" || status === "intro" ? 8.5 : status === "won" ? 18.3 : null;   // won: late sun over the sea for the boat finale   // title and cold open: a bright morning
+    document.documentElement.dataset.gstatus = status;
     emit(EV.state);
   }, [status, game, overlayUp]);
   useEffect(() => { emit(EV.pause, { paused: overlayUp }); }, [overlayUp]);
@@ -161,16 +182,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const offs = [
       on(EV.toast, (d) => d?.text && toast(String(d.text), d.tone ?? "info")),
       on(EV.refresh, () => kick.current()),
-      on(EV.edge, () => toast("The road bends back to Sim Park.", "info")),
+      on(EV.edge, () => toast("The sea brings you back to the jetty.", "info")),
+      on(EV.finaleDone, () => { window.clearTimeout(finaleT.current); setFinale((f) => (f === "running" ? "done" : f)); }),
       on(EV.projector, async () => {
         if (gameRef.current?.status !== "playing") return;
         try {
-          const r = await postJSON("/w/api/game/projector", {});
+          let r: J;
+          try { r = await postJSON("/w/api/game/boat", {}); } catch { r = await postJSON("/w/api/game/projector", {}); }   // until the boat endpoint ships
           if (r?.ok === false) {
             if (r.game) apply(r.game);
-            toast(r.text || "The projector needs all five keys.", "bad");
+            toast(r.text || r.error || "The boat needs all five keys.", "bad", "Not yet");
           } else apply(r);
-        } catch { toast("The projector did not respond.", "bad"); }
+        } catch { toast("The boat did not respond. Try again.", "bad"); }
       }),
     ];
     return () => offs.forEach((f) => f());
@@ -201,7 +224,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (hood) { setHood(null); return; }
-      if (menuRef.current === "settings" || menuRef.current === "controls") { setMenuS(gameRef.current?.status === "paused" ? "pause" : null); return; }
+      if (menuRef.current === "settings" || menuRef.current === "howto") { setMenuS(gameRef.current?.status === "paused" ? "pause" : null); return; }
       const s = gameRef.current?.status;
       if (s === "playing") openPause();
       else if (s === "paused") closePause();
@@ -214,7 +237,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     game, starting, content, status, menu, setMenu: setMenuS, hood,
     openHood: (tab = "town") => { setHood(tab); history.replaceState(null, "", `#${tab}`); },
     closeHood: () => { setHood(null); history.replaceState(null, "", location.pathname + location.search); },
-    toasts, toast, dismissToast, act, openPause, closePause, clock, tick, busy,
-  }), [game, starting, content, status, menu, hood, toasts, toast, dismissToast, act, openPause, closePause, clock, tick, busy]);
+    toasts, toast, dismissToast, moment, dismissMoment: () => setMoment(null), finale, act, openPause, closePause, clock, tick, busy,
+  }), [game, starting, content, status, menu, hood, toasts, toast, dismissToast, moment, finale, act, openPause, closePause, clock, tick, busy]);
   return <C.Provider value={v}>{children}</C.Provider>;
 }

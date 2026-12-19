@@ -39,7 +39,7 @@ export function installQualityApi() {
 export interface Preset { shadowMap: number; shadowRange: number; lamps: number; ssao: boolean; smaa: boolean; bloom: boolean; grade: boolean; particles: number; envSize: number; trees: boolean }
 export const PRESETS: Record<Quality, Preset> = {
   low: { shadowMap: 0, shadowRange: 0, lamps: 0, ssao: false, smaa: false, bloom: false, grade: false, particles: 0, envSize: 0, trees: false },
-  medium: { shadowMap: 2048, shadowRange: 30, lamps: 2, ssao: false, smaa: true, bloom: true, grade: true, particles: 120, envSize: 64, trees: true },
+  medium: { shadowMap: 2048, shadowRange: 30, lamps: 2, ssao: true, smaa: true, bloom: true, grade: true, particles: 120, envSize: 64, trees: true },
   high: { shadowMap: 4096, shadowRange: 36, lamps: 4, ssao: true, smaa: true, bloom: true, grade: true, particles: 300, envSize: 128, trees: true },
 };
 

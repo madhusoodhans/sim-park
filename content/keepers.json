@@ -70,7 +70,7 @@
  },
  "supermarket": {
   "npc": "dennis",
-  "title": "Ask me about the Supermarket",
+  "title": "Ask me about the General Store",
   "hours": "07:00-19:00",
   "items": [
    {
@@ -138,7 +138,7 @@
    }
   ],
   "notes": [
-   "The Supermarket opened in 1998.",
+   "The General Store opened in 1998.",
    "It has 12 checkout lanes.",
    "It is open 07:00-19:00.",
    "The meat and fish counter is at the back."
@@ -146,11 +146,11 @@
  },
  "city_hall": {
   "npc": "laura",
-  "title": "Ask me about City Hall",
+  "title": "Ask me about Town Hall",
   "hours": "07:00-19:00",
   "items": [
    {
-    "name": "parking permit",
+    "name": "mooring permit",
     "price": 60,
     "price_text": "$60",
     "unit": "year",
@@ -373,53 +373,53 @@
  },
  "garage": {
   "npc": "joshua",
-  "title": "Ask me about the Auto Garage",
+  "title": "Ask me about the Boatyard",
   "hours": "07:00-19:00",
   "items": [
    {
-    "name": "oil change",
+    "name": "engine oil change",
     "price": 49.99,
     "price_text": "$49.99",
     "unit": "each",
     "in_stock": true
    },
    {
-    "name": "tyre rotation",
+    "name": "propeller check",
     "price": 25,
     "price_text": "$25",
     "unit": "each",
     "in_stock": true
    },
    {
-    "name": "brake pads",
+    "name": "propeller",
     "price": 180,
     "price_text": "$180",
-    "unit": "axle",
+    "unit": "each",
     "in_stock": true
    },
    {
-    "name": "car battery",
+    "name": "boat battery",
     "price": 140,
     "price_text": "$140",
     "unit": "each",
     "in_stock": false
    },
    {
-    "name": "state inspection",
+    "name": "hull inspection",
     "price": 35,
     "price_text": "$35",
     "unit": "each",
     "in_stock": true
    },
    {
-    "name": "diagnostic check",
+    "name": "engine diagnostic check",
     "price": 80,
     "price_text": "$80",
     "unit": "each",
     "in_stock": true
    },
    {
-    "name": "wheel alignment",
+    "name": "rudder alignment",
     "price": 90,
     "price_text": "$90",
     "unit": "each",
@@ -434,9 +434,9 @@
    }
   ],
   "notes": [
-   "The Auto Garage has been open since 1988.",
+   "The Boatyard has been open since 1988.",
    "Joshua Reed took over from his father in 2016.",
-   "State inspections are done while you wait.",
+   "Hull inspections are done while you wait.",
    "Labour is billed by the hour."
   ]
  },
@@ -518,7 +518,7 @@
  },
  "park": {
   "npc": "ryan",
-  "title": "Ask me about the Park",
+  "title": "Ask me about the Village Green",
   "hours": "07:00-19:00",
   "items": [
    {
@@ -550,7 +550,7 @@
     "in_stock": true
    },
    {
-    "name": "parking",
+    "name": "picnic shelter",
     "price": 3,
     "price_text": "$3",
     "unit": "day",
@@ -669,32 +669,32 @@
  },
  "theatre": {
   "npc": "robert",
-  "title": "Ask me about the Theatre",
+  "title": "Ask me about the Harbour",
   "hours": "07:00-19:00",
   "items": [
    {
-    "name": "adult ticket",
+    "name": "adult fare",
     "price": 18,
     "price_text": "$18",
     "unit": "each",
     "in_stock": true
    },
    {
-    "name": "child ticket",
+    "name": "child fare",
     "price": 10,
     "price_text": "$10",
     "unit": "each",
     "in_stock": true
    },
    {
-    "name": "senior ticket",
+    "name": "senior fare",
     "price": 12,
     "price_text": "$12",
     "unit": "each",
     "in_stock": true
    },
    {
-    "name": "popcorn",
+    "name": "fish and chips",
     "price": 6,
     "price_text": "$6",
     "unit": "each",
@@ -709,10 +709,10 @@
    }
   ],
   "notes": [
-   "The Theatre opened in 1931 as a cinema.",
-   "It became the community theatre in 1987.",
+   "The Harbour opened in 1931 as the ferry landing.",
+   "It became the village harbour in 1987.",
    "It has 312 seats.",
-   "Popcorn is sold at the lobby counter."
+   "Fish and chips are sold at the kiosk."
   ]
  },
  "police": {
@@ -749,7 +749,7 @@
     "in_stock": true
    },
    {
-    "name": "parking fine",
+    "name": "mooring fine",
     "price": 45,
     "price_text": "$45",
     "unit": "each",
@@ -776,7 +776,7 @@
     "in_stock": true
    },
    {
-    "name": "bus pass",
+    "name": "launch pass",
     "price": 30,
     "price_text": "$30",
     "unit": "month",
