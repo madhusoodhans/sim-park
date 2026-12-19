@@ -6,6 +6,7 @@
 set -euo pipefail; cd "$(dirname "$0")"
 HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
 SNAP=/root/.cache/huggingface/hub/models--vllm-sr--vela3.1-pico-150m/snapshots/8d64b784777d2cf7d5527a0edab769bc323c84c1
+docker network inspect fleet-net >/dev/null 2>&1 || docker network create fleet-net >/dev/null   # standalone host: the router reaches the containers by name on this network
 docker rm -f fleet-pico >/dev/null 2>&1 || true
 docker run -d --name fleet-pico --network fleet-net \
   --device /dev/kfd --device /dev/dri --group-add video --ipc host --security-opt seccomp=unconfined \

@@ -20,3 +20,12 @@ router/.sr-bench/
 # downloaded art sources (only processed files go to ui/public/assets)
 art-src/
 scripts/art/node_modules
+
+# packaging
+.venv*/
+models/
+.env
+*.pem
+*.key
+dist/
+docs/media/*.webm

@@ -61,8 +61,9 @@ const S = {
   const w = window as unknown as Record<string, unknown>;
   w.__focusOn = (x: number, z: number, ms = 2800) => { S.focus = { x, z, t0: performance.now(), ms }; };
   w.__teleport = (x: number, z: number, yaw?: number) => { const p = S.player; p.x = x; p.z = z; p.vx = 0; p.vz = 0; if (yaw != null) { p.yaw = yaw; S.cam.yaw = yaw + Math.PI; } S.cam.pitch = 0.22; S.snap = true; S.run = 0; };
-  const m = DOORS.gym, ms = SPEC_BY_KEY.motel;   // the Motel door, looking out
-  w.__SPAWN = { x: m.x, z: m.z, yaw: ms ? ms.ry : SPAWN.yaw };
+  // the start spot: in the open on the street, 3 m out from the Motel door (past its veranda), facing the Motel, so the camera sits behind the player in open air (never inside the building)
+  const m = DOORS.gym, ms = SPEC_BY_KEY.motel, ry = ms ? ms.ry : 0, OUT = 3.2;
+  w.__SPAWN = ms ? { x: m.x + Math.sin(ry) * OUT, z: m.z + Math.cos(ry) * OUT, yaw: ry + Math.PI } : { x: m.x, z: m.z, yaw: SPAWN.yaw };
 }
 (window as unknown as { __G: unknown }).__G = { G, emit };   // debug hook: write G, then emit("game-state")
 /** side cases (the old mysteries) come back in Medium; the code paths stay, switched off */
@@ -185,7 +186,7 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
     if (k.has("KeyW")) { c.pitch = Math.max(0.04, c.pitch - dt * 0.9); c.orbitAt = now; }
     if (k.has("KeyS")) { c.pitch = Math.min(1.2, c.pitch + dt * 0.9); c.orbitAt = now; }
     const paused = S.paused || G.status !== "playing" || S.edge > 0;   // paused, on a title/intro/won screen, or fading at the edge
-    if (S.snap) { S.snap = false; spawned.current = false; smooth.current.set(p.x, 1.5, p.z); }
+    if (S.snap) { S.snap = false; spawned.current = false; smooth.current.set(p.x, 1.5, p.z); if (g.current) { g.current.userData.y = undefined; g.current.visible = true; } camDist.current = 10; boostRef.current = 0; }
     // camera-relative walking: Up goes away from the camera, Down toward it, Left and Right sideways. The character turns to face where it goes.
     let fwd = 0, sd = 0;
     if (!paused) {
@@ -264,6 +265,7 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
     if (ip) ins.last = ip;
     ins.k = Math.max(0, Math.min(1, ins.k + (ip ? dt : -dt) / 0.6));
     if (g.current) g.current.visible = !(ins.id && ins.k > 0.35) && !(!ins.id && ins.k > 0.65);   // the traveller is hidden while the camera is close
+    { const pc = camera as THREE.PerspectiveCamera, nn = 0.4 - 0.25 * Math.min(1, ins.k * 3); if (Math.abs(pc.near - nn) > 0.004) { pc.near = nn; pc.updateProjectionMatrix(); } }   // a far near plane (0.4) in the follow view keeps roof and ledge faces from z-fighting; 0.15 only while a clue is inspected up close
     if (ins.k > 0 && ins.last) {
       const q = ins.last, cam = camera as THREE.PerspectiveCamera, e = ins.k * ins.k * (3 - 2 * ins.k), d = inspectDist(q, cam.fov, cam.aspect);
       want.lerp(new THREE.Vector3(q.tx + q.dx * d, q.ty + q.dy * d, q.tz + q.dz * d), e); look.lerp(new THREE.Vector3(q.tx, q.ty, q.tz), e);
@@ -796,7 +798,7 @@ function WalkInner() {
 
   return (
     <div className="walk" data-fps={S.fps} ref={rootRef}>
-      <Canvas dpr={dpr} shadows={q !== "low" ? "soft" : false} camera={{ fov: 50, near: 0.15, far: 1600, position: [-8, 8, 18] }} gl={{ antialias: q === "low" ? false : true, powerPreference: "high-performance", toneMapping: THREE.AgXToneMapping, toneMappingExposure: 1.0 }}>
+      <Canvas dpr={dpr} shadows={q !== "low" ? "soft" : false} camera={{ fov: 50, near: 0.4, far: 1600, position: [-8, 8, 18] }} gl={{ antialias: q === "low" ? false : true, powerPreference: "high-performance", toneMapping: THREE.AgXToneMapping, toneMappingExposure: 1.0 }}>
         <PerformanceMonitor flipflops={3} onDecline={() => { if (!isManualQuality()) setQ((x) => (x === "high" ? "medium" : "low")); }} />
         {q === "low" ? <color attach="background" args={[skyColors(qHour, cloud).hor.clone().lerp(skyColors(qHour, cloud).zen, 0.45)]} /> : <SkyDome hour={qHour} cloud={cloud} />}
         <Lighting hour={qHour} cloud={cloud} q={q} />

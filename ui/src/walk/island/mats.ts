@@ -94,6 +94,12 @@ diffuseColor.rgb *= mix(vec3(dot(vColor.rgb, vec3(0.3333))), vColor.rgb, ${fade.
 }`);
     };
   } else if (d.gain) m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>\ndiffuseColor.rgb *= ${d.gain!.toFixed(2)};`); };
+  // trim, roof coverings and concrete caps are laid over walls and each other (fascia on slab, ridge cap, window frames on wall faces): a small polygon offset toward the camera
+  // settles every coplanar overlap the same way and ends the roof / ledge z-fighting. The dark interior shell is pushed the other way.
+  if (key === "paint") { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }
+  else if (key === "tin" || key === "roofTile" || key === "thatch") { m.polygonOffset = true; m.polygonOffsetFactor = -0.5; m.polygonOffsetUnits = -1; }
+  else if (key === "concrete") { m.polygonOffset = true; m.polygonOffsetFactor = -0.5; m.polygonOffsetUnits = -1; }
+  else if (key === "interior") { m.polygonOffset = true; m.polygonOffsetFactor = 2; m.polygonOffsetUnits = 2; }
   if (DOUBLE.has(key)) m.side = THREE.DoubleSide;
   if (key === "glass") { m.emissive = new THREE.Color("#2a4458"); m.emissiveIntensity = 0.35; }
   if (key === "glassLit") { m.emissive = new THREE.Color("#ffc46b"); m.emissiveIntensity = 0; }

@@ -229,7 +229,7 @@ function buildWalls(c: Ctx, E: number, y0: number, color: string) {
       if (half > cur + 1e-3) c.fbox(f, key, cur, va, -T, half, vb, 0, color);
     }
   }
-  b.box("interior", -w / 2 + T - 0.01, y0, -d / 2 + T - 0.01, w / 2 - T + 0.01, E, d / 2 - T + 0.01, "#2d2924");
+  b.box("interior", -w / 2 + T - 0.01, y0, -d / 2 + T - 0.01, w / 2 - T + 0.01, E - 0.03, d / 2 - T + 0.01, "#2d2924");   // top kept under the wall caps (no coplanar faces at E)
 }
 function trims(c: Ctx, E: number, stilts: boolean) {
   const { s, b } = c, { w, d } = s, tr = s.trim;
@@ -248,7 +248,7 @@ function trims(c: Ctx, E: number, stilts: boolean) {
     const x0 = sx > 0 ? w / 2 - 0.13 : -w / 2 - 0.04, x1 = sx > 0 ? w / 2 + 0.04 : -w / 2 + 0.13, z0 = sz > 0 ? d / 2 - 0.13 : -d / 2 - 0.04, z1 = sz > 0 ? d / 2 + 0.04 : -d / 2 + 0.13;
     b.box("paint", x0, y1, z0, x1, E - 0.18, z1, tr);
   }
-  b.box("paint", -w / 2 - 0.05, E - 0.18, -d / 2 - 0.05, w / 2 + 0.05, E, d / 2 + 0.05, tr);
+  b.box("paint", -w / 2 - 0.05, E - 0.18, -d / 2 - 0.05, w / 2 + 0.05, E - 0.012, d / 2 + 0.05, tr);   // top plate: 1 cm under the wall caps and the flat roof slab, never coplanar with them
   if (s.floors > 1) b.box("paint", -w / 2 - 0.04, 3.05, -d / 2 - 0.04, w / 2 + 0.04, 3.28, d / 2 + 0.04, tr);
 }
 

@@ -9,6 +9,7 @@ IMG=vllm/vllm-openai-rocm:nightly-c0e35334b8c4c904f45bd41eea3035a6634377d4
 SNAP=/root/.cache/huggingface/hub/models--Qwen--Qwen4-35B-A3B-FP8/snapshots/aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c
 EXTRA=()
 [ -n "${KV_OFFLOAD_GB:-}" ] && [ "${KV_OFFLOAD_GB}" != 0 ] && EXTRA+=(--kv-offloading-size "$KV_OFFLOAD_GB" --kv-offloading-backend native)
+docker network inspect fleet-net >/dev/null 2>&1 || docker network create fleet-net >/dev/null   # standalone host: the router reaches the containers by name on this network
 docker rm -f fleet-qwen4 >/dev/null 2>&1 || true
 docker run -d --name fleet-qwen4 --network fleet-net \
   --device /dev/kfd --device /dev/dri --group-add video --ipc host --security-opt seccomp=unconfined \

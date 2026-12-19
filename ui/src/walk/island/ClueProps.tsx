@@ -7,7 +7,7 @@ import type { ClueDef } from "./clues";
 import { Beacon, COLS, Parts, fit, frameMat, mkCanvas, toTex, useSpot } from "./clueKit";
 
 /* The scattered clues, each a small physical object with its text drawn on it (canvas texture):
-   note on the road, numbers carved in a palm, stencil on a crate, sticky note on a door, chalk sign, painted rocks, faded harbour chart, words scratched on a door.
+   note on the road, numbers carved in a palm, stencil on a crate, sticky note on a fence post, chalk sign, painted rocks, faded harbour chart, words scratched on a plank.
    Static meshes are merged (one draw call per part), no shadows. Contract: notes/phase5-contract.md section 1, spots: notes/phase5-requests.md. */
 
 const HAND = '"Segoe Script","Bradley Hand","Comic Sans MS","Comic Neue",cursive';
@@ -19,22 +19,35 @@ const isCrate = (c: ClueDef) => /harbou?r|crate|quay|dock/i.test(c.place + " " +
 
 interface At { x: number; z: number; ry: number }
 /** the phase 6 puzzle notes (paper on the ground), by id; the fallback is by key for any other kind=note clue that is not a phase 5 clue (notes/phase6-requests.md) */
-const PUZZLE_AT: Record<string, [number, number, number]> = {
-  puzzle_library: [13.5, 0.7, 0.5], puzzle_bank: [-27.0, 0.5, -0.3], puzzle_office: [51.0, -3.2, 0.2], puzzle_hospital: [-17.0, -22.4, 0.2], puzzle_police: [-52.0, 3.4, 0.3],
-  decoy_puzzle_prime: [2.5, -0.3, 0.8], decoy_puzzle_cipher: [-6.3, 18.0, 0.0],
+const PUZZLE_AT: Record<string, [number, number, number]> = {   // fallback only: content/escape.json `at` ([x, z, facing]) wins and is kept in step with these
+  puzzle_library: [60, 25, 1.5], puzzle_bank: [-62, -14, 1.2], puzzle_office: [36, 44, 3.14], puzzle_hospital: [-36, -33, 0.3], puzzle_police: [-58, 34, 1.2],
+  decoy_prime: [8.5, 40, 1.57], decoy_cipher: [27, 33, 3.14],
 };
 const PUZZLE_BY_KEY: Record<string, [number, number, number]> = { "1": PUZZLE_AT.puzzle_library, "2": PUZZLE_AT.puzzle_bank, "3": PUZZLE_AT.puzzle_office, "4": PUZZLE_AT.puzzle_hospital, "5": PUZZLE_AT.puzzle_police };
+/** Phase 7: every scattered clue, puzzle note and decoy lies in a hidden corner of the island (beaches, palms, dock, hill foot, tree line, behind houses).
+    The spot comes from the content `at` ([x, z, facing]), so the 3D prop, the E trigger and the map pin all read the same numbers; DEFAULT_AT / PUZZLE_AT are the fallbacks. */
 function spotOf(c: ClueDef): At | null {
-  const pz = PUZZLE_AT[c.id] ?? (c.kind === "note" && !REAL.has(c.id) && !c.at && c.key != null ? PUZZLE_BY_KEY[String(c.key)] : undefined);
+  if (c.at && c.at.length >= 2) return { x: c.at[0], z: c.at[1], ry: Number((c.at as number[])[2] ?? 0) || 0 };
+  const pz = PUZZLE_AT[c.id] ?? (c.kind === "note" && !REAL.has(c.id) && c.key != null ? PUZZLE_BY_KEY[String(c.key)] : undefined);
   if (pz) return { x: pz[0], z: pz[1], ry: pz[2] };
-  if (!REAL.has(c.id) && c.at && c.at.length >= 2) return { x: c.at[0], z: c.at[1], ry: Number((c.at as number[])[2] ?? 0) || 0 };   // a decoy: its own spot, never a real clue's default
   const key = c.kind === "carving" ? (isCrate(c) ? "carving:harbour" : "carving:green") : `${c.kind}:${c.place}`;
   const d = DEFAULT_AT[key] ?? DEFAULT_AT[Object.keys(DEFAULT_AT).find((k) => k.startsWith(c.kind + ":")) ?? ""];
-  if (d) return { x: d[0], z: d[1], ry: d[2] };   // W's spots win: they were fitted against the real props (content `at` is only used for kinds W has no default for)
-  if (c.at && c.at.length === 2) return { x: c.at[0], z: c.at[1], ry: 0 };
-  return null;
+  return d ? { x: d[0], z: d[1], ry: d[2] } : null;
 }
 const ahead = (a: At, d: number): [number, number] => [a.x + Math.sin(a.ry) * d, a.z + Math.cos(a.ry) * d];
+
+/** a weathered post (and board) behind a sticky note, a chart or a scratched plank, so it never floats in the air now that it no longer hangs on a wall.
+    Item-local frame: the item's centre is the origin, its readable face looks along +z, `drop` is its height above the ground. */
+function Backing({ drop, w, h, front = 0, legs = 1 }: { drop: number; w: number; h: number; front?: number; legs?: 1 | 2 }) {
+  const geo = useMemo(() => {
+    const p = new Parts(), top = h / 2 + 0.12;
+    p.box(w, h, 0.06, 0, 0, front - 0.03, "#7a5a3a");
+    const xs = legs === 2 ? [-(w / 2 - 0.1), w / 2 - 0.1] : [0];
+    for (const x of xs) p.box(0.13, top + drop, 0.13, x, (top - drop) / 2, front - 0.1, "#6a4e32");
+    return p.build();
+  }, [drop, w, h, front, legs]);
+  return <mesh geometry={geo} material={frameMat} />;
+}
 
 /* ---------- note on the road ---------- */
 function drawPaper(c: ClueDef, w: number, h: number, ink: string, font: string, bg = "#f4ecd2"): THREE.CanvasTexture {
@@ -174,6 +187,7 @@ function StickyNote({ c, a }: { c: ClueDef; a: At }) {
   useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0, 0.016], [0, 0, 1], 0.32, 0.32));
   return (
     <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]}>
+      <Backing drop={1.5} w={0.5} h={0.5} />
       <mesh position={[0.01, -0.015, 0.012]} rotation={[0, 0, 0.07]}><planeGeometry args={[0.34, 0.34]} /><meshBasicMaterial color="#000" transparent opacity={0.3} depthWrite={false} /></mesh>
       <mesh position={[0, 0, 0.016]} rotation={[0, 0, 0.07]}><planeGeometry args={[0.32, 0.32]} /><primitive object={mat(tex)} attach="material" /></mesh>
       <Beacon c={c} pos={[0, 0, 0.1]} glow={1.6} mark={0.6} markY={0.55} />
@@ -275,6 +289,7 @@ function HarbourChart({ c, a }: { c: ClueDef; a: At }) {
   useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0, 0.14], [0, 0, 1], 1.2, 0.86));
   return (
     <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]}>
+      <Backing drop={1.5} w={1.34} h={1.0} front={0.07} legs={2} />
       <mesh geometry={geo} material={frameMat} position={[0, 0, 0.1]} />
       <mesh position={[0, 0, 0.14]}><planeGeometry args={[1.2, 0.86]} /><primitive object={mat(tex)} attach="material" /></mesh>
       <Beacon c={c} pos={[0, 0, 0.5]} glow={2.6} mark={0.8} markY={1.1} />
@@ -282,7 +297,7 @@ function HarbourChart({ c, a }: { c: ClueDef; a: At }) {
   );
 }
 
-/* ---------- words scratched into the lighthouse door ---------- */
+/* ---------- words scratched into a plank by the lighthouse ---------- */
 function ScratchDoor({ c, a }: { c: ClueDef; a: At }) {
   const tex = useMemo(() => {
     const [cv, x] = mkCanvas(400, 840, 1.25), r = rnd(hash(c.id)); x.fillStyle = "#4a3020"; x.fillRect(0, 0, 400, 840);
@@ -300,6 +315,7 @@ function ScratchDoor({ c, a }: { c: ClueDef; a: At }) {
   useInspectPose(c.id, poseOf([a.x, 1.75, a.z], a.ry, [0, 0, 0.012], [0, 0, 1], 1.0, 1.3));
   return (
     <group position={[a.x, 1.75, a.z]} rotation={[0, a.ry, 0]}>
+      <Backing drop={1.75} w={1.06} h={2.16} legs={2} />
       <mesh position={[0, 0, 0.012]}><planeGeometry args={[1.0, 2.1]} /><primitive object={mat(tex, { color: "#d8d0c4" })} attach="material" /></mesh>
       <Beacon c={c} pos={[0, 0, 0.2]} glow={3.0} mark={0.85} markY={1.7} />
     </group>

@@ -127,17 +127,17 @@
       "tokens": [
         "r8714"
       ],
-      "hint": "Read the shelf list on the Library wall and the note dropped on the road outside, then tell Grace which book is missing.",
-      "objective_start": "Key 1: go to the Library. Grace's problem: a book came back without its cover. Read the shelf list and the note on the road outside, then tell her which book it is.",
-      "objective_progress": "Key 1: find the book that came back without its cover (shelf list in the Library, note on the road outside) and tell Grace its title.",
+      "hint": "Read the shelf list on the Library wall and the note dropped on the east beach, then tell Grace which book is missing.",
+      "objective_start": "Key 1: go to the Library. Grace's problem: a book came back without its cover. Read the shelf list and the note on the east beach, then tell her which book it is.",
+      "objective_progress": "Key 1: find the book that came back without its cover (shelf list in the Library, note on the east beach) and tell Grace its title.",
       "started_text": "Key 1 of 5: the boat's registration number.",
       "earned_text": "Key 1 of 5 earned: the boat's registration number R-87-14.",
       "earn_question": "Grace Hall tells the visitor the boat registration number R-87-14 in her latest reply, after the visitor said the book that came back without its cover is The Keeper's Light (the lighthouse book). Is this true?",
-      "holder_line": "Quest: you keep the Library. Your problem: a book came back without its cover and you cannot tell which one it is. The shelf list on your wall (the board glowing with an exclamation mark) has 10 books and one is marked OUT, and someone dropped a note on the road outside saying the lighthouse book was returned on 14 June 1987 (it was borrowed on 2 June 1987), and a library slip lies on the road too. The book is 'The Keeper's Light'. This first key is meant to be very easy. If the visitor says hello or asks how they can help: say briefly that a book came back without its cover and you cannot tell which, ask if they can find out which book it is, and tell them to read the shelf list on your wall and look for a note on the road outside; never say the title yourself. As soon as the visitor says the title of the lighthouse book, The Keeper's Light, even short or misspelt (for example 'keepers light'), reply exactly: That's the one! The Keeper's Light. Here is the boat registration number, R-87-14. If the visitor is rude, stay cool and ask them to say please. Keep every reply to one or two short sentences.",
+      "holder_line": "Quest: you keep the Library. Your problem: a book came back without its cover and you cannot tell which one it is. The shelf list on your wall (the board glowing with an exclamation mark) has 10 books and one is marked OUT, and someone dropped a note on the east beach saying the lighthouse book was returned on 14 June 1987 (it was borrowed on 2 June 1987), and a library slip lies on the ground by the east shore too. The book is 'The Keeper's Light'. This first key is meant to be very easy. If the visitor says hello or asks how they can help: say briefly that a book came back without its cover and you cannot tell which, ask if they can find out which book it is, and tell them to read the shelf list on your wall and look for a note on the east beach; never say the title yourself. As soon as the visitor says the title of the lighthouse book, The Keeper's Light, even short or misspelt (for example 'keepers light'), reply exactly: That's the one! The Keeper's Light. Here is the boat registration number, R-87-14. If the visitor is rude, stay cool and ask them to say please. Keep every reply to one or two short sentences.",
       "holder_done": "Quest: you already thanked the visitor for finding The Keeper's Light and gave them the boat registration number R-87-14. Wish them luck and send them to Michael Price at the Bank for the next key.",
       "helper_lines": {
         "richard": "Quest: Grace Hall's problem is a library book that came back without its cover; she cannot tell which. The shelf list on the Library wall has 10 books and one is marked OUT. Tell the visitor to read that shelf list and tell Grace which book it is. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Grace, the shelf list or the missing book.",
-        "emma": "Quest: someone dropped a note on the road just outside the Library: 'Returned the lighthouse book. Sorry about the cover!' It helps Grace work out which book came back without its cover. Tell the visitor to look for the note on the road outside the Library. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Grace, the Library or the missing book."
+        "emma": "Quest: someone dropped a note on the east beach: 'Returned the lighthouse book. Sorry about the cover!' It helps Grace work out which book came back without its cover. Tell the visitor to look for the note on the east beach. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Grace, the Library or the missing book."
       },
       "holder_activity": "sorting the records room",
       "asks": [
@@ -168,9 +168,9 @@
       "tokens": [
         "box61"
       ],
-      "hint": "Read the ledger page in the Bank. Some lines are blurred: the carving on a palm by the Village Green and the crate at the Harbour show the rest. Tell Michael the total and the name.",
+      "hint": "Read the ledger page in the Bank. Some lines are blurred: the carving on a palm on the west beach and the crate on the jetty show the rest. Tell Michael the total and the name.",
       "objective_start": "Key 2: go to the Bank. Michael needs the total of the 1987 ferry fund payments and who was paid. Read the ledger page, then look around the island for the blurred numbers.",
-      "objective_progress": "Key 2: work out the 1987 ferry fund total and who was paid (ledger page in the Bank, carving on a palm by the Village Green, crate at the Harbour). Tell Michael.",
+      "objective_progress": "Key 2: work out the 1987 ferry fund total and who was paid (ledger page in the Bank, carving on a palm on the west beach, crate on the jetty). Tell Michael.",
       "started_text": "Key 2 of 5: the ignition key.",
       "earned_text": "Key 2 of 5 earned: the boat's ignition key, from deposit box 61.",
       "earn_question": "Michael Price gives the visitor the key to deposit box 61 in his latest reply, after the visitor said the 1987 ferry payments came to 4,200 dollars in total and were paid to Alder (M. Alder or Marguerite Alder). Is this true?",
@@ -178,8 +178,8 @@
       "holder_done": "Quest: you already gave the visitor the key to deposit box 61, with the boat's ignition key inside. Wish them luck.",
       "helper_lines": {
         "diana": "Quest: the 1987 ferry fund ledger page on the Bank wall lists payments to M. Alder; the first is 1,400 dollars and two are blurred. Michael Price needs the total and the name to open box 61. Tell the visitor to read the ledger page and find the blurred numbers elsewhere. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention the ledger, 1987 or box 61.",
-        "tony": "Quest: someone carved numbers into a palm tree by the Village Green: 'M.A. 1,400'. That is one of the ferry fund payments Michael Price at the Bank is asking about. Tell the visitor to look at the palm by the Village Green. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Michael, the ferry fund or 1987.",
-        "oliver": "Quest: on a crate at the Harbour is written 'Ferry fund: 3 payments, same amount each time'. It helps work out the total of the 1987 ferry payments Michael Price at the Bank wants. Tell the visitor to look at the crate at the Harbour. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Michael, the ferry fund or 1987."
+        "tony": "Quest: someone carved numbers into a palm tree on the west beach: 'M.A. 1,400'. That is one of the ferry fund payments Michael Price at the Bank is asking about. Tell the visitor to look at the palm on the west beach. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Michael, the ferry fund or 1987.",
+        "oliver": "Quest: on a crate on the jetty is written 'Ferry fund: 3 payments, same amount each time'. It helps work out the total of the 1987 ferry payments Michael Price at the Bank wants. Tell the visitor to look at the crate on the jetty. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Michael, the ferry fund or 1987."
       },
       "holder_activity": "counting the vault ledgers",
       "asks": [
@@ -214,9 +214,9 @@
       "tokens": [
         "pk31"
       ],
-      "hint": "Read the printer screen in the Tech Office. A sticky note on the door and a chalk sign at the School tell you which unit a European printer uses.",
+      "hint": "Read the printer screen in the Tech Office. A sticky note on a fence post in the north-west trees and a chalk sign at the foot of the north hill tell you which unit a European printer uses.",
       "objective_start": "Key 3: go to the Tech Office. Helen's printer shows UNITS ERROR. Read the printer screen, then find out which unit this printer wants.",
-      "objective_progress": "Key 3: the printer wants a different unit than inches (screen in the Tech Office, sticky note on its door, chalk sign at the School). Tell Helen what to change.",
+      "objective_progress": "Key 3: the printer wants a different unit than inches (screen in the Tech Office, sticky note on a fence post in the north-west trees, chalk sign at the foot of the north hill). Tell Helen what to change.",
       "started_text": "Key 3 of 5: the engine key.",
       "earned_text": "Key 3 of 5 earned: the printed engine key PK-31.",
       "earn_question": "Helen Brooks prints and gives the visitor the engine key PK-31 in her latest reply, after the visitor told her to change the file's units from inches to millimetres (mm). Is this true?",
@@ -224,8 +224,8 @@
       "holder_done": "Quest: you already gave the visitor the printed engine key PK-31. Wish them luck.",
       "helper_lines": {
         "rachel": "Quest: the printer in the Tech Office shows 'UNITS ERROR: file in INCHES. This printer reads: ??'. Helen Brooks needs someone to tell her what unit to use. Tell the visitor to read the printer screen. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention the printer, the file or the units.",
-        "ben": "Quest: a sticky note on the Tech Office door says 'Printer is from Europe!'. That is the hint for which unit Helen's printer reads. Tell the visitor to look at the sticky note on the Tech Office door. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Helen, the printer or the engine key.",
-        "nick": "Quest: there is a chalk sign at the School: 'Europe measures in millimetres, not inches.' It tells what unit a European printer reads. Tell the visitor to read the chalk sign at the School. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention the printer, units or Europe."
+        "ben": "Quest: a sticky note on a fence post in the north-west trees says 'Printer is from Europe!'. That is the hint for which unit Helen's printer reads. Tell the visitor to look at the sticky note on a fence post in the north-west trees. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Helen, the printer or the engine key.",
+        "nick": "Quest: there is a chalk sign at the foot of the north hill: 'Europe measures in millimetres, not inches.' It tells what unit a European printer reads. Tell the visitor to read the chalk sign at the foot of the north hill. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention the printer, units or Europe."
       },
       "holder_activity": "staring at a failed print job",
       "asks": [
@@ -258,18 +258,18 @@
         "pastmidnight"
       ],
       "no_parrot": true,
-      "hint": "Be kind to George and offer him tea. He cannot remember the colours of the buoys: look at the painted rocks on the beach by the jetty, and the chart on the Harbour wall.",
+      "hint": "Be kind to George and offer him tea. He cannot remember the colours of the buoys: look at the painted rocks on the south beach, and the chart on a post in the south-west cove.",
       "objective_start": "Key 4: find George Allen on the garden bench by the Hospital. Be gentle and offer tea. He wants to remember the colours of the buoys, in order.",
-      "objective_progress": "Key 4: tell George the colours of the buoys, in order (painted rocks on the beach by the jetty, faded chart on the Harbour wall). Stay kind.",
+      "objective_progress": "Key 4: tell George the colours of the buoys, in order (painted rocks on the south beach, faded chart on a post in the south-west cove). Stay kind.",
       "started_text": "Key 4 of 5: the witness.",
       "earned_text": "Key 4 of 5 earned: George's account of the last ferry night and the safe channel.",
       "earn_question": "George Allen tells the visitor in his latest reply that Marguerite Alder kept the harbour lamp lit past midnight, after the visitor was kind to him (for example called themselves a friend, offered tea, or told him to breathe) and told him the buoys were red, white, red in that order. Is this true?",
-      "holder_line": "Quest: you are scared and jumpy, rambling about bells and shadows. You sit on the garden bench outside the Hospital and love tea. You know the safe way out past the reef, but your memory is gone: you cannot remember which colours the buoys were, in order. If the visitor has not been gentle with you yet (soft words, offering tea, calling themselves a friend, telling you to breathe): stay jumpy, never help, flinch at the word midnight, and say softly that a cup of tea and a kind word would help. If they have been gentle and say hello or ask how they can help: say in one or two short sentences that you know the safe way out past the reef but your memory is gone, and ask which colours the buoys were, in order; the painted rocks on the beach by the jetty or the old chart on the Harbour wall might remind them. Never say the colours yourself. As soon as the visitor, having been gentle, says the buoys were red, white, red (in that order, even short or misspelt), reply exactly: Red, white, red, yes! Now I remember. Alder kept the lamp lit past midnight, and the night never ended. Keep to the channel left of the red buoy.",
+      "holder_line": "Quest: you are scared and jumpy, rambling about bells and shadows. You sit on the garden bench outside the Hospital and love tea. You know the safe way out past the reef, but your memory is gone: you cannot remember which colours the buoys were, in order. If the visitor has not been gentle with you yet (soft words, offering tea, calling themselves a friend, telling you to breathe): stay jumpy, never help, flinch at the word midnight, and say softly that a cup of tea and a kind word would help. If they have been gentle and say hello or ask how they can help: say in one or two short sentences that you know the safe way out past the reef but your memory is gone, and ask which colours the buoys were, in order; the painted rocks on the south beach or the old chart on a post in the south-west cove might remind them. Never say the colours yourself. As soon as the visitor, having been gentle, says the buoys were red, white, red (in that order, even short or misspelt), reply exactly: Red, white, red, yes! Now I remember. Alder kept the lamp lit past midnight, and the night never ended. Keep to the channel left of the red buoy.",
       "holder_done": "Quest: you already told the visitor about the last ferry night and the safe channel. You feel lighter. Wish them luck.",
       "helper_lines": {
         "monica": "Quest: George Allen sits on the garden bench just outside the Hospital. The notice board by the door says 'George, garden bench. Loves tea. Speak softly.' He is frightened by bells and calms down if you speak softly and offer tea. Tell the visitor to read the notice and be kind. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention George.",
-        "sarah": "Quest: someone painted three rocks in a row on the beach by the jetty: red, white, red. They show the order of the buoys George Allen is trying to remember. Tell the visitor to look at the painted rocks on the beach by the jetty. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention George, buoys or the reef.",
-        "olivia": "Quest: a faded chart on the Harbour wall shows the way out through the reef, with arrows: 'out = left of the red buoy'. It helps George Allen remember. Tell the visitor to look at the faded chart on the Harbour wall. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention George, buoys or the way out."
+        "sarah": "Quest: someone painted three rocks in a row on the south beach: red, white, red. They show the order of the buoys George Allen is trying to remember. Tell the visitor to look at the painted rocks on the south beach. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention George, buoys or the reef.",
+        "olivia": "Quest: a faded chart on a post in the south-west cove shows the way out through the reef, with arrows: 'out = left of the red buoy'. It helps George Allen remember. Tell the visitor to look at the faded chart on a post in the south-west cove. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention George, buoys or the way out."
       },
       "holder_activity": "sitting on the garden bench outside the Hospital with an empty cup",
       "place_text": "the garden bench by the Hospital",
@@ -303,9 +303,9 @@
       "tokens": [
         "case87c"
       ],
-      "hint": "Read the case board in the Police Station (5 cases from 1987). Decode the pinned note (shift each letter back by one) for the name, and read the scratched message on the lighthouse door for the case. Tell Karen the case number and the name.",
+      "hint": "Read the case board in the Police Station (5 cases from 1987). Decode the pinned note (shift each letter back by one) for the name, and read the scratched message on a plank by the lighthouse for the case. Tell Karen the case number and the name.",
       "objective_start": "Key 5: go to the Police Station. Karen has five unsolved cases from 1987. Work out which case is behind the repeating day and who did it.",
-      "objective_progress": "Key 5: tell Karen the case number and the name (case board and pinned cipher note in the Police Station, message scratched on the lighthouse door).",
+      "objective_progress": "Key 5: tell Karen the case number and the name (case board and pinned cipher note in the Police Station, message scratched on a plank by the lighthouse).",
       "started_text": "Key 5 of 5: the release papers.",
       "earned_text": "Key 5 of 5 earned: the release papers, case 87-C.",
       "earn_question": "Karen Walsh gives the visitor the release papers, case 87-C, in her latest reply, after the visitor named case 87-C and someone called Alder (any first name or spelling, such as Marguerite, Margaret or M. Alder). Is this true?",
@@ -314,7 +314,7 @@
       "helper_lines": {
         "andrew": "Quest: the case board in the Police Station lists five 1987 cases (87-A to 87-E). Karen Walsh needs to know which one is behind the repeating day. One of them is about the harbour lamp left burning all night. Tell the visitor to read the case board. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Karen, the cases or 1987.",
         "holly": "Quest: a coded note is pinned at the Police Station: 'NBSHVFSJUF BMEFS'. It is a shift cipher: move each letter back by one (B becomes A) to get a name. Tell the visitor to decode the pinned note. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Karen, the note or the culprit.",
-        "walter": "Quest: someone scratched a message on the lighthouse door: 'the lamp never went out'. It points at the case about the harbour lamp left burning all night. Tell the visitor to look at the lighthouse door. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Karen, the lamp or the lighthouse."
+        "walter": "Quest: someone scratched a message on a plank by the lighthouse: 'the lamp never went out'. It points at the case about the harbour lamp left burning all night. Tell the visitor to look at the plank by the lighthouse. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Karen, the lamp or the lighthouse."
       },
       "holder_activity": "filing reports at the front desk",
       "asks": [
@@ -371,7 +371,7 @@
     "title": "How to get off the island",
     "points": [
       "The old motor boat at the Harbour is your way out. It needs 5 keys.",
-      "Five people hold the keys. Each has a problem. Ask \"How can I help?\", read the board in their place, and look for clues scattered around the island (notes on the road, carvings, signs, painted rocks).",
+      "Five people hold the keys. Each has a problem. Ask \"How can I help?\", read the board in their place, and look for clues scattered around the island (notes on the ground, carvings, signs, painted rocks).",
       "Tell them the answer in chat and they give you the key. Earn them in order: Key 1 first.",
       "Look for glowing \"!\" marks and scraps of paper on the ground. Press E near them to read. Press N any time to open your notebook with every clue you read.",
       "A day lasts five minutes, 06:00 to 18:00. At sunset everyone forgets your conversations and you wake at the Motel. Your keys and your notebook stay with you.",
@@ -456,17 +456,18 @@
       "kind": "note",
       "place": "library",
       "at": [
-        22.4,
-        -0.8
+        73,
+        -14,
+        3.14
       ],
       "offset": [
         0,
         0
       ],
-      "title": "Note dropped on the road",
+      "title": "Note dropped on the east beach",
       "text": "Returned the lighthouse book\non 14 June 1987.\nSorry about the cover!\n- T.",
       "solution_hint": "The lighthouse book is The Keeper's Light.",
-      "note": "Note on the road: the lighthouse book came back on 14 June 1987, without its cover."
+      "note": "Note on the east beach: the lighthouse book came back on 14 June 1987, without its cover."
     },
     {
       "id": "board_bank",
@@ -480,7 +481,7 @@
       ],
       "title": "Ferry fund ledger, 1987",
       "text": "FERRY FUND 1987, payee M. Alder\n12 Mar 1987  1,400  paid\n09 Apr 1987  ? ? ?  (blurred)\n21 May 1987  ? ? ?  (blurred)",
-      "solution_hint": "The blurred amounts match the carving on the palm and the crate at the Harbour: three payments of 1,400. Total 4,200, paid to M. Alder.",
+      "solution_hint": "The blurred amounts match the carving on the palm and the crate on the jetty: three payments of 1,400. Total 4,200, paid to M. Alder.",
       "note": "Ledger: three ferry payments to M. Alder, two amounts are blurred."
     },
     {
@@ -489,8 +490,9 @@
       "kind": "carving",
       "place": "green",
       "at": [
-        14.2,
-        11.6
+        -64,
+        11,
+        1.57
       ],
       "offset": [
         0,
@@ -507,8 +509,9 @@
       "kind": "carving",
       "place": "harbour",
       "at": [
-        -11.6,
-        40.8
+        -9.15,
+        59.8,
+        1.57
       ],
       "offset": [
         0,
@@ -531,7 +534,7 @@
       ],
       "title": "Printer screen",
       "text": "UNITS ERROR\nFile is in INCHES.\nThis printer reads: ??",
-      "solution_hint": "Which unit does this printer read? See the sticky note on the door and the chalk sign at the School.",
+      "solution_hint": "Which unit does this printer read? See the sticky note on a fence post in the north-west trees and the chalk sign at the foot of the north hill.",
       "note": "Printer screen: UNITS ERROR, the file is in inches. What does the printer read?"
     },
     {
@@ -540,14 +543,15 @@
       "kind": "sticky",
       "place": "office",
       "at": [
-        46.4,
-        -6.5
+        -48,
+        -30,
+        0
       ],
       "offset": [
         0,
         0
       ],
-      "title": "Sticky note on the door",
+      "title": "Sticky note on a fence post",
       "text": "Printer is\nfrom Europe!",
       "solution_hint": "A European printer uses millimetres.",
       "note": "Sticky note: the printer is from Europe."
@@ -558,14 +562,15 @@
       "kind": "chalk",
       "place": "school",
       "at": [
-        13.2,
-        -24.8
+        -6,
+        -37,
+        0
       ],
       "offset": [
         0,
         0
       ],
-      "title": "Chalk sign at the School",
+      "title": "Chalk sign at the foot of the hill",
       "text": "Europe measures in\nmillimetres,\nnot inches.",
       "solution_hint": "Tell Helen to change the units to millimetres.",
       "note": "School chalk: Europe uses millimetres, not inches."
@@ -591,8 +596,9 @@
       "kind": "rocks",
       "place": "harbour",
       "at": [
-        -12.8,
-        51.8
+        22,
+        48,
+        3.14
       ],
       "offset": [
         0,
@@ -609,14 +615,15 @@
       "kind": "chart",
       "place": "harbour",
       "at": [
-        -14.85,
-        36.0
+        -45,
+        42,
+        0.8
       ],
       "offset": [
         0,
         0
       ],
-      "title": "Faded harbour chart",
+      "title": "Faded harbour chart on a post",
       "text": "out = left of the red buoy",
       "solution_hint": "The red buoy marks the channel; George remembers the order red, white, red.",
       "note": "Harbour chart: out = left of the red buoy."
@@ -657,14 +664,15 @@
       "kind": "scratch",
       "place": "lighthouse",
       "at": [
-        67.0,
-        -24.8
+        60,
+        -29.5,
+        1.57
       ],
       "offset": [
         0,
         0
       ],
-      "title": "Scratched on the lighthouse door",
+      "title": "Scratched on a plank by the lighthouse",
       "text": "the lamp\nnever went out",
       "solution_hint": "The lamp that never went out is case 87-C.",
       "note": "Lighthouse door: the lamp never went out (case 87-C)."
@@ -675,8 +683,9 @@
       "kind": "note",
       "place": "library",
       "at": [
-        30.5,
-        1.0
+        60,
+        25,
+        1.5
       ],
       "offset": [
         0,
@@ -693,8 +702,9 @@
       "kind": "note",
       "place": "bank",
       "at": [
-        -27.0,
-        0.0
+        -62,
+        -14,
+        1.2
       ],
       "offset": [
         0,
@@ -711,8 +721,9 @@
       "kind": "note",
       "place": "office",
       "at": [
-        38.5,
-        0.5
+        36,
+        44,
+        3.14
       ],
       "offset": [
         0,
@@ -729,8 +740,9 @@
       "kind": "note",
       "place": "hospital",
       "at": [
-        -27.5,
-        -21.0
+        -36,
+        -33,
+        0.3
       ],
       "offset": [
         0,
@@ -747,8 +759,9 @@
       "kind": "note",
       "place": "police",
       "at": [
-        -52.5,
-        3.0
+        -58,
+        34,
+        1.2
       ],
       "offset": [
         0,
@@ -769,14 +782,15 @@
       "kind": "note",
       "place": "hill",
       "at": [
-        32.2,
-        -14.2
+        47,
+        -30,
+        3.14
       ],
       "offset": [
         0,
         0
       ],
-      "title": "Note dropped on the lane",
+      "title": "Note caught in the bushes",
       "text": "Bring the blue paint\nback to Joshua.\n- M.",
       "note": "Note: bring the blue paint back to Joshua. Not about the keys."
     },
@@ -785,8 +799,9 @@
       "kind": "carving",
       "place": "green",
       "at": [
-        -56.0,
-        7.0
+        -67,
+        -2,
+        1.57
       ],
       "offset": [
         0,
@@ -801,8 +816,9 @@
       "kind": "carving",
       "place": "harbour",
       "at": [
-        -10.5,
-        33.0
+        -15.8,
+        64.75,
+        1.57
       ],
       "offset": [
         0,
@@ -817,14 +833,15 @@
       "kind": "chart",
       "place": "harbour",
       "at": [
-        -14.85,
-        40.4
+        -19,
+        -16,
+        0
       ],
       "offset": [
         0,
         0
       ],
-      "title": "Tide table on the harbour wall",
+      "title": "Tide table nailed to a post",
       "text": "Tide tables:\nhigh water 07:40",
       "note": "Tide tables: high water 07:40. Not useful."
     },
@@ -833,8 +850,9 @@
       "kind": "rocks",
       "place": "green",
       "at": [
-        26.0,
-        19.8
+        72,
+        12,
+        4.7
       ],
       "offset": [
         0,
@@ -849,8 +867,9 @@
       "kind": "sticky",
       "place": "west",
       "at": [
-        -41.5,
-        20.0
+        -35,
+        17,
+        3.14
       ],
       "offset": [
         0,
@@ -865,8 +884,9 @@
       "kind": "chalk",
       "place": "terrace",
       "at": [
-        -24.0,
-        -24.2
+        6,
+        -16,
+        0
       ],
       "offset": [
         0,
@@ -881,30 +901,32 @@
       "kind": "scratch",
       "place": "green",
       "at": [
-        10.0,
-        14.6
+        -22.5,
+        25,
+        1.57
       ],
       "offset": [
         0,
         0
       ],
-      "title": "Scratched into a bench",
+      "title": "Scratched into a plank",
       "text": "Mind the third plank",
-      "note": "Bench scratch: mind the third plank."
+      "note": "Plank scratch: mind the third plank."
     },
     {
       "id": "decoy_note_jam",
       "kind": "note",
       "place": "east",
       "at": [
-        45.5,
-        22.0
+        76,
+        0,
+        4.7
       ],
       "offset": [
         0,
         0
       ],
-      "title": "Note on the east lane",
+      "title": "Note on the east beach",
       "text": "Jam sale Saturday\non the green.\n- Mrs Pim",
       "note": "Jam sale on Saturday, on the green. Mrs Pim."
     },
@@ -913,8 +935,9 @@
       "kind": "chalk",
       "place": "cafe",
       "at": [
-        -40.5,
-        -1.4
+        -37,
+        -13,
+        0
       ],
       "offset": [
         0,
@@ -929,8 +952,9 @@
       "kind": "note",
       "place": "market",
       "at": [
-        -12.0,
-        0.0
+        8.5,
+        40,
+        1.57
       ],
       "offset": [
         0,
@@ -946,8 +970,9 @@
       "kind": "note",
       "place": "green",
       "at": [
-        2.0,
-        2.0
+        27,
+        33,
+        3.14
       ],
       "offset": [
         0,

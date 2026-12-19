@@ -58,6 +58,7 @@ with sync_playwright() as p:
         if pg.get_by_text("You're out").count(): break
         time.sleep(2)
     check(pg.get_by_text("You're out").count() > 0, "win screen shows")
+    check(pg.get_by_role("heading", name="Game over", exact=True).is_visible(), "win screen shows the Game over title")
     check(pg.get_by_text("Days", exact=True).count() == 0 and pg.get_by_text("Total time").count() > 0, "win screen: total time, no days")
     check(pg.get_by_text("Your time:", exact=False).count() > 0, "win screen shows 'Your time: Nd Hh'")
     import re
@@ -67,5 +68,8 @@ with sync_playwright() as p:
     check(pg.get_by_alt_text("AMD").is_visible() and pg.get_by_alt_text("vLLM Semantic Router").is_visible(), "logos show on the win screen")
     shot("4-win")
     b.close()
+# test run: take its row off the public leaderboard
+_c = sqlite3.connect(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "town.db"), timeout=30)
+_c.execute("delete from leaderboard where name='Winner'"); _c.commit(); _c.close()
 print("FAILED: " + "; ".join(fails) if fails else "ALL OK")
 sys.exit(1 if fails else 0)

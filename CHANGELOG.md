@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes, summarised from the git history of branch `escape-v1`. Dates are commit dates (all December 2026).
+
+## Phase 6 (2026-12-19)
+- Days and a leaderboard (time on the island shown as `Nd Hh`).
+- Choose a male or female player (new female avatar).
+- The notebook (`N`) is written in handwriting; puzzle notes lie on the ground; key 1 clues are dated; puzzle decoys.
+- Typo-tolerant answer check.
+- The interaction prompt never sits under the bottom cards.
+- AMD and vLLM-SR logos on the onboarding, title and menus; world cleanups.
+
+## Phase 5 and 5b (2026-12-19)
+- One chat problem per key holder, with place boards and island-wide clues; sunset makes everyone forget conversations (keys and notebook are kept).
+- Inspect camera for clues (no dialog), crisp clue textures, every clue pinned on the map; a pool of 10 decoys with 6 picked per game; unread clues glow.
+- Manual-advance instructions, menu music, vertical pause menu (Instructions / Controls / Settings / Exit), arrow-key menu sound, a villagers setting.
+- Key 5 accepts any spelling of "Alder"; filters for tool names and persona dumps; how-to guard fix.
+
+## Phase 4 (2026-12-19)
+- Access form (name, optional email, key).
+- 5-minute day from 06:00 to 18:00 with no day numbers; keys earned in order; guided key 1; Old Pete's arrival and "start over".
+- Visible clues with suggested questions; keyboard menus; big map; procedural island sound; busy banner and friendly errors; prop fixes; faster runs; cleaner for leaked reasoning text.
+
+## Easy fixes (2026-12-19)
+- Key 4 check no longer re-judges gentleness (the holder gates it) and a parrot guard was added.
+- The guard lets "where can I get the keys" through; plain blocked-message text; AFK auto-pause after 3 minutes.
+
+## Phase 3 (2026-12-18 to 2026-12-19)
+- The island world, Microsoft Rocketbox characters, the game UI without Arc, the island/boat story, the boat finale and the `win_flow` test.
+- Hero escape boat, wall lighting fix, warm sunset, feet stand on decks, grass kept off paths.
+
+## Phase 2 (2026-12-18)
+- Characters, graphics and conversations. Fixes for held-key run stopping, the clock running while away, NPC crowd jumps; new intro copy.
+
+## Phase 1 (2026-12-18)
+- Playable Easy mode: five keys, five holders, villains who lie, a boat finale. Guard questions in `town/guard.py`, the game bus, screenshot tool.
+- Story bible (Easy scope first; Medium and Hard later).
+
+## Phase 0 (2026-12-18)
+- Working copy of Sim Park on its own ports (UI :8690, API :8691), sharing the GPU models of the live town.
+
+## Unreleased (docs and packaging)
+- New README, `install.sh`, `docs/` (requirements, hosting, troubleshooting, development), `scripts/record_gifs.py`, `scripts/package.sh` + `make dist`, GitHub Actions CI, NOTICE.
+- Standalone GPU mode: `ESCAPE_I_OWN_THE_GPU=1 ./up.sh` starts and stops its own Qwen4 and pico containers (default behaviour, shared mode, is unchanged).

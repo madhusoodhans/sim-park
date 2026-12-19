@@ -1,0 +1,17 @@
+Escape Sim Park
+Third-party material used by this repository. The project's own license is not yet chosen (see README).
+
+Bundled in the UI (details, sources and license texts: ui/ASSETS.md and ui/public/assets/licenses/):
+  - Kenney City Kit (Commercial, Suburban, Roads) and Car Kit ... CC0 1.0
+  - ambientCG PBR textures ........................................ CC0 1.0
+  - Poly Haven island props ....................................... CC0 1.0
+  - Microsoft Rocketbox avatars and animations (Microsoft Corporation) ... MIT
+  - Lilita One and Nunito fonts ................................... SIL OFL 1.1
+  - npm dependencies (React, three.js, react-three-fiber, Radix, Vite, ...) under their own licenses, see ui/package.json
+  All sound is generated at run time; no sample files are shipped.
+
+Fetched at install time (not redistributed in this repository):
+  - Hermes Agent v1.0.0, Nous Research (MIT), patched by patches/hermes-v1.0.0-compress-workers.patch
+  - vLLM (Apache-2.0) ROCm image, vLLM Semantic Router (vllm-sr 0.5.0, Apache-2.0)
+  - Qwen/Qwen4-35B-A3B-FP8 (see the license on its Hugging Face model card)
+  - vllm-sr/vela3.1-pico-150m and vllm-sr/vela3.1-fast (see their Hugging Face model cards)

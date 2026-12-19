@@ -299,7 +299,8 @@ export function Won() {
     <div className="g-root g-won" ref={root}>
       <div className="g-won-in">
         <div className="g-won-keys" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <KeyIcon key={i} size="2rem" />)}<BoatIcon size="2rem" /></div>
-        <h1 className="g-display">{copy.ending.title}</h1>
+        <h1 className="g-display">Game over</h1>
+        <h2 className="g-display g-won-sub">{copy.ending.title}</h2>
         <p className="g-won-line">{copy.ending.text}</p>
         <dl className="g-stats">
           <div><dt>Total time</dt><dd className="g-display">{mmss(e.play_seconds ?? game?.total_play_s ?? game?.elapsed_s ?? 0)}</dd></div>
