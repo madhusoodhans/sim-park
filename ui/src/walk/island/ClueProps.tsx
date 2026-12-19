@@ -18,7 +18,15 @@ const REAL = new Set(FALLBACK_CLUES.map((q) => q.id));   // decoys (any other id
 const isCrate = (c: ClueDef) => /harbou?r|crate|quay|dock/i.test(c.place + " " + c.id);
 
 interface At { x: number; z: number; ry: number }
+/** the phase 6 puzzle notes (paper on the ground), by id; the fallback is by key for any other kind=note clue that is not a phase 5 clue (notes/phase6-requests.md) */
+const PUZZLE_AT: Record<string, [number, number, number]> = {
+  puzzle_library: [13.5, 0.7, 0.5], puzzle_bank: [-27.0, 0.5, -0.3], puzzle_office: [51.0, -3.2, 0.2], puzzle_hospital: [-17.0, -22.4, 0.2], puzzle_police: [-52.0, 3.4, 0.3],
+  decoy_puzzle_prime: [2.5, -0.3, 0.8], decoy_puzzle_cipher: [-6.3, 18.0, 0.0],
+};
+const PUZZLE_BY_KEY: Record<string, [number, number, number]> = { "1": PUZZLE_AT.puzzle_library, "2": PUZZLE_AT.puzzle_bank, "3": PUZZLE_AT.puzzle_office, "4": PUZZLE_AT.puzzle_hospital, "5": PUZZLE_AT.puzzle_police };
 function spotOf(c: ClueDef): At | null {
+  const pz = PUZZLE_AT[c.id] ?? (c.kind === "note" && !REAL.has(c.id) && !c.at && c.key != null ? PUZZLE_BY_KEY[String(c.key)] : undefined);
+  if (pz) return { x: pz[0], z: pz[1], ry: pz[2] };
   if (!REAL.has(c.id) && c.at && c.at.length >= 2) return { x: c.at[0], z: c.at[1], ry: Number((c.at as number[])[2] ?? 0) || 0 };   // a decoy: its own spot, never a real clue's default
   const key = c.kind === "carving" ? (isCrate(c) ? "carving:harbour" : "carving:green") : `${c.kind}:${c.place}`;
   const d = DEFAULT_AT[key] ?? DEFAULT_AT[Object.keys(DEFAULT_AT).find((k) => k.startsWith(c.kind + ":")) ?? ""];
@@ -40,15 +48,15 @@ function drawPaper(c: ClueDef, w: number, h: number, ink: string, font: string, 
   return toTex(cv);
 }
 function RoadNote({ c, a }: { c: ClueDef; a: At }) {
-  const tex = useMemo(() => drawPaper(c, 640, 470, "#14203f", HAND, "#fff6cf"), [c]);
-  const geo = useMemo(() => { const p = new Parts(); p.box(0.16, 0.07, 0.12, 0.38, 0.03, 0.28, "#8d8a82", [0.2, 0.5, 0.1]); p.box(0.1, 0.05, 0.09, -0.4, 0.02, 0.3, "#7b7871", [0, 0.2, 0.2]); return p.build(); }, []);
+  const tex = useMemo(() => drawPaper(c, 640, 470, "#14203f", HAND, REAL.has(c.id) ? "#fff6cf" : ["#fff6cf", "#f4ecd8", "#f8efd2"][hash(c.id) % 3]), [c]);
+  const geo = useMemo(() => { const p = new Parts(); p.box(0.16, 0.07, 0.12, 0.6, 0.03, 0.34, "#8d8a82", [0.2, 0.5, 0.1]); p.box(0.1, 0.05, 0.09, -0.6, 0.02, 0.36, "#7b7871", [0, 0.2, 0.2]); return p.build(); }, []);
   const y = standY(a.x, a.z) + 0.03;
   useSpot(c, ...ahead(a, 0.9));
-  useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0.04, 0], [0, 0.96, 0.28], 1.02, 0.75));
+  useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0.065, 0], [0, 0.96, 0.28], 1.02, 0.75));
   return (
     <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.02, -0.004, 0.02]}><planeGeometry args={[1.08, 0.84]} /><meshBasicMaterial color="#000" transparent opacity={0.28} depthWrite={false} polygonOffset polygonOffsetFactor={-3} /></mesh>
-      <mesh rotation={[-Math.PI / 2 + 0.12, 0, 0]}><planeGeometry args={[1.02, 0.75]} /><primitive object={mat(tex, { polygonOffset: true, polygonOffsetFactor: -4 })} attach="material" /></mesh>
+      <mesh rotation={[-Math.PI / 2 + 0.04, 0, 0]} position={[0, 0.03, 0]}><planeGeometry args={[1.02, 0.75]} /><primitive object={mat(tex, { polygonOffset: true, polygonOffsetFactor: -4, fog: false })} attach="material" /></mesh>
       <mesh geometry={geo} material={frameMat} />
       <Beacon c={c} pos={[0, 0.2, 0]} glow={1.8} mark={0.75} markY={1.0} />
     </group>
@@ -262,14 +270,14 @@ function drawChart(c: ClueDef): THREE.CanvasTexture {
 function HarbourChart({ c, a }: { c: ClueDef; a: At }) {
   const tex = useMemo(() => drawChart(c), [c]);
   const geo = useMemo(() => { const p = new Parts(); p.box(1.3, 0.96, 0.05, 0, 0, 0, "#5a3e24"); p.box(0.06, 0.06, 0.07, -0.6, 0.45, 0.0, "#b08a3c"); p.box(0.06, 0.06, 0.07, 0.6, 0.45, 0.0, "#b08a3c"); return p.build(); }, []);
-  const y = standY(a.x, a.z) + 0.72;
+  const y = standY(a.x, a.z) + 1.5;   // eye height
   useSpot(c, ...ahead(a, 1.3));
-  useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0, 0.098], [0, 0, 1], 0.84, 0.6));
+  useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0, 0.14], [0, 0, 1], 1.2, 0.86));
   return (
-    <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]} scale={0.7}>
+    <group position={[a.x, y, a.z]} rotation={[0, a.ry, 0]}>
       <mesh geometry={geo} material={frameMat} position={[0, 0, 0.1]} />
       <mesh position={[0, 0, 0.14]}><planeGeometry args={[1.2, 0.86]} /><primitive object={mat(tex)} attach="material" /></mesh>
-      <Beacon c={c} pos={[0, 0, 0.5]} glow={3.4} mark={1.1} markY={1.5} />
+      <Beacon c={c} pos={[0, 0, 0.5]} glow={2.6} mark={0.8} markY={1.1} />
     </group>
   );
 }

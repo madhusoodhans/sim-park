@@ -35,6 +35,7 @@ C = {  # id: (avatar, extras)
  "marguerite": ("Female_Adult_02", {"cloth": {"col": "#8a55cf"}, "hair": WHITE, "h": 1.58, "acc": ["torch", "pin:#f4f1e8"]}),
  # the player: a neutral traveller with a backpack
  "traveller-you": ("Male_Adult_16", {"acc": ["backpack:#c9772b"]}),
+ "traveller-you-f": ("Female_Adult_04", {"h": 1.66, "acc": ["backpack:#c9772b"]}),   # phase 6: the female player (game.gender == "female")
 }
 # unseen director + any person without an entry
 DIRECTOR = ("Business_Male_03", {"cloth": {"mul": "#3a4468"}, "hair": GREY})

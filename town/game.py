@@ -58,18 +58,64 @@ def name_for(w, player):
     return _names.get(player, "")
 
 
-def record_access(w, player, name, email):
-    """Store the access form's name + email for this player (the email stays in the db, never in logs)."""
+GENDERS = ("male", "female")
+_genders = {}          # player -> "male" | "female" (from the access form / settings)
+
+
+def valid_gender(v):
+    v = str(v or "").strip().lower()
+    return v if v in GENDERS else None
+
+
+def _access_table(w):
+    w.x("create table if not exists access_log(player text primary key, name text, email text, ts real)")
+    try:
+        w.x("alter table access_log add column gender text")
+    except Exception:
+        pass            # column already there
+
+
+def gender_for(w, player):
+    """This player's character gender; old players (no stored value) are male."""
+    if player not in _genders:
+        try:
+            _access_table(w)
+            r = w.one("select gender from access_log where player=?", (player,))
+            if r and valid_gender(r["gender"]): _genders[player] = r["gender"]
+        except Exception:
+            pass
+    return _genders.get(player, "male")
+
+
+def record_access(w, player, name, email, gender=None):
+    """Store the access form's name + email + gender for this player (the email stays in the db, never in logs)."""
     nm = valid_name(name)
     if not nm: return None
-    w.x("create table if not exists access_log(player text primary key, name text, email text, ts real)")
-    w.x("insert into access_log(player,name,email,ts) values(?,?,?,?) on conflict(player) do update set name=excluded.name,email=excluded.email,ts=excluded.ts",
-        (player, nm, email, time.time()))
-    _names[player] = nm
+    g = valid_gender(gender) or gender_for(w, player)
+    _access_table(w)
+    w.x("insert into access_log(player,name,email,ts,gender) values(?,?,?,?,?) on conflict(player) do update set name=excluded.name,email=excluded.email,ts=excluded.ts,gender=excluded.gender",
+        (player, nm, email, time.time(), g))
+    _names[player] = nm; _genders[player] = g
     st = load(w, player)
     if st["_exists"]:
-        st["name"] = nm; save(w, player, st)
+        st["name"] = nm; st["gender"] = g; save(w, player, st)
     return nm
+
+
+def set_gender(w, player, gender):
+    g = valid_gender(gender)
+    if not g: return err("gender must be male or female")
+    _genders[player] = g
+    try:
+        _access_table(w)
+        w.x("update access_log set gender=? where player=?", (g, player))
+    except Exception:
+        pass
+    st = load(w, player)
+    st["gender"] = g
+    if st["_exists"]:
+        save(w, player, st)
+    return view(st, player)
 
 
 def clean_player(v):
@@ -82,12 +128,12 @@ def ensure(w):
 
 
 def _fresh(difficulty="easy", loop_seconds=None, status="intro"):
-    return {"status": status, "difficulty": difficulty, "resets": 0, "name": "", "tutorial": {"step": 0, "done": False}, "loop_seconds": float(loop_seconds or DEFAULT_LOOP),
+    return {"status": status, "difficulty": difficulty, "resets": 0, "name": "", "gender": "male", "tutorial": {"step": 0, "done": False}, "loop_seconds": float(loop_seconds or DEFAULT_LOOP),
             "acc": 0.0, "run_ts": None, "play_prior": 0.0, "keys": {k["id"]: "locked" for k in key_defs()},
             "events": [], "next_ev": 1, "flags": {}, "ending": None, "decoys": _pick_decoys()}
 
 
-N_DECOYS = 6
+N_DECOYS = 7
 
 
 def _pick_decoys(seed=None):
@@ -110,6 +156,9 @@ def load(w, player):
         st["resets"] = max(0, int(st.pop("day", 1)) - 1)
     st.pop("day", None)
     st.setdefault("name", ""); st.setdefault("tutorial", {"step": 0, "done": False})
+    if not valid_gender(st.get("gender")):
+        st["gender"] = gender_for(w, player)
+        if r: st["_migrated"] = True
     if r:
         old = float(st.get("loop_seconds") or 0)
         if old == 480.0 and DEFAULT_LOOP != 480.0:     # saves from the old 8-minute day: move to the current day length, keeping the time of day
@@ -225,6 +274,23 @@ def _mmss(s):
     return f"{s // 60}:{s % 60:02d}"
 
 
+def _hours_text(h):
+    h = int(round(h))
+    return f"{h // 12}d {h % 12}h"
+
+
+def island_hours(st):
+    """Game hours spent on the island so far: 12 per finished day plus the hours into this one."""
+    lp = st["loop_seconds"]
+    return st["resets"] * 12 + 12.0 * min(_elapsed(st), lp) / lp
+
+
+def score_hours_at_win(st):
+    """resets * 12 + (hour at the win - 6), whole hours."""
+    lp = st["loop_seconds"]
+    return int(round(st["resets"] * 12 + 12.0 * min(_elapsed(st), lp) / lp))
+
+
 def order_state(st):
     """Per-key state for the player: earned | in_progress | current (the lowest key not yet earned) | locked."""
     out, cur = {}, None
@@ -277,7 +343,10 @@ def view(st, player):
             row["item"] = k["item"]
         keys.append(row)
     cur = current_key(st)
-    return {"player": player, "name": st.get("name") or _names.get(player, ""), "difficulty": st["difficulty"], "status": st["status"], "resets": st["resets"],
+    en = st["ending"]
+    isl = _hours_text(en["score_hours"]) if en and "score_hours" in en else _hours_text(island_hours(st))
+    return {"player": player, "name": st.get("name") or _names.get(player, ""), "gender": st.get("gender", "male"),
+            "day": st["resets"] + 1, "island_time_text": isl, "score_text": isl if st["status"] == "won" else None, "difficulty": st["difficulty"], "status": st["status"], "resets": st["resets"],
             "loop_seconds": lp, "elapsed_s": round(el, 1), "remaining_s": round(left, 1),
             "clock": {"hour": hour, "text": text, "time_left_s": round(left, 1), "left_text": _mmss(left), "warning": el >= lp * WARN_FRAC and st["status"] in ("playing", "paused")},
             "keys": keys, "current_key": cur["id"] if cur else None, "tutorial": st["tutorial"],
@@ -315,6 +384,7 @@ def new(w, player, difficulty="easy", loop_seconds=None, name=None):
         except (TypeError, ValueError): return err("bad loop_seconds")
     st = _fresh(difficulty, ls)
     st["name"] = nm or name_for(w, player)
+    st["gender"] = gender_for(w, player)
     save(w, player, st)
     for k in [k for k in _hist if k[0] == player]:
         _hist.pop(k)
@@ -392,11 +462,58 @@ def boat(w, player):
     if missing:
         return {"ok": False, "missing": missing, "text": E().get("boat_missing_text", "The boat needs all five keys."), "game": view(st, player)}
     ps = int(round(play_seconds(st)))
+    sh = score_hours_at_win(st)
     en = E()["ending"]
-    st.update(acc=_elapsed(st), run_ts=None, status="won", ending={"id": en["id"], "title": en["title"], "text": en["text"], "resets": st["resets"], "play_seconds": ps})
+    st.update(acc=_elapsed(st), run_ts=None, status="won", ending={"id": en["id"], "title": en["title"], "text": en["text"], "resets": st["resets"], "play_seconds": ps,
+                                                                  "day": st["resets"] + 1, "score_hours": sh, "island_time_text": _hours_text(sh), "score_text": _hours_text(sh)})
     _event(st, "won", en["title"])
+    st["ending"]["rank"] = record_score(w, player, st.get("name") or name_for(w, player), st.get("gender", "male"), sh, ps)
     save(w, player, st)
     return view(st, player)
+
+
+# ------------------------------------------------------------ leaderboard
+TEST_PREFIXES = ("test", "tester", "talk")
+
+
+def is_test(player, name):
+    return any(str(x or "").strip().lower().startswith(TEST_PREFIXES) for x in (player, name))
+
+
+def _lb_table(w):
+    w.x("create table if not exists leaderboard(player text primary key, name text, gender text, score_hours integer, play_seconds integer, ts real)")
+
+
+def record_score(w, player, name, gender, score_hours, play_seconds):
+    """Keep only the player's best run (fewer hours, then fewer real seconds). Test players are never stored. Returns the rank or None."""
+    if is_test(player, name): return None
+    _lb_table(w)
+    r = w.one("select score_hours, play_seconds from leaderboard where player=?", (player,))
+    if not r or (score_hours, play_seconds) < (r["score_hours"], r["play_seconds"]):
+        w.x("insert into leaderboard(player,name,gender,score_hours,play_seconds,ts) values(?,?,?,?,?,?) on conflict(player) do update set name=excluded.name,gender=excluded.gender,"
+            "score_hours=excluded.score_hours,play_seconds=excluded.play_seconds,ts=excluded.ts", (player, name or "Visitor", gender, score_hours, play_seconds, time.time()))
+    return rank_of(w, player)
+
+
+def rank_of(w, player):
+    _lb_table(w)
+    r = w.one("select score_hours, play_seconds, ts from leaderboard where player=?", (player,))
+    if not r: return None
+    return 1 + w.one("select count(*) n from leaderboard where score_hours<? or (score_hours=? and (play_seconds<? or (play_seconds=? and ts<?)))",
+                     (r["score_hours"], r["score_hours"], r["play_seconds"], r["play_seconds"], r["ts"]))["n"]
+
+
+def leaderboard(w, player, limit=20):
+    _lb_table(w)
+    try: limit = max(1, min(100, int(limit)))
+    except (TypeError, ValueError): limit = 20
+    rows = w.q("select player,name,gender,score_hours,play_seconds,ts from leaderboard order by score_hours, play_seconds, ts limit ?", (limit,))
+    out = [{"rank": i + 1, "name": r["name"], "gender": r["gender"], "score_text": _hours_text(r["score_hours"]), "score_hours": r["score_hours"], "play_seconds": r["play_seconds"],
+            "date": time.strftime("%Y-%m-%d", time.localtime(r["ts"]))} for i, r in enumerate(rows)]
+    me = None
+    mine = w.one("select score_hours from leaderboard where player=?", (player,))
+    if mine: me = {"rank": rank_of(w, player), "score_text": _hours_text(mine["score_hours"])}
+    return {"leaderboard": out, "me": me, "total": w.one("select count(*) n from leaderboard")["n"]}
 
 
 def content_body():
@@ -500,6 +617,21 @@ def _norm(s):
     return re.sub(r"[^a-z0-9]+", "", (s or "").lower())
 
 
+def _lev1(a, b):
+    """True when a and b are at most one edit apart (one letter wrong, missing or extra)."""
+    if abs(len(a) - len(b)) > 1: return False
+    i = 0
+    while i < min(len(a), len(b)) and a[i] == b[i]: i += 1
+    return a[i + 1:] == b[i + 1:] or a[i:] == b[i + 1:] or a[i + 1:] == b[i:]
+
+
+def _near(t, s):
+    """A required word in the visitor's (normalised) text, allowing one typo for words of 5+ letters ("aider" for "alder")."""
+    if t in s: return True
+    if len(t) < 5: return False
+    return any(_lev1(t, s[i:i + L]) for L in (len(t) - 1, len(t), len(t) + 1) for i in range(0, max(0, len(s) - L) + 1))
+
+
 async def judge_turn(w, player, npc, text, reply, name):
     """After a key holder's reply: the ONE D3 question for this key. Returns (earned key id or None, info dict)."""
     h = _hist.setdefault((player, npc), [])
@@ -519,7 +651,7 @@ async def judge_turn(w, player, npc, text, reply, name):
     if k.get("no_parrot") and any(t in tn for t in k["tokens"]):   # visitor fed the secret to the holder (parrot trick): no model call
         return None, {"d3": None}
     allv = " ".join(_norm(a) for a, _ in h) + " " + tn
-    if any(not any(t in allv for t in grp) for grp in k.get("visitor_needs", [])):   # the visitor never said the required fact: no model call
+    if any(not any(_near(t, allv) for t in grp) for grp in k.get("visitor_needs", [])):   # the visitor never said the required fact: no model call
         return None, {"d3": None}
     convo = "\n".join(f"Visitor: {a}\n{name}: {b}" for a, b in h)
     t0 = time.time()

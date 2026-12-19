@@ -11,7 +11,7 @@ import { earnedCount } from "./keys";
 import type { GameStatus } from "./bus";
 
 export type Menu = null | "pause" | "settings" | "howto";
-export type Overlay = null | "map" | "clues";
+export type Overlay = null | "map" | "clues" | "notebook";
 export type Access = "checking" | "need" | "ok";
 export interface Toast { id: number; text: string; tone: "good" | "bad" | "info"; title?: string }
 /** the big "key earned" moment */
@@ -53,6 +53,8 @@ interface Ctx {
   /** the player's name ("You" until the server knows it) */
   name: string;
   overlay: Overlay; setOverlay: (o: Overlay) => void;
+  /** your notebook (N): pauses the clock like the pause menu */
+  openNotebook: () => void; closeNotebook: () => void;
   clueCard: string | null; openClue: (id: string | null) => void;
   seenClues: string[];
   /** true from game-arrival until game-arrival-done: the HUD stays hidden */
@@ -169,7 +171,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(finaleT.current); finaleT.current = window.setTimeout(() => setFinale("done"), 45000);   // fallback only: the finale itself emits finaleDone (slow GPUs take longer than its 16.5 s)
     } else if (g.status !== "won") { setFinale("none"); window.clearTimeout(finaleT.current); }
     if (first.current) { first.current = false; if (g.status === "paused") setMenuS("pause"); }
-    else if (g.status === "paused" && prev?.status === "playing" && menuRef.current === null) setMenuS("pause");   // the server paused it (idle): show the menu
+    else if (g.status === "paused" && prev?.status === "playing" && menuRef.current === null && overlayRef.current !== "notebook") setMenuS("pause");   // the server paused it (idle): show the menu
     if (g.status !== "paused" && g.status !== "playing" && menuRef.current === "pause") setMenuS(null);
     if (!prev || prev.status !== g.status || prev.keys_earned !== g.keys_earned || JSON.stringify((prev.keys ?? []).map((k: J) => k.status)) !== JSON.stringify((g.keys ?? []).map((k: J) => k.status)) || prev.resets !== g.resets || prev.objective !== g.objective) emit(EV.state);
   }, [toast]);
@@ -228,6 +230,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setOverlayS(o);
   }, []);
 
+  const openNotebook = useCallback(() => {
+    const s = gameRef.current?.status;
+    if (s !== "playing" && s !== "paused") return;
+    setOverlayS("notebook");
+    if (s === "playing") void act("pause");
+  }, [act]);
+  const closeNotebook = useCallback(() => {
+    setOverlayS(null);
+    if (gameRef.current?.status === "paused" && menuRef.current === null) void act("resume");
+  }, [act]);
+
   // guided first key: on for a first-time player (server says tutorial not done) until Key 1 is earned, or on request ("Show me how")
   const g0 = game as J | null;
   const tutServerDone = g0?.tutorial ? !!g0.tutorial.done : tutDone.current;
@@ -242,6 +255,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
     step: tutStep,
     setStep: (n: number) => { setTutStepS(n); void postJSON("/w/api/game/tutorial", { step: n }).catch(() => undefined); },
   }), [tutOn, tutStep, arriving]);
+
+  // N opens the notebook (closing is handled inside the notebook itself)
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (e.code !== "KeyN" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (gameRef.current?.status === "playing" && menuRef.current === null && overlayRef.current === null && !document.querySelector(".g-chat") && !document.documentElement.dataset.inspect && !document.querySelector(".g-moment, .g-reset")) { e.preventDefault(); openNotebook(); }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [openNotebook]);
 
   // M opens and closes the big map
   useEffect(() => {
@@ -370,7 +395,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     openHood: (tab = "town") => { setHood(tab); history.replaceState(null, "", `#${tab}`); },
     closeHood: () => { setHood(null); history.replaceState(null, "", location.pathname + location.search); },
     toasts, toast, dismissToast, moment, dismissMoment, finale, act, openPause, closePause, clock, tick, busy,
-    access, accessInfo, recheck: () => kick.current(), name: (game as J | null)?.name || playerNameFallback(), overlay, setOverlay, clueCard, openClue, seenClues, arriving, resetCard, dismissReset, warned, guide,
-  }), [access, accessInfo, overlay, setOverlay, clueCard, openClue, seenClues, arriving, resetCard, warned, guide, game, starting, content, status, menu, hood, toasts, toast, dismissToast, moment, finale, act, openPause, closePause, clock, tick, busy]);
+    access, accessInfo, recheck: () => kick.current(), name: (game as J | null)?.name || playerNameFallback(), overlay, setOverlay, openNotebook, closeNotebook, clueCard, openClue, seenClues, arriving, resetCard, dismissReset, warned, guide,
+  }), [access, accessInfo, overlay, setOverlay, openNotebook, closeNotebook, clueCard, openClue, seenClues, arriving, resetCard, warned, guide, game, starting, content, status, menu, hood, toasts, toast, dismissToast, moment, finale, act, openPause, closePause, clock, tick, busy]);
   return <C.Provider value={v}>{children}</C.Provider>;
 }

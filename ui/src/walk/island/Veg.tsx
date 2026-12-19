@@ -47,7 +47,7 @@ export const BROADLEAF: Pt[] = (() => {
   const out: Pt[] = [];
   out.push(...scatter(21, 26, (x, z) => land(9)(x, z) && walkClear(x, z, 3.3) && hillH(x, z) < 0.2 && roadDist(x, z) > 3.2 && !(x > -26 && x < 0 && z > 0 && z < 14) && !(x > 30 && x < 60 && z > -18 && z < -2), base, 0.8, 1.25, 8));
   out.push(...scatter(22, 10, (x, z) => hillH(x, z) > 0.7 && hillH(x, z) < 6, [HILL.x - HILL.rx, HILL.z - HILL.rz, HILL.x + HILL.rx, HILL.z + HILL.rz], 0.9, 1.4, 6));
-  return out;
+  return out.filter((p) => Math.hypot(p.x + 53.6, p.z - 11.5) > 3);   // phase 6: the tangled green heap on the beach beside the Police Station
 })();
 
 /* ---------- instanced GLB ---------- */
@@ -144,7 +144,7 @@ export function Vegetation({ q }: { q: "low" | "medium" | "high" }) {
     const shrubs = scatter(41, Math.round(46 * k), (x, z) => land(3)(x, z) && walkClear(x, z, 1.4) && roadDist(x, z) > 2.2 && (SPECS.some((s) => Math.hypot(s.x - x, s.z - z) < 8) || Math.abs(x - GREEN.x) < GREEN.hw), [-62, -45, 68, 48], 0.8, 1.4, 1.6);
     const ferns = scatter(42, Math.round(40 * k), (x, z) => land(3)(x, z) && walkClear(x, z, 1.4) && roadDist(x, z) > 2 && SPECS.some((s) => Math.hypot(s.x - x, s.z - z) < 9), [-62, -45, 68, 48], 0.9, 1.5, 1.4);
     const beachShrub = scatter(43, Math.round(30 * k), (x, z) => inBeach(7, 14)(x, z) && walkClear(x, z, 1.5), [-75, -55, 82, 60], 0.8, 1.4, 3);
-    const boulders = scatter(44, 34, (x, z) => (hillH(x, z) > 0.6) || (coastSD(x, z) > -4 && coastSD(x, z) < 1.5 && Math.atan2(z, x) > -1 && Math.atan2(z, x) < -0.1 && x > 40) || Math.hypot(x - LIGHTHOUSE.x, z - LIGHTHOUSE.z) < 9 && Math.hypot(x - LIGHTHOUSE.x, z - LIGHTHOUSE.z) > 4.3, [-50, -60, 85, 0], 0.7, 1.6, 2.2);
+    const boulders = scatter(44, 34, (x, z) => Math.hypot(x - 67.4, z + 22.8) > 3.5 /* phase 6: nothing dark by the lighthouse door */ && ((hillH(x, z) > 0.6) || (coastSD(x, z) > -4 && coastSD(x, z) < 1.5 && Math.atan2(z, x) > -1 && Math.atan2(z, x) < -0.1 && x > 40) || Math.hypot(x - LIGHTHOUSE.x, z - LIGHTHOUSE.z) < 9 && Math.hypot(x - LIGHTHOUSE.x, z - LIGHTHOUSE.z) > 4.3), [-50, -60, 85, 0], 0.7, 1.6, 2.2);
     const pondRocks: Pt[] = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2 + 0.2; return { x: POND_C.x + Math.cos(a) * (POND_C.rx + 0.5), z: POND_C.z + Math.sin(a) * (POND_C.rz + 0.5), s: 0.3 + (i % 3) * 0.12, ry: a * 3 }; });
     const drift = scatter(51, 9, (x, z) => inBeach(1, 7)(x, z) && !(Math.abs(x - JETTY_RECT.x) < 5 && z > 40) && Math.atan2(z, x) > -0.4, [-75, -55, 82, 60], 0.9, 1.5, 7);
     const shells = scatter(52, Math.round(80 * k), (x, z) => inBeach(0.5, 6)(x, z) && !(Math.abs(x - JETTY_RECT.x) < 3 && z > 40), [-75, -55, 82, 60], 1.6, 2.6, 1.2);

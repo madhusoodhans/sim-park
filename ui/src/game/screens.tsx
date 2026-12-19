@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import { NavLegend, useMenuNav } from "./nav";
 import { setSound, useSound } from "./audio";
-import { Notebook } from "./clues";
+import { LbTable, LeaderboardModal, useLeaderboard } from "./Leaderboard";
 import { AlertTriangle } from "lucide-react";
 import { setShow } from "../walk/Tour";
 import { emphasise, useCopy } from "./copy";
@@ -30,12 +30,23 @@ export function SoundRow() {
     </>
   );
 }
+/** Settings: your character (Male / Female). POST /w/api/game/settings {gender} (see notes/phase6-requests.md); shows the current game.gender. */
+function CharacterRow() {
+  const { game, act, toast } = useGame();
+  const g: string = game?.gender === "female" ? "female" : "male";
+  if (!game) return null;
+  return (
+    <div className="g-row"><span className="t">Character<small>Who you look like on the island. It changes right away.</small></span>
+      <Seg<"male" | "female"> label="Character" value={g as "male" | "female"} onChange={async (gender) => { const r = await act("settings", { gender }); if (!r || r.ok === false) toast("Could not change your character yet. Try again in a moment.", "bad"); }} options={[["male", "Male"], ["female", "Female"]]} /></div>
+  );
+}
 export function SettingsBody({ onBack, extra }: { onBack: () => void; extra?: React.ReactNode }) {
   const s = useSettings();
   return (
     <>
       <div>
         <SoundRow />
+        <CharacterRow />
         <div className="g-row"><span className="t">Graphics quality<small>Auto picks the best one your computer can run smoothly.</small></span>
           <Seg<QualityPref> label="Graphics quality" value={s.quality} onChange={(quality) => setSettings({ quality })} options={[["auto", "Auto"], ["low", "Low"], ["medium", "Medium"], ["high", "High"]]} /></div>
         <div className="g-row"><span className="t">Mouse sensitivity<small>How fast dragging turns the camera.</small></span>
@@ -71,6 +82,7 @@ export function Title({ onBehind }: { onBehind: () => void }) {
   const copy = useCopy();
   const [confirm, setConfirm] = useState(false);
   const [settings, setSettingsOpen] = useState(false);
+  const [lbOpen, setLbOpen] = useState(false);
   useEffect(() => { setShow("title"); }, []);
   const canContinue = !!game && !game.ending && (game.resets > 0 || game.keys_earned > 0 || game.elapsed_s > 0);
   const play = () => void act("new", { difficulty: "easy" });
@@ -95,12 +107,14 @@ export function Title({ onBehind }: { onBehind: () => void }) {
               <div className="g-actions"><Btn size="sm" onClick={() => setConfirm(false)}>Cancel</Btn><Btn size="sm" variant="danger" onClick={play} disabled={busy}>Start over</Btn></div>
             </div>
           )}
+          <Btn size="lg" onClick={() => setLbOpen(true)}>Leaderboard</Btn>
           <Btn size="lg" onClick={() => setSettingsOpen(true)}>Settings</Btn>
           <div className="g-title-small"><Btn variant="ghost" size="sm" onClick={() => setMenu("howto")}>How to play</Btn><Btn variant="ghost" size="sm" onClick={onBehind}>Behind the scenes</Btn></div>
         </div>
         <NavLegend />
         <p className="g-smallprint"><span className="g-ai" aria-hidden="true">AI</span>{copy.smallprint}</p>
       </div>
+      {lbOpen && <LeaderboardModal onBack={() => setLbOpen(false)} />}
       {settings && <Modal label="Settings" title="Settings" onClose={() => setSettingsOpen(false)}><SettingsBody onBack={() => setSettingsOpen(false)} /></Modal>}
     </div>
   );
@@ -122,7 +136,7 @@ function KeyCaps({ label }: { label: string }) {
   );
 }
 
-const EXTRA_CONTROLS: [string, string][] = [["M", "big map (or click the little map)"], ["↑ ↓ ← →", "in menus: move between buttons"], ["S", "in menus: select (Enter works too)"], ["A", "in menus: go back (Esc works too)"]];
+const EXTRA_CONTROLS: [string, string][] = [["M", "big map (or click the little map)"], ["N", "your notebook (clues you found)"], ["↑ ↓ ← →", "in menus: move between buttons"], ["S", "in menus: select (Enter works too)"], ["A", "in menus: go back (Esc works too)"]];
 export function HowTo({ onGo, goLabel, onBack }: { onGo?: () => void; goLabel?: string; onBack?: () => void }) {
   const { busy } = useGame();
   const copy = useCopy();
@@ -215,10 +229,10 @@ function ControlsView({ onBack }: { onBack: () => void }) {
 export function PauseMenu({ onBehind }: { onBehind: () => void }) {
   const { menu, setMenu, closePause, act, busy, setOverlay, guide } = useGame();
   const copy = useCopy();
-  const [sub, setSub] = useState<null | "instructions" | "controls" | "exit" | "confirm" | "notes">(null);
+  const [sub, setSub] = useState<null | "instructions" | "controls" | "exit" | "confirm" | "notes" | "board">(null);
   if (menu === "settings") return <Modal label="Settings" title="Settings" onClose={() => setMenu("pause")}><SettingsBody onBack={() => setMenu("pause")} extra={<VillagersRow />} /></Modal>;
   if (menu === "howto") return <HowTo onBack={() => setMenu("pause")} />;
-  if (sub === "notes") return <Notebook onBack={() => setSub("instructions")} />;
+  if (sub === "board") return <LeaderboardModal onBack={() => setSub("instructions")} />;
   if (sub === "controls") return <ControlsView onBack={() => setSub(null)} />;
   const [head, ...rest] = copy.pause.text.split(/(?<=\.)\s+/);
   const startOver = async () => {
@@ -231,7 +245,8 @@ export function PauseMenu({ onBehind }: { onBehind: () => void }) {
       <div className="g-menu g-pauselist">
         <Btn size="lg" autoFocus onClick={() => setMenu("howto")}>How to play</Btn>
         <Btn size="lg" onClick={() => { guide.start(); closePause(); }}>Show me how (guided first key)</Btn>
-        <Btn size="lg" onClick={() => setSub("notes")}>Clue notebook</Btn>
+        <Btn size="lg" onClick={() => { setMenu(null); setOverlay("notebook"); }}>Your notebook (N)</Btn>
+        <Btn size="lg" onClick={() => setSub("board")}>Leaderboard</Btn>
         <Btn size="lg" variant="ghost" onClick={() => setSub(null)}>Back</Btn>
       </div>
     </Modal>
@@ -278,6 +293,8 @@ export function Won() {
   const e = game?.ending ?? {};
   const root = useRef<HTMLDivElement>(null);
   useMenuNav(root);
+  const lb = useLeaderboard(10, game?.status);
+  const score: string | undefined = e.score_text ?? game?.score_text ?? lb.me?.score_text;
   return (
     <div className="g-root g-won" ref={root}>
       <div className="g-won-in">
@@ -288,6 +305,8 @@ export function Won() {
           <div><dt>Total time</dt><dd className="g-display">{mmss(e.play_seconds ?? game?.total_play_s ?? game?.elapsed_s ?? 0)}</dd></div>
           <div><dt>Keys</dt><dd className="g-display">5/5</dd></div>
         </dl>
+        <p className="g-won-line" role="status"><b>Your time: {score ?? "…"}</b>{lb.me?.rank != null && <> · rank #{lb.me.rank}</>}</p>
+        <div className="g-won-lb"><h3 className="g-display">Leaderboard</h3><LbTable lb={lb} name={game?.name} max={10} /></div>
         <div className="g-actions" style={{ justifyContent: "center" }}>
           <Btn variant="primary" size="lg" disabled={busy} onClick={() => void act("new", { difficulty: game?.difficulty ?? "easy" })}>Play again</Btn>
           <Btn size="lg" disabled={busy} onClick={() => void act("quit")}>Back to title</Btn>

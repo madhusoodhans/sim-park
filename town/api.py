@@ -393,12 +393,22 @@ def start_routes(e):
     async def access_record(r):
         """Called by the UI server after a valid access form: keep name + email for this player."""
         b = await jbody(r)
-        nm = game.record_access(w, pid_of(r), b.get("name"), str(b.get("email", ""))[:120])
-        return J({"ok": bool(nm), "name": nm})
+        nm = game.record_access(w, pid_of(r), b.get("name"), str(b.get("email", ""))[:120], b.get("gender"))
+        return J({"ok": bool(nm), "name": nm, "gender": game.gender_for(w, pid_of(r))})
 
     @routes.get("/api/access/me")
     async def access_me(r):
-        return J({"name": game.name_for(w, pid_of(r))})
+        return J({"name": game.name_for(w, pid_of(r)), "gender": game.gender_for(w, pid_of(r))})
+
+    @routes.get("/api/leaderboard")
+    async def leaderboard(r):
+        o = game.leaderboard(w, pid_of(r), r.query.get("limit", 20))
+        return J({"entries": o["leaderboard"], "leaderboard": o["leaderboard"], "me": o["me"], "total": o["total"]})
+
+    @routes.post("/api/game/settings")
+    async def game_settings(r):
+        b = await jbody(r)
+        return GJ(game.set_gender(w, pid_of(r), b.get("gender")))
 
     for _name, _fn in (("start", game.start), ("pause", game.pause), ("resume", game.resume), ("restart_loop", game.restart_loop),
                        ("quit", game.quit_), ("boat", game.boat), ("projector", game.boat)):

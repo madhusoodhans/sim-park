@@ -1,0 +1,2 @@
+- vllm-sr-logo-white.png: vLLM Semantic Router logo (white), copied from agent-watch.
+- amd-logo-white.svg: AMD logo, Wikimedia Commons File:AMD_Logo.svg (original is black), recoloured to white. AMD is a trademark of Advanced Micro Devices, Inc.

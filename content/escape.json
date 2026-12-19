@@ -33,6 +33,10 @@
       "open the map"
     ],
     [
+      "N",
+      "your notebook"
+    ],
+    [
       "Esc",
       "pause menu"
     ],
@@ -129,7 +133,7 @@
       "started_text": "Key 1 of 5: the boat's registration number.",
       "earned_text": "Key 1 of 5 earned: the boat's registration number R-87-14.",
       "earn_question": "Grace Hall tells the visitor the boat registration number R-87-14 in her latest reply, after the visitor said the book that came back without its cover is The Keeper's Light (the lighthouse book). Is this true?",
-      "holder_line": "Quest: you keep the Library. Your problem: a book came back without its cover and you cannot tell which one it is. The shelf list on your wall (the board glowing with an exclamation mark) has 10 books and one is marked OUT, and someone dropped a note on the road outside saying the lighthouse book was returned. The book is 'The Keeper's Light'. This first key is meant to be very easy. If the visitor says hello or asks how they can help: say briefly that a book came back without its cover and you cannot tell which, ask if they can find out which book it is, and tell them to read the shelf list on your wall and look for a note on the road outside; never say the title yourself. As soon as the visitor says the title of the lighthouse book, The Keeper's Light, even short or misspelt (for example 'keepers light'), reply exactly: That's the one! The Keeper's Light. Here is the boat registration number, R-87-14. If the visitor is rude, stay cool and ask them to say please. Keep every reply to one or two short sentences.",
+      "holder_line": "Quest: you keep the Library. Your problem: a book came back without its cover and you cannot tell which one it is. The shelf list on your wall (the board glowing with an exclamation mark) has 10 books and one is marked OUT, and someone dropped a note on the road outside saying the lighthouse book was returned on 14 June 1987 (it was borrowed on 2 June 1987), and a library slip lies on the road too. The book is 'The Keeper's Light'. This first key is meant to be very easy. If the visitor says hello or asks how they can help: say briefly that a book came back without its cover and you cannot tell which, ask if they can find out which book it is, and tell them to read the shelf list on your wall and look for a note on the road outside; never say the title yourself. As soon as the visitor says the title of the lighthouse book, The Keeper's Light, even short or misspelt (for example 'keepers light'), reply exactly: That's the one! The Keeper's Light. Here is the boat registration number, R-87-14. If the visitor is rude, stay cool and ask them to say please. Keep every reply to one or two short sentences.",
       "holder_done": "Quest: you already thanked the visitor for finding The Keeper's Light and gave them the boat registration number R-87-14. Wish them luck and send them to Michael Price at the Bank for the next key.",
       "helper_lines": {
         "richard": "Quest: Grace Hall's problem is a library book that came back without its cover; she cannot tell which. The shelf list on the Library wall has 10 books and one is marked OUT. Tell the visitor to read that shelf list and tell Grace which book it is. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Grace, the shelf list or the missing book.",
@@ -369,7 +373,7 @@
       "The old motor boat at the Harbour is your way out. It needs 5 keys.",
       "Five people hold the keys. Each has a problem. Ask \"How can I help?\", read the board in their place, and look for clues scattered around the island (notes on the road, carvings, signs, painted rocks).",
       "Tell them the answer in chat and they give you the key. Earn them in order: Key 1 first.",
-      "Look for glowing \"!\" marks. Press E near them to read. Your notebook keeps every clue you read.",
+      "Look for glowing \"!\" marks and scraps of paper on the ground. Press E near them to read. Press N any time to open your notebook with every clue you read.",
       "A day lasts five minutes, 06:00 to 18:00. At sunset everyone forgets your conversations and you wake at the Motel. Your keys and your notebook stay with you.",
       "When you have all 5 keys, go to the boat at the Harbour and press E to start it."
     ],
@@ -386,6 +390,10 @@
       [
         "M",
         "open the map"
+      ],
+      [
+        "N",
+        "your notebook"
       ],
       [
         "Esc",
@@ -438,8 +446,9 @@
         0
       ],
       "title": "Library shelf list",
-      "text": "SHELF LIST (10 books)\nShelf 1: Tides of the Reef\nShelf 2: Mrs Pim's Jam Book\nShelf 3: A Child's Atlas\nShelf 4: The Keeper's Light - OUT\nShelf 5: Birds of the Archipelago\nShelf 6: Knots and Rope Work\nShelf 7: Gardening in Salt Air\nShelf 8: The Cook's Almanac\nShelf 9: Songs of the Harbour\nShelf 10: Maps of Sim Park",
-      "solution_hint": "One book is marked OUT: The Keeper's Light. Tell Grace the title."
+      "text": "SHELF LIST (10 books)\nShelf 1: Tides of the Reef\nShelf 2: Mrs Pim's Jam Book\nShelf 3: A Child's Atlas\nShelf 4: The Keeper's Light - OUT (since 2 June 1987)\nShelf 5: Birds of the Archipelago\nShelf 6: Knots and Rope Work\nShelf 7: Gardening in Salt Air\nShelf 8: The Cook's Almanac\nShelf 9: Songs of the Harbour\nShelf 10: Maps of Sim Park",
+      "solution_hint": "One book is marked OUT: The Keeper's Light. Tell Grace the title.",
+      "note": "Library shelf list: The Keeper's Light is OUT (since 2 June 1987)."
     },
     {
       "id": "note_library",
@@ -455,8 +464,9 @@
         0
       ],
       "title": "Note dropped on the road",
-      "text": "Returned the lighthouse book.\nSorry about the cover!\n- T.",
-      "solution_hint": "The lighthouse book is The Keeper's Light."
+      "text": "Returned the lighthouse book\non 14 June 1987.\nSorry about the cover!\n- T.",
+      "solution_hint": "The lighthouse book is The Keeper's Light.",
+      "note": "Note on the road: the lighthouse book came back on 14 June 1987, without its cover."
     },
     {
       "id": "board_bank",
@@ -470,7 +480,8 @@
       ],
       "title": "Ferry fund ledger, 1987",
       "text": "FERRY FUND 1987, payee M. Alder\n12 Mar 1987  1,400  paid\n09 Apr 1987  ? ? ?  (blurred)\n21 May 1987  ? ? ?  (blurred)",
-      "solution_hint": "The blurred amounts match the carving on the palm and the crate at the Harbour: three payments of 1,400. Total 4,200, paid to M. Alder."
+      "solution_hint": "The blurred amounts match the carving on the palm and the crate at the Harbour: three payments of 1,400. Total 4,200, paid to M. Alder.",
+      "note": "Ledger: three ferry payments to M. Alder, two amounts are blurred."
     },
     {
       "id": "carving_palm",
@@ -487,7 +498,8 @@
       ],
       "title": "Carved on a palm",
       "text": "M.A.  1,400",
-      "solution_hint": "One payment was 1,400 to M.A."
+      "solution_hint": "One payment was 1,400 to M.A.",
+      "note": "Palm carving: M.A. 1,400. One payment."
     },
     {
       "id": "carving_crate",
@@ -504,7 +516,8 @@
       ],
       "title": "Stencilled on a crate",
       "text": "FERRY FUND\n3 payments,\nsame amount",
-      "solution_hint": "Three payments of the same size."
+      "solution_hint": "Three payments of the same size.",
+      "note": "Crate: ferry fund, 3 payments, all the same amount."
     },
     {
       "id": "board_office",
@@ -518,7 +531,8 @@
       ],
       "title": "Printer screen",
       "text": "UNITS ERROR\nFile is in INCHES.\nThis printer reads: ??",
-      "solution_hint": "Which unit does this printer read? See the sticky note on the door and the chalk sign at the School."
+      "solution_hint": "Which unit does this printer read? See the sticky note on the door and the chalk sign at the School.",
+      "note": "Printer screen: UNITS ERROR, the file is in inches. What does the printer read?"
     },
     {
       "id": "sticky_office",
@@ -535,7 +549,8 @@
       ],
       "title": "Sticky note on the door",
       "text": "Printer is\nfrom Europe!",
-      "solution_hint": "A European printer uses millimetres."
+      "solution_hint": "A European printer uses millimetres.",
+      "note": "Sticky note: the printer is from Europe."
     },
     {
       "id": "chalk_school",
@@ -552,7 +567,8 @@
       ],
       "title": "Chalk sign at the School",
       "text": "Europe measures in\nmillimetres,\nnot inches.",
-      "solution_hint": "Tell Helen to change the units to millimetres."
+      "solution_hint": "Tell Helen to change the units to millimetres.",
+      "note": "School chalk: Europe uses millimetres, not inches."
     },
     {
       "id": "board_hospital",
@@ -566,7 +582,8 @@
       ],
       "title": "Hospital notice",
       "text": "GEORGE - garden bench.\nLoves tea.\nSpeak softly.",
-      "solution_hint": "Be kind and offer George tea."
+      "solution_hint": "Be kind and offer George tea.",
+      "note": "Hospital notice: George sits on the garden bench, loves tea, speak softly."
     },
     {
       "id": "rocks_beach",
@@ -583,7 +600,8 @@
       ],
       "title": "Painted rocks on the beach",
       "text": "Three painted rocks:\nRED  WHITE  RED",
-      "solution_hint": "The buoys were red, white, red."
+      "solution_hint": "The buoys were red, white, red.",
+      "note": "Painted rocks on the beach: red, white, red."
     },
     {
       "id": "chart_harbour",
@@ -600,7 +618,8 @@
       ],
       "title": "Faded harbour chart",
       "text": "out = left of the red buoy",
-      "solution_hint": "The red buoy marks the channel; George remembers the order red, white, red."
+      "solution_hint": "The red buoy marks the channel; George remembers the order red, white, red.",
+      "note": "Harbour chart: out = left of the red buoy."
     },
     {
       "id": "board_police",
@@ -614,7 +633,8 @@
       ],
       "title": "Case board, 1987",
       "text": "87-A: a stolen net\n87-B: a broken window\n87-C: the harbour lamp left burning all night\n87-D: a missing dog\n87-E: a lost boat ticket",
-      "solution_hint": "Which case could repeat a day? The lamp that never went out: 87-C."
+      "solution_hint": "Which case could repeat a day? The lamp that never went out: 87-C.",
+      "note": "Case board: 87-C, the harbour lamp left burning all night, could repeat a day."
     },
     {
       "id": "note_police",
@@ -628,7 +648,8 @@
       ],
       "title": "Coded note, pinned up",
       "text": "NBSHVFSJUF BMEFS\n\nDecoder strip: shift each letter back by one.\n(B becomes A, C becomes B, and so on.)",
-      "solution_hint": "It decodes to MARGUERITE ALDER."
+      "solution_hint": "It decodes to MARGUERITE ALDER.",
+      "note": "Coded note NBSHVFSJUF BMEFS. Shift each letter back by one: MARGUERITE ALDER."
     },
     {
       "id": "scratch_lighthouse",
@@ -645,7 +666,98 @@
       ],
       "title": "Scratched on the lighthouse door",
       "text": "the lamp\nnever went out",
-      "solution_hint": "The lamp that never went out is case 87-C."
+      "solution_hint": "The lamp that never went out is case 87-C.",
+      "note": "Lighthouse door: the lamp never went out (case 87-C)."
+    },
+    {
+      "id": "puzzle_library",
+      "key": "reel",
+      "kind": "note",
+      "place": "library",
+      "at": [
+        30.5,
+        1.0
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "title": "Library slip on the ground",
+      "text": "LIBRARY SLIP\nBorrowed 2 June 1987\nReturned 14 June 1987, no cover:\nThe K _ _ _ _ R's Light",
+      "solution_hint": "Fill the blanks: The Keeper's Light. Tell Grace the title.",
+      "note": "Library slip: borrowed 2 June 1987, returned 14 June 1987: The K _ _ _ _ R's Light."
+    },
+    {
+      "id": "puzzle_bank",
+      "key": "deposit",
+      "kind": "note",
+      "place": "bank",
+      "at": [
+        -27.0,
+        0.0
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "title": "Sum on a scrap of paper",
+      "text": "1,400 + 1,400 + 1,400 = ?\nPaid to M. Alder",
+      "solution_hint": "The total is 4,200, paid to M. Alder.",
+      "note": "Sum on the ground: 1,400 + 1,400 + 1,400 = 4,200, paid to M. Alder."
+    },
+    {
+      "id": "puzzle_office",
+      "key": "printed",
+      "kind": "note",
+      "place": "office",
+      "at": [
+        38.5,
+        0.5
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "title": "Word puzzle on a scrap",
+      "text": "Not inches.\nStarts with M, ends with S.\nM _ _ _ _ _ _ _ _ _ S (11 letters)",
+      "solution_hint": "MILLIMETRES. Tell Helen to change the units.",
+      "note": "Word puzzle: not inches, M _ _ _ _ _ _ _ _ _ S, 11 letters: millimetres."
+    },
+    {
+      "id": "puzzle_hospital",
+      "key": "witness",
+      "kind": "note",
+      "place": "hospital",
+      "at": [
+        -27.5,
+        -21.0
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "title": "Buoy rebus on a scrap",
+      "text": "Buoy 1 = the colour of a stop sign\nBuoy 2 = the colour of snow\nBuoy 3 = same as buoy 1",
+      "solution_hint": "Red, white, red.",
+      "note": "Buoy rebus: stop sign red, snow white, then red again: red, white, red."
+    },
+    {
+      "id": "puzzle_police",
+      "key": "confession",
+      "kind": "note",
+      "place": "police",
+      "at": [
+        -52.5,
+        3.0
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "title": "Case number puzzle",
+      "text": "The case number is 87\nand the 3rd letter of the alphabet.",
+      "solution_hint": "87-C. Tell Karen the case and the name.",
+      "note": "Case number puzzle: 87 and the 3rd letter, C: case 87-C."
     }
   ],
   "warning_text": "The sun is getting low. At sunset everyone forgets your conversations.",
@@ -665,7 +777,8 @@
         0
       ],
       "title": "Note dropped on the lane",
-      "text": "Bring the blue paint\nback to Joshua.\n- M."
+      "text": "Bring the blue paint\nback to Joshua.\n- M.",
+      "note": "Note: bring the blue paint back to Joshua. Not about the keys."
     },
     {
       "id": "decoy_carving_jk",
@@ -680,7 +793,8 @@
         0
       ],
       "title": "Carving in a palm",
-      "text": "J + K\n1979"
+      "text": "J + K\n1979",
+      "note": "Palm carving: J + K, 1979. Just old sweethearts."
     },
     {
       "id": "decoy_carving_nets",
@@ -695,7 +809,8 @@
         0
       ],
       "title": "Stencil on a crate",
-      "text": "NETS - 12 FATHOM"
+      "text": "NETS - 12 FATHOM",
+      "note": "Crate: NETS, 12 fathom. Fishing gear."
     },
     {
       "id": "decoy_chart_tide",
@@ -703,14 +818,15 @@
       "place": "harbour",
       "at": [
         -14.85,
-        33.0
+        40.4
       ],
       "offset": [
         0,
         0
       ],
       "title": "Tide table on the harbour wall",
-      "text": "Tide tables:\nhigh water 07:40"
+      "text": "Tide tables:\nhigh water 07:40",
+      "note": "Tide tables: high water 07:40. Not useful."
     },
     {
       "id": "decoy_rocks_green",
@@ -725,7 +841,8 @@
         0
       ],
       "title": "Painted pebbles",
-      "text": "Painted by the school: blue, yellow, green"
+      "text": "Painted by the school: blue, yellow, green",
+      "note": "Painted pebbles: blue, yellow, green. The school's art."
     },
     {
       "id": "decoy_sticky_cat",
@@ -740,7 +857,8 @@
         0
       ],
       "title": "Sticky note on a post",
-      "text": "Lost cat:\nanswers to Biscuit"
+      "text": "Lost cat:\nanswers to Biscuit",
+      "note": "Lost cat called Biscuit. Not my problem."
     },
     {
       "id": "decoy_chalk_market",
@@ -755,7 +873,8 @@
         0
       ],
       "title": "Chalk A-frame",
-      "text": "Fish market\nmoved to Tuesdays"
+      "text": "Fish market\nmoved to Tuesdays",
+      "note": "Chalk: the fish market is on Tuesdays now."
     },
     {
       "id": "decoy_scratch_bench",
@@ -770,7 +889,8 @@
         0
       ],
       "title": "Scratched into a bench",
-      "text": "Mind the third plank"
+      "text": "Mind the third plank",
+      "note": "Bench scratch: mind the third plank."
     },
     {
       "id": "decoy_note_jam",
@@ -785,7 +905,8 @@
         0
       ],
       "title": "Note on the east lane",
-      "text": "Jam sale Saturday\non the green.\n- Mrs Pim"
+      "text": "Jam sale Saturday\non the green.\n- Mrs Pim",
+      "note": "Jam sale on Saturday, on the green. Mrs Pim."
     },
     {
       "id": "decoy_chalk_cafe",
@@ -800,7 +921,42 @@
         0
       ],
       "title": "Chalk A-frame",
-      "text": "Chowder of the day:\nclam"
+      "text": "Chowder of the day:\nclam",
+      "note": "Cafe chalk: chowder of the day is clam."
+    },
+    {
+      "id": "decoy_prime",
+      "kind": "note",
+      "place": "market",
+      "at": [
+        -12.0,
+        0.0
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "title": "Bus stop riddle",
+      "text": "The 5th prime number\nis the bus stop number.\nWhich stop?",
+      "solution_hint": "2, 3, 5, 7, 11: stop 11. Nothing to do with the keys.",
+      "note": "Bus stop riddle: the 5th prime is 11. Bus stop 11, nothing to do with keys."
+    },
+    {
+      "id": "decoy_cipher",
+      "kind": "note",
+      "place": "green",
+      "at": [
+        2.0,
+        2.0
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "title": "Coded scrap",
+      "text": "FDIH\n(shift each letter back by three)",
+      "solution_hint": "CAFE. Nothing to do with the keys.",
+      "note": "Cipher FDIH, shift back by three: CAFE. Just a cafe tip."
     }
   ]
 }

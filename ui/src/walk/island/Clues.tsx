@@ -20,7 +20,7 @@ import { poseOf, useInspectPose } from "./inspect";
 
 const BOARD_KINDS: string[] = ["board", "number", "word", "sequence", "cipher"];
 /** the cipher note pinned at the Police Station is a "note" with place police: drawn with the old cipher look */
-const norm = (c: ClueDef): ClueDef => (c.kind === "note" && c.place === "police" ? { ...c, kind: "cipher" } : c);
+const norm = (c: ClueDef): ClueDef => (c.kind === "note" && c.place === "police" && !/puzzle/.test(c.id) ? { ...c, kind: "cipher" } : c);
 const isBoard = (c: ClueDef) => BOARD_KINDS.includes(norm(c).kind);
 const BSIZE: Record<string, [number, number]> = { library: [2.5, 1.85], bank: [2.1, 1.55], office: [2.1, 1.4], hospital: [2.1, 1.4], police: [2.7, 1.7] };
 const LSIZE: Record<string, [number, number]> = { number: [1.7, 1.05], word: [1.6, 1.1], sequence: [1.7, 1.08], cipher: [1.7, 1.08] };

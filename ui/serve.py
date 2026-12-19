@@ -171,14 +171,14 @@ async def access(req):
     vid = req.cookies.get("escape_vid") or secrets.token_hex(6)
     if req.method == "GET":
         ok = hmac.compare_digest(req.cookies.get(COOKIE, "").encode(), TOKEN.encode())
-        name = ""
+        name, gender = "", "male"
         if ok:
             try:
                 async with sess.get(UP["w"] + "/api/access/me", headers={"X-Player": vid}) as r:
-                    name = (await r.json()).get("name", "")
+                    j = await r.json(); name = j.get("name", ""); gender = j.get("gender", "male")
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
                 pass
-        return web.json_response({"ok": ok, "name": name})
+        return web.json_response({"ok": ok, "name": name, "gender": gender})
     try:
         b = await req.json()
     except ValueError:
@@ -186,6 +186,9 @@ async def access(req):
     name = re.sub(r"\s+", " ", str(b.get("name", "")).strip())
     email = str(b.get("email", "")).strip()
     key = str(b.get("key", ""))
+    gender = str(b.get("gender", "")).strip().lower()
+    if gender not in ("male", "female"):
+        return web.json_response({"ok": False, "field": "gender", "reason": "Choose Male or Female."}, status=400)
     if not (2 <= len(name) <= 10 and NAME_RE.fullmatch(name)):
         return web.json_response({"ok": False, "field": "name", "reason": "Use 2 to 10 letters, spaces or -."}, status=400)
     if email and (len(email) > 120 or not EMAIL_RE.match(email)):
@@ -199,11 +202,11 @@ async def access(req):
         return web.json_response({"ok": False, "field": "key", "reason": "That key is not valid."}, status=401)
     FAILS.pop(ip, None)
     try:
-        async with sess.post(UP["w"] + "/api/access/record", json={"name": name, "email": email}, headers={"X-Player": vid}) as r:
+        async with sess.post(UP["w"] + "/api/access/record", json={"name": name, "email": email, "gender": gender}, headers={"X-Player": vid}) as r:
             await r.read()
     except (aiohttp.ClientError, asyncio.TimeoutError):
         return web.json_response({"ok": False, "field": "key", "reason": "The game is starting up. Try again in a moment."}, status=502)
-    resp = web.json_response({"ok": True, "name": name})
+    resp = web.json_response({"ok": True, "name": name, "gender": gender})
     resp.set_cookie("escape_vid", vid, httponly=True, samesite="Lax", secure=is_https(req), max_age=365 * 86400, path="/")
     log_visit(req, "login", vid)
     resp.set_cookie(COOKIE, TOKEN, httponly=True, samesite="Lax", secure=is_https(req), max_age=14 * 86400, path="/")

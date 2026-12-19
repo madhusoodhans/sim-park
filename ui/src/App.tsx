@@ -12,6 +12,8 @@ import { Hud, MapOverlay, Toasts } from "./game/Hud";
 import { ClueCard } from "./game/clues";
 import { Inspect } from "./game/Inspect";
 import { Onboarding } from "./game/Onboarding";
+import { Brand } from "./game/Brand";
+import { NotebookView } from "./game/Notebook";
 import { installAudio, setMusicWanted } from "./game/audio";
 import { Btn, Tabs } from "./game/ui/kit";
 import { useCopy } from "./game/copy";
@@ -123,7 +125,7 @@ function Shell() {
   // menu music: onboarding, title, intro slides and the pause menu only
   const wantMusic = access === "need" || status === "title" || status === "intro" || (playing && menu !== null) || status === "paused";
   useEffect(() => { setMusicWanted(wantMusic); }, [wantMusic]);
-  if (access === "need") return <Onboarding />;
+  if (access === "need") return <><Onboarding /><Brand /></>;
   return (
     <div className="stage">
       <Suspense fallback={<div className="page note">Loading the island</div>}><Walk /></Suspense>
@@ -137,7 +139,9 @@ function Shell() {
       {playing && <ClueCard />}
       {playing && <Inspect />}
       {hood !== null && <Hood />}
+      {playing && <NotebookView />}
       <Toasts />
+      <Brand />
     </div>
   );
 }

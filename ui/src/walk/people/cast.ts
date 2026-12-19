@@ -20,7 +20,7 @@ export function specFor(id: string, role: string, kind: Kind): Spec | null {
   if (!CAST) return null;
   const key = kind + ":" + id;
   const hit = memo.get(key); if (hit) return hit;
-  const p = kind === "player" ? CAST.people["traveller-you"] : kind === "director" ? CAST.people.director : CAST.people[id];
+  const p = kind === "player" ? (CAST.people[id] ?? CAST.people["traveller-you"]) : kind === "director" ? CAST.people.director : CAST.people[id];
   const h = hash(id), r = role.toLowerCase();
   let s: Spec;
   if (id === "old-pete" && !p) {   // the fisherman who brings the player to the island (arrival cutscene)

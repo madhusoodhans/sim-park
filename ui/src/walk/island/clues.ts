@@ -28,8 +28,8 @@ export const DEFAULT_AT: Record<string, [number, number, number]> = {
   "carving:harbour": [-11.6, 40.8, Math.PI / 2],
   "sticky:office": [46.3, -6.31, 0],
   "chalk:school": [13.2, -24.8, 0.12],
-  "rocks:harbour": [-12.8, 49.6, Math.PI],
-  "chart:harbour": [-14.78, 36.0, Math.PI / 2],
+  "rocks:harbour": [-14.3, 49.3, Math.PI],
+  "chart:harbour": [-14.78, 36.9, Math.PI / 2],
   "scratch:lighthouse": [67.0, -24.8, 0],
 };
 /** where the boards stand (filled by Clues.tsx): the point in front of each board */

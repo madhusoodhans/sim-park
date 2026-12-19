@@ -183,3 +183,10 @@ export function installAudio() {
   on("game-arrival", engineStart); on("game-arrival-done", engineStop);
   on("game-boat-engine", (d) => (d?.on === false ? engineStop() : engineStart()));
 }
+
+/** notebook page turn: a short paper swish (filtered noise sweep) and a soft thump */
+export const flip = () => {
+  const c = init(); if (c && c.state !== "running") void c.resume();
+  burst(0.16, { type: "bandpass", f: 3200, q: 0.9, vol: 0.13 }); burst(0.1, { type: "highpass", f: 5500, q: 0.5, vol: 0.05, at: 0.07 });
+  tone(180, 0.07, { vol: 0.05, to: 120, at: 0.12 });
+};

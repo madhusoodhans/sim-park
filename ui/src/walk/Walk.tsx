@@ -144,6 +144,8 @@ function Post({ q, hour, cloud }: { q: Quality; hour: number; cloud: number }) {
 /* ---------- player ---------- */
 const angDiff = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () => void; onEdge: () => void }) {
+  const [female, setFemale] = useState(() => G.game?.gender === "female");   // game.gender picks the avatar (male by default)
+  useEffect(() => { const rd = () => setFemale(G.game?.gender === "female"); rd(); return on(EV.state, rd); }, []);
   void chatOpen;
   const g = useRef<Group>(null);
   const anim = useRef<Anim>({ walk: 0, speed: 0, talk: false, paused: false });
@@ -273,7 +275,7 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
   });
   return (
     <group ref={g}>
-      <Humanoid id="traveller-you" role="traveller" kind="player" anim={anim} />
+      <Humanoid id={female ? "traveller-you-f" : "traveller-you"} role="traveller" kind="player" anim={anim} />
     </group>
   );
 }

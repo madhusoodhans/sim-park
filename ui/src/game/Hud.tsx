@@ -1,6 +1,6 @@
 /** In-game HUD: clock + time to sunset, 5 key slots, objective with a direction arrow and "Show me", minimap (opens the big map), guided first key, tips, key moment, toasts. */
 import { useEffect, useRef, useState } from "react";
-import { Pause, X } from "lucide-react";
+import { BookOpen, Pause, X } from "lucide-react";
 import { PLACE_NAMES, placeName } from "../names";
 import type { J } from "../api";
 import { L } from "../walk/Labels";
@@ -55,7 +55,7 @@ function Dial({ frac }: { frac: number }) {
 const KSTATE: Record<string, string> = {  earned: "Earned", in_progress: "You are working on it", current: "Your next key", locked: "Not yet. Finish the keys before it first." };
 
 export function TopBar() {
-  const { game, clock, openPause, name, warned } = useGame();
+  const { game, clock, openPause, openNotebook, name, warned } = useGame();
   const c = clock();
   const keys: J[] = game?.keys?.length ? game.keys : Array.from({ length: 5 }, (_, n) => ({ id: String(n), n: n + 1, name: "A key", place_name: "", status: n === 0 ? "current" : "locked" }));
   const frac = Math.min(1, Math.max(0, (c.hour - 6) / 12));
@@ -65,7 +65,7 @@ export function TopBar() {
     <>
       <div className={`g-hud-l g-panel${soon ? " soon" : ""}`} role="region" aria-label="Time of day">
         <Dial frac={frac} />
-        <div><span className="g-label">{name}</span><b className={`g-clock g-display${soon ? " low" : ""}`} aria-label={`Time ${c.text}`}>{c.text}</b></div>
+        <div><span className="g-label">Day {game?.day ?? (game?.resets ?? 0) + 1} · {name}</span><b className={`g-clock g-display${soon ? " low" : ""}`} aria-label={`Time ${c.text}`}>{c.text}</b></div>
         <span className={`g-left${soon ? " hot" : ""}`} title="Time until sunset">{mmss(c.remaining)} left</span>
       </div>
       <div className="g-hud-keys g-panel" role="list" aria-label={`Keys, ${earned} of 5 earned`}>
@@ -84,6 +84,7 @@ export function TopBar() {
         ))}
         <span className="g-count g-display">{earned}<small>/5</small></span>
       </div>
+      <Btn className="g-hud-nb g-iconbtn" variant="ghost" onClick={openNotebook} aria-label="Your notebook (N)" title="Your notebook (N)"><BookOpen size={18} strokeWidth={2.5} aria-hidden="true" /></Btn>
       <Btn className="g-hud-pause g-iconbtn" variant="ghost" onClick={openPause} aria-label="Pause menu (Esc)" title="Pause (Esc)"><Pause size={18} strokeWidth={2.5} aria-hidden="true" /></Btn>
     </>
   );
@@ -448,8 +449,27 @@ export function Toasts() {
   );
 }
 
+/** Every bottom card (guide, busy banner, a tip) reports its height in --guide-h on <html>; the interaction prompt sits above it (CSS in notebook.css). */
+function useBottomCards() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const measure = () => {
+      let h = 0;
+      document.querySelectorAll<HTMLElement>(".g-guide, .g-busy, .g-bottomcard, .g-tip").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.top > innerHeight * 0.5) h = Math.max(h, innerHeight - r.top);
+      });
+      const v = h ? `${Math.ceil(h)}px` : "0px";
+      if (root.style.getPropertyValue("--guide-h") !== v) root.style.setProperty("--guide-h", v);
+    };
+    const id = window.setInterval(measure, 150); measure();
+    return () => { window.clearInterval(id); root.style.removeProperty("--guide-h"); };
+  }, []);
+}
+
 export function Hud() {
   const { arriving, clueCard } = useGame();
+  useBottomCards();
   const inspecting = !!clueCard && hasInspect(clueCard);   // the inspect view hides the HUD
   return (
     <>
