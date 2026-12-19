@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Bld } from "./geo";
-import { GREEN, JETTY_ARM, JETTY_RECT, MARKET, POND_C, SHORE_Z, SPECS, mulberry, streetZ } from "./layout";
+import { GREEN, JETTY_ARM, JETTY_RECT, MARKET, POND_C, SHORE_Z, SPECS, mulberry, streetZ, terrainH } from "./layout";
 import { LAMPS } from "../world";
 import { signUV } from "./mats";
 
@@ -45,7 +45,7 @@ function lampPost(b: Bld, x: number, z: number, ry: number) {
 }
 function stall(b: Bld, x: number, z: number, hue: string, goods: string[]) {
   b.setT(x, 0, z, Math.PI);   // open side faces north (towards the street)
-  for (const sx of [-1.15, 1.15]) for (const sz of [-0.7, 0.7]) b.box("darkWood", sx - 0.05, 0, sz - 0.05, sx + 0.05, 2.3, sz + 0.05, "#8a6a44");
+  for (const sx of [-1.25, 1.25]) for (const sz of [-0.8, 0.8]) b.box("darkWood", sx - 0.05, 0, sz - 0.05, sx + 0.05, 2.3, sz + 0.05, "#8a6a44");
   b.box("siding", -1.2, 0, -0.75, 1.2, 0.95, 0.75, "#b99a6a"); b.box("darkWood", -1.3, 0.95, -0.85, 1.3, 1.02, 0.85, "#9a7a52");
   const n = 6;
   for (let i = 0; i < n; i++) { const a = -1.4 + (2.8 * i) / n, c = a + 2.8 / n, col = i % 2 ? "#ffffff" : hue;
@@ -54,27 +54,56 @@ function stall(b: Bld, x: number, z: number, hue: string, goods: string[]) {
   goods.forEach((g, i) => { const gx = -0.9 + i * 0.6; b.box("paint", gx - 0.22, 1.02, -0.3, gx + 0.22, 1.2, 0.3, "#8a6a44"); b.box("hedge", gx - 0.2, 1.2, -0.28, gx + 0.2, 1.32, 0.28, g); });
   b.box("paint", -0.9, 2.1, 0.05, 0.9, 2.35, 0.1, "#f2e6c8");
 }
-function crateStack(b: Bld, x: number, z: number, ry: number, n = 3) {
-  b.setT(x, 0, z, ry);
-  for (let i = 0; i < n; i++) b.box("darkWood", -0.35 + (i % 2) * 0.05, i * 0.34, -0.25, 0.35 + (i % 2) * 0.05, i * 0.34 + 0.32, 0.25, ["#a58a62", "#8f7650", "#b69a6c"][i % 3]);
+/** a slatted pallet 0.6 (x) by 1.0 (z): three runners, a gap, then five top boards; sits on y0 */
+function pallet(b: Bld, y0 = 0) {
+  for (const x of [-0.26, 0, 0.26]) b.box("darkWood", x - 0.04, y0, -0.5, x + 0.04, y0 + 0.09, 0.5, "#c0a276");
+  for (let i = 0; i < 5; i++) { const z = -0.46 + i * 0.23; b.box("darkWood", -0.3, y0 + 0.09, z, 0.3, y0 + 0.12, z + 0.16, "#d2b588"); }
+  return y0 + 0.12;
+}
+/** one slatted crate (0.5 x 0.42 x 0.5) standing flat at (cx, y0, cz) in the current frame */
+function crate(b: Bld, cx: number, y0: number, cz: number, col: string) {
+  const h = 0.4, a = 0.25;
+  b.box("darkWood", cx - a, y0, cz - a, cx + a, y0 + h, cz + a, col);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box("darkWood", cx + sx * a - 0.025 + sx * 0.012, y0, cz + sz * a - 0.025 + sz * 0.012, cx + sx * a + 0.025 + sx * 0.012, y0 + h, cz + sz * a + 0.025 + sz * 0.012, "#8e7250");
+  b.box("darkWood", cx - a - 0.012, y0 + 0.17, cz - a - 0.012, cx + a + 0.012, y0 + 0.23, cz + a + 0.012, "#a88a62");
+  return y0 + h;
+}
+/** a pallet with crates stacked flat on it: two on the first layer, one bridging them above (n >= 2). Footprint 0.6 x 1.0, nothing overhangs. */
+function crateStack(b: Bld, x: number, z: number, ry: number, n = 3, y = 0) {
+  b.setT(x, y, z, ry);
+  let top = pallet(b);
+  const cols = ["#d9bd8e", "#e6c99a", "#c9aa7c"];
+  crate(b, 0, top, -0.25, cols[0]); top = crate(b, 0, top, 0.25, cols[1]);
+  if (n >= 2) crate(b, 0, top, 0, cols[2]);
+}
+function barrel(b: Bld, x: number, z: number, y = 0) {
+  b.setT(x, y, z, 0);
+  b.cyl("darkWood", 0, 0, 0, 0.23, 0.23, 0.8, "#8a6a44", 12);
+  for (const hy of [0.12, 0.64]) b.cyl("iron", 0, hy, 0, 0.245, 0.245, 0.04, "#2a2e30", 12);
+  b.cyl("darkWood", 0, 0.8, 0, 0.21, 0.21, 0.02, "#6e5638", 12);
 }
 function lobsterPot(b: Bld, x: number, z: number, ry: number) {
   b.setT(x, 0, z, ry);
-  b.box("darkWood", -0.4, 0.02, -0.3, 0.4, 0.08, 0.3, "#7a5e3c");
-  for (const [a, c] of [[-0.4, -0.3], [0.4, -0.3], [-0.4, 0.3], [0.4, 0.3]]) b.box("darkWood", a - 0.025, 0.02, c - 0.025, a + 0.025, 0.5, c + 0.025, "#7a5e3c");
-  const g = new THREE.CylinderGeometry(0.3, 0.3, 0.8, 10, 1, false, 0, Math.PI); g.rotateZ(Math.PI / 2); g.translate(0, 0.4, 0); g.scale(1, 0.85, 1); b.add("rope", g, "#4a5a50", false);
+  b.box("darkWood", -0.4, 0, -0.3, 0.4, 0.06, 0.3, "#7a5e3c");
+  const g = new THREE.CylinderGeometry(0.29, 0.29, 0.8, 10, 1, false, 0, Math.PI); g.rotateZ(Math.PI / 2); g.translate(0, 0.06, 0); b.add("rope", g, "#4a5a50", false);
+  for (const sx of [-1, 1]) { const cap = new THREE.CircleGeometry(0.29, 10, 0, Math.PI); cap.rotateY(sx * Math.PI / 2); cap.translate(sx * 0.4, 0.06, 0); b.add("rope", cap, "#3a4a40", false); }
+  for (const hx of [-0.3, 0, 0.3]) { const t = new THREE.TorusGeometry(0.3, 0.018, 5, 10, Math.PI); t.rotateY(Math.PI / 2); t.translate(hx, 0.06, 0); b.add("darkWood", t, "#7a5e3c", false); }
 }
 function ropeCoil(b: Bld, x: number, y: number, z: number, col = "#b59a6a") {
   b.setT(x, y, z, 0);
-  const g = new THREE.TorusGeometry(0.26, 0.05, 6, 14); g.rotateX(Math.PI / 2); g.translate(0, 0.05, 0); b.add("rope", g, col, false);
-  const g2 = new THREE.TorusGeometry(0.2, 0.05, 6, 12); g2.rotateX(Math.PI / 2); g2.translate(0, 0.12, 0); b.add("rope", g2, col, false);
+  const g = new THREE.TorusGeometry(0.26, 0.05, 6, 14); g.rotateX(Math.PI / 2); g.translate(0, 0.055, 0); b.add("rope", g, col, false);
+  const g2 = new THREE.TorusGeometry(0.2, 0.05, 6, 12); g2.rotateX(Math.PI / 2); g2.translate(0, 0.125, 0); b.add("rope", g2, col, false);
 }
 function parasol(b: Bld, x: number, z: number, c1: string) {
-  b.setT(x, 0, z, 0);
+  const y = terrainH(x, z);
+  b.setT(x, y, z, 0);
   b.cyl("iron", 0, 0, 0, 0.025, 0.025, 2.3, "#6a5a48", 6);
   const g = new THREE.ConeGeometry(1.25, 0.5, 8, 1, true); g.translate(0, 2.4, 0); b.add("awning", g, c1, false);
-  b.box("paint", -0.4, 0.04, 0.9, 0.4, 0.14, 2.3, "#f4efe4");   // lounger
-  b.box("paint", -0.4, 0.3, 2.1, 0.4, 0.34, 2.4, "#f4efe4");
+  // lounger: four short legs, a frame, a cushion and a tilted backrest
+  for (const sx of [-0.36, 0.36]) for (const sz of [1.0, 2.2]) b.box("darkWood", sx - 0.025, 0, sz - 0.025, sx + 0.025, 0.2, sz + 0.025, "#8a6a44");
+  b.box("paint", -0.4, 0.2, 0.9, 0.4, 0.24, 2.1, "#8a6a44");
+  b.box("paint", -0.37, 0.24, 0.93, 0.37, 0.3, 2.07, "#f4efe4");
+  b.slab("paint", 0, 0.24, 2.07, 0.74, 0.5, 0.06, 1.0, "#f4efe4");
 }
 
 /** a bicycle leaning on a wall: length along local x, wall on the -z side */
@@ -114,10 +143,13 @@ export function buildProps(b: Bld) {
   stall(b, -9, MARKET.z + 1.4, "#e0a02a", ["#8a4aa0", "#f2c230", "#e2552e"]);
   // harbour dressing
   const jz = SHORE_Z;
-  crateStack(b, -6.3, jz + 1.5, 0.3, 3); crateStack(b, -6.1, jz + 2.4, -0.2, 2); crateStack(b, -9.8, jz + 6.2, 0.1, 3);
-  lobsterPot(b, -9.7, jz + 3.2, 0.4); lobsterPot(b, -9.7, jz + 4.1, -0.2); lobsterPot(b, -9.5, jz + 3.6, 0.1);
+  // jetty cargo: fully on the deck in the side lanes (deck x -9.6..-6.4, kerb 0.1 thick, walkway x -8.8..-7.2 stays clear; bollards at z 52.75 + 6k)
+  crateStack(b, -6.85, jz + 1.85, 0, 3); crateStack(b, -9.15, jz + 13.9, 0, 2); barrel(b, -6.85, jz + 7.65); barrel(b, -6.85, jz + 8.25);
+  // on the sand beside the jetty root (land, y = 0)
+  crateStack(b, -4.9, jz - 3.0, 0.3, 3);
+  lobsterPot(b, -12.9, jz - 2.6, 0.4); lobsterPot(b, -12.8, jz - 1.7, -0.2); lobsterPot(b, -12.7, jz - 2.15, 0.1);
   lobsterPot(b, 3, 45, 0.2); lobsterPot(b, 3.8, 46, 0.7); lobsterPot(b, -17.3, 43.5, 0.1);
-  ropeCoil(b, -7, 0.0, jz + 8); ropeCoil(b, -9, 0, jz + 20); ropeCoil(b, -6.9, 0, jz + 27);
+  ropeCoil(b, -9.0, 0.0, jz + 8); ropeCoil(b, -9, 0, jz + 20); ropeCoil(b, -6.9, 0, jz + 27);
   crateStack(b, 6.5, 46, 0.4, 2); crateStack(b, 7.2, 47.5, 0.1, 3); crateStack(b, -16.6, 41.5, 0.2, 2);
   // bicycles leaning against shop walls
   for (const [k, u, col] of [["cafe", -3.2, "#b8473a"], ["library", 3.0, "#2f6a7a"], ["h1", 2.3, "#c9a43a"], ["bank", -4.0, "#4a7a4a"]] as [string, number, string][]) {
@@ -143,20 +175,20 @@ function jetty(b: Bld) {
   };
   deck(x - w / 2, z0, x + w / 2, z1);
   deck(JETTY_ARM.x0, JETTY_ARM.z - JETTY_ARM.w / 2, x - w / 2, JETTY_ARM.z + JETTY_ARM.w / 2);
-  const pile = (px: number, pz: number) => { b.cyl("darkWood", px, -3.6, pz, 0.16, 0.14, 4.2, "#5a4838", 8); b.cyl("darkWood", px, 0.45, pz, 0.17, 0.17, 0.08, "#4a3a2c", 8); };
-  for (let z = z0 + 1; z <= z1; z += 3) { pile(x - w / 2 - 0.1, z); pile(x + w / 2 + 0.1, z); }
-  for (let px = JETTY_ARM.x0; px <= x - w / 2 - 1; px += 3) { pile(px, JETTY_ARM.z - JETTY_ARM.w / 2 - 0.1); pile(px, JETTY_ARM.z + JETTY_ARM.w / 2 + 0.1); }
+  const pile = (px: number, pz: number) => { b.cyl("darkWood", px, -3.6, pz, 0.16, 0.14, 4.05, "#5a4838", 8); b.cyl("darkWood", px, 0.45, pz, 0.17, 0.17, 0.08, "#4a3a2c", 8); };
+  for (let z = z0 + 1; z <= z1; z += 3) { pile(x - w / 2 - 0.2, z); pile(x + w / 2 + 0.2, z); }
+  for (let px = JETTY_ARM.x0; px <= x - w / 2 - 1; px += 3) { pile(px, JETTY_ARM.z - JETTY_ARM.w / 2 - 0.2); pile(px, JETTY_ARM.z + JETTY_ARM.w / 2 + 0.2); }
   // bollards and cleats every 6 m, kerb rail along the deck edge
   for (let z = z0 + 4; z < z1; z += 6) for (const sx of [-1, 1]) { b.cyl("iron", x + sx * (w / 2 - 0.25), 0, z, 0.1, 0.08, 0.38, "#2a2e30", 8); b.cyl("iron", x + sx * (w / 2 - 0.25), 0.38, z, 0.13, 0.13, 0.06, "#2a2e30", 8); }
   for (const sx of [-1, 1]) b.box("darkWood", x + sx * (w / 2 - 0.05) - 0.05, 0, z0, x + sx * (w / 2 - 0.05) + 0.05, 0.14, z1, "#6c5640");
   // end post lamp and ladder
   b.box("iron", x - 0.02, -1.2, z1 - 0.01, x + 0.02, 0.0, z1 + 0.03, "#333");
   // fender tyres hung on the east side
-  for (let z = z1 - 8; z < z1; z += 2) { const g = new THREE.TorusGeometry(0.2, 0.08, 6, 10); g.rotateY(Math.PI / 2); g.translate(x + w / 2 + 0.12, -0.45, z); b.add("rope", g, "#222", false); }
+  for (let z = z0 + 1 + 1.5 + 3 * 5; z < z1; z += 3) { const g = new THREE.TorusGeometry(0.2, 0.08, 6, 10); g.rotateY(Math.PI / 2); g.translate(x + w / 2 + 0.1, -0.45, z); b.add("rope", g, "#222", false); }
   // a signboard on a post beside the root of the jetty, facing the village
   const uv = signUV("HARBOUR", "#f4eee2", "#2d5f73");
   b.setT(x - 3.4, 0, z0 + 0.5, Math.PI);
-  b.cyl("darkWood", -0.7, 0, 0, 0.06, 0.06, 1.7, "#5a4838", 8); b.cyl("darkWood", 0.7, 0, 0, 0.06, 0.06, 1.7, "#5a4838", 8);
+  b.cyl("darkWood", -0.7, 0, -0.11, 0.06, 0.06, 1.7, "#5a4838", 8); b.cyl("darkWood", 0.7, 0, -0.11, 0.06, 0.06, 1.7, "#5a4838", 8);
   b.box("paint", -0.95, 1.1, -0.04, 0.95, 1.65, 0.04, "#3a2c20");
   b.quad("signs", [V(-0.88, 1.15, 0.05), V(0.88, 1.15, 0.05), V(0.88, 1.6, 0.05), V(-0.88, 1.6, 0.05)], "#ffffff", [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]]);
 }

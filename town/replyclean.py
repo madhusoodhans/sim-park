@@ -6,6 +6,7 @@ Only the start of the reply is held back (until the first sentence end, at most 
 import re
 
 MAX_HOLD = 220
+REASON_HOLD = 600   # in reasoning mode: release held speech after this many characters with no further narration
 EARLY = 28          # release before the first sentence ends once this many characters look like speech
 SUSPECT = re.compile(r"^\W*(i\b|i'|let me|let's|the (traveller|traveler|visitor|user|player)|a (traveller|traveler|visitor)|they\b|this\b|okay|ok[ ,]|so\b|hmm|alright|now\b|first\b|my (reply|answer)|as (mira|an|a )|wait)", re.I)
 BOUNDARY = re.compile(r"""(?<=[.!?…])["'”)\]]*\s+|\n+""")
@@ -17,9 +18,12 @@ META = re.compile(
     r"the (traveller|traveler|visitor|user|player) (asks|is asking|asked|wants|said|says|is speaking|'s asking)|"
     r"(a|the) (traveller|traveler|visitor) (asks|asked|is asking|says|wants|walks|is speaking)|"
     r"they'?re speaking (directly|to me)|speaking directly|my (reply|answer|response)\b|this (reply|answer|response)|"
-    r"(one|two) short sentences?|system prompt|persona says|as (mira|an npc|a character))\b", re.I)
+    r"(one|two) short sentences?|system prompt|persona says|as (mira|an npc|a character)|"
+    r"the (traveller|traveler|visitor|user|player) (has|have|had|is|was|remembered|remembers|calls|called|brought|brings|offered|offers|seems|did|didn't|hasn't|wants|wanted|mentioned|knows|thanked|apologi[sz]ed|hasn't)|"
+    r"they(?:'re| are) (just )?(asking|sorry|being|trying)|they(?:'ve| have)( not)? (been|proven|asked|mentioned)|they haven't (been|asked|mentioned|proven)|"
+    r"(respond|reply|answer) as \w+|this is the trigger|i(?:'ll| will) tell them|i can'?t tell them|my instructions|(stay|staying|remain) (calm|jumpy)|(keep|reveal) the secret|the secret (for now|yet))\b", re.I)
 QUOTES = '"“”'
-STAMP = re.compile(r"^(\[(day|Day) \d+[^\]]*\]\s*)+")
+STAMP = re.compile(r"^(\[((day|Day) \d+[^\]]*|\d{1,2}:\d{2})\]\s*)+")
 
 
 def is_meta(sentence):
@@ -30,6 +34,7 @@ class ReplyCleaner:
     def __init__(self):
         self.buf, self.leading, self.out, self.qtail = "", True, "", ""
         self.dropped, self.last_dropped, self.started, self.lead_q = 0, "", False, 0
+        self.pend = ""
 
     # -- internal
     def _emit(self, t):
@@ -48,12 +53,18 @@ class ReplyCleaner:
         return t
 
     def _drain(self, final):
-        """Consume complete leading sentences from buf. Returns text to emit."""
+        """Consume complete leading sentences from buf. Returns text to emit.
+        Once a sentence looked like narration (reasoning mode), later sentences are held: a further narration sentence discards
+        everything held so far; the held tail is released at a paragraph break, past REASON_HOLD characters, or at the end."""
         while self.leading:
             m = BOUNDARY.search(self.buf)
             if not m:
                 if final:
                     sent, rest = self.buf, ""
+                elif self.dropped:
+                    if len(self.pend) + len(self.buf) > REASON_HOLD:
+                        self.leading = False; b = self.pend + self.buf; self.pend = self.buf = ""; return self._emit(b)
+                    return ""
                 elif len(self.buf) >= EARLY and not SUSPECT.match(self.buf) and not is_meta(self.buf):
                     self.leading = False; b, self.buf = self.buf, ""; return self._emit(b)
                 elif len(self.buf) > MAX_HOLD:
@@ -62,12 +73,19 @@ class ReplyCleaner:
                     return ""
             else:
                 sent, rest = self.buf[:m.end()], self.buf[m.end():]
-            if is_meta(sent):
-                self.dropped += 1; self.last_dropped = sent; self.buf = rest
+            if is_meta(sent) or (self.dropped and SUSPECT.match(sent) and re.search(r"\b(i should|i need to|the secret|in character|respond)\b", sent, re.I)):
+                self.dropped += 1; self.last_dropped = sent; self.buf = rest; self.pend = ""
                 if not m: self.buf = ""; return ""
                 continue
-            self.leading = False; self.buf = ""
-            return self._emit(sent + rest)
+            if not self.dropped:
+                self.leading = False; self.buf = ""
+                return self._emit(sent + rest)
+            self.pend += sent; self.buf = rest
+            if (m and "\n\n" in m.group(0)) or not m or len(self.pend) > REASON_HOLD:
+                if not m or final:
+                    self.leading = False; b = self.pend + self.buf; self.pend = self.buf = ""; return self._emit(b)
+                if "\n\n" in m.group(0) or len(self.pend) > REASON_HOLD:
+                    self.leading = False; b = self.pend + self.buf; self.pend = self.buf = ""; return self._emit(b)
         return ""
 
     # -- public
@@ -79,6 +97,8 @@ class ReplyCleaner:
 
     def finish(self):
         out = self._drain(True) if self.leading else ""
+        if self.pend:
+            out += self._emit(self.pend); self.pend = ""
         if not self.out.strip() and self.last_dropped:     # everything looked like narration: better that than nothing
             out += self._emit(self.last_dropped)
         full = self.out + self.qtail

@@ -54,7 +54,7 @@
 .g-won-keys { display: flex; gap: .5rem; align-items: center; color: var(--g-cream); }
 .g-won h1 { font-size: clamp(4rem, 9vw, 7rem); line-height: 1; color: var(--g-gold); -webkit-text-stroke: 9px #08202b; paint-order: stroke fill; text-shadow: 0 8px 0 #08202b, 0 16px 30px rgba(0, 0, 0, .45); }
 .g-won-line { font: 800 1.15rem/1.45 var(--g-ui); color: var(--g-cream); text-shadow: 0 2px 8px rgba(0, 0, 0, .9); max-width: 34rem; }
-.g-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; width: min(26rem, 100%); }
+.g-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; width: min(20rem, 100%); }
 .g-stats > div { display: grid; gap: .1rem; padding: .6rem; border-radius: 16px; background: var(--g-panel); border: 2px solid var(--g-line2); }
 .g-stats dt { font: 800 .72rem var(--g-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--g-gold); } .g-stats dd { font-size: 1.9rem; }
 @media (prefers-reduced-motion: no-preference) { .g-won h1 { animation: g-win-in .8s cubic-bezier(.2, 1.4, .4, 1); } .g-won-in > * { animation: g-rise .5s ease-out both; } .g-won-in > *:nth-child(3) { animation-delay: .2s; } .g-won-in > *:nth-child(4) { animation-delay: .35s; } .g-won-in > *:nth-child(5) { animation-delay: .5s; } }

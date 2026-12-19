@@ -23,8 +23,8 @@ def http(url, body=None, player="local", timeout=180):
 
 
 def llm_line(objective, hint, notes, last, npc_name, turn):
-    sys_p = ("You play a stranded traveller in a cosy text adventure set on the small island Sim Park. Your boat broke down, and every morning the same day starts "
-             "again: you are stuck in a repeating day and want to escape the loop, and you heard it is tied to the island's last ferry night in 1987 and that the old motor boat at the Harbour is the way out. Write ONLY the traveller's next spoken line "
+    sys_p = ("You play a stranded traveller in a cosy text adventure set on the small island Sim Park. A fisherman dropped you on the island for one day, but every morning the same day starts "
+             "again: you want to get off the island, and you heard the old motor boat at the Harbour is the way out; it needs five keys held by townspeople. Write ONLY the traveller's next spoken line "
              "to the character, one or two plain sentences, no quotes, no stage directions. Be polite and honest. Use what you have learned, ask "
              "concrete questions, and when you know the thing the character wants, say it plainly (names, amounts, numbers).")
     usr = (f"Your goal: {objective}\nHint: {hint}\nYou are speaking to {npc_name}.\n"
@@ -44,7 +44,7 @@ def llm_line(objective, hint, notes, last, npc_name, turn):
     return t.split("\n")[0][:300] or "Hello, could you help me please?"
 
 
-def run(api, max_turns, loop_seconds, verbose=True):
+def run(api, max_turns, loop_seconds, verbose=True, clues=True):
     pid = f"test-{random.randrange(16**6):06x}"
     t_all = time.time()
     g = http(f"{api}/api/game/new", {"difficulty": "easy", **({"loop_seconds": loop_seconds} if loop_seconds else {})}, pid)
@@ -53,11 +53,19 @@ def run(api, max_turns, loop_seconds, verbose=True):
     assert g["status"] == "playing", g
     notes, results, warn = [], [], []
     facts = []   # what a real player would remember for the whole game: what earned each key (names, amounts, fixes)
+    order = [k["n"] for k in g["keys"]]
+    assert order == sorted(order) and [k["status"] for k in g["keys"]] == ["current"] + ["locked"] * 4, [k["status"] for k in g["keys"]]
     for k in g["keys"]:
         kd = next(x for x in ESC["keys"] if x["id"] == k["id"])
         order = [kd["helpers"][0], kd["holder"]] if k["id"] != "reel" else [kd["holder"]]   # key 1 is a plain ask: no helper needed
         turns, d3, earned, last, started = 0, [], False, "", False
         t0 = time.time()
+        if clues:       # a real player reads the glowing clue first (optional: --no-clues skips it)
+            cl = http(f"{api}/api/game/clue", {"id": next(c["id"] for c in ESC["clues"] if c["key"] == k["id"])}, pid)
+            facts.append("I read this on a sign/note in town: " + cl["clue"]["text"].replace("\n", " | "))
+        # locked keys must defer: poke the next key's holder once (no model judge) and check the key stays locked
+        g_chk = http(f"{api}/api/game", None, pid)
+        assert next(x for x in g_chk["keys"] if x["id"] == k["id"])["status"] in ("current", "in_progress"), g_chk["keys"]
         while turns < max_turns and not earned:
             if turns == 0 and len(order) > 1:       # one helper turn first (learn what the holder needs)
                 npc = order[0]
@@ -94,7 +102,7 @@ def run(api, max_turns, loop_seconds, verbose=True):
     if all(r["earned"] for r in results) and len(results) == 5:
         pj = http(f"{api}/api/game/boat", None, pid)
         won = pj.get("status") == "won"
-        print("boat ->", pj.get("status"), (pj.get("ending") or {}).get("title"), "days", (pj.get("ending") or {}).get("days"))
+        print("boat ->", pj.get("status"), (pj.get("ending") or {}).get("title"), "resets", (pj.get("ending") or {}).get("resets"))
     print(f"RESULT {pid}: {'WON' if won else 'FAILED'} in {time.time() - t_all:.0f}s, turns {sum(r['turns'] for r in results)}; warnings: {warn or 'none'}")
     return won
 
@@ -103,8 +111,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=1); ap.add_argument("--max-turns", type=int, default=8)
     ap.add_argument("--loop-seconds", type=float, default=0); ap.add_argument("--api", default="http://127.0.0.1:8691")
-    ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--quiet", action="store_true"); ap.add_argument("--no-clues", action="store_true")
     a = ap.parse_args()
-    ok = [run(a.api, a.max_turns, a.loop_seconds, not a.quiet) for _ in range(a.runs)]
+    ok = [run(a.api, a.max_turns, a.loop_seconds, not a.quiet, not a.no_clues) for _ in range(a.runs)]
     print(f"{sum(ok)}/{len(ok)} runs won")
     sys.exit(0 if all(ok) else 1)

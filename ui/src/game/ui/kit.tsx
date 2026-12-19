@@ -1,5 +1,6 @@
 /** Escape Sim Park game UI kit: buttons, panels, key icons, prompts, modal, segmented control, slider, tabs. No Arc. */
 import { useEffect, useRef } from "react";
+import { NavLegend, useMenuNav } from "../nav";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import "@fontsource/lilita-one";
 import "@fontsource-variable/nunito";
@@ -68,14 +69,15 @@ export function Tabs<T extends string>({ value, tabs, onChange, label }: { value
   );
 }
 
-/** Modal shell: backdrop, role=dialog, focus trap, focus restore. */
-export function Modal({ title, children, wide, label, onClose, className = "" }: { title?: string; children: ReactNode; wide?: boolean; label?: string; onClose?: () => void; className?: string }) {
+/** Modal shell: backdrop, role=dialog, focus trap, focus restore, keyboard menu nav (arrows, S select, A / Esc back) and the legend. */
+export function Modal({ title, children, wide, label, onClose, className = "", legend = true }: { title?: string; children: ReactNode; wide?: boolean; label?: string; onClose?: () => void; className?: string; legend?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  useMenuNav(ref, onClose);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     const el = ref.current!;
     const items = () => Array.from(el.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input, [tabindex]:not([tabindex="-1"])')).filter((x) => x.offsetParent !== null);
-    (items()[0] ?? el).focus();
+    (el.querySelector<HTMLElement>("[autofocus], .g-btn.primary, .g-btn.gold") ?? items()[0] ?? el).focus();
     const h = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
       const l = items(); if (!l.length) { e.preventDefault(); return; }
@@ -91,6 +93,7 @@ export function Modal({ title, children, wide, label, onClose, className = "" }:
       <div className={`g-panel solid g-modal${wide ? " wide" : ""} ${className}`} role="dialog" aria-modal="true" aria-label={label ?? title} tabIndex={-1} ref={ref}>
         {title && <h2>{title}</h2>}
         {children}
+        {legend && <NavLegend />}
       </div>
     </div>
   );

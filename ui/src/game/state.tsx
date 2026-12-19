@@ -4,9 +4,14 @@ import type { ReactNode } from "react";
 import { getJSON, postJSON } from "../api";
 import type { J } from "../api";
 import { EV, G, emit, on } from "./bus";
+import * as snd from "./audio";
+import { setPlayerName } from "../names";
+import { respawn } from "./island";
 import type { GameStatus } from "./bus";
 
 export type Menu = null | "pause" | "settings" | "howto";
+export type Overlay = null | "map" | "clues";
+export type Access = "checking" | "need" | "ok";
 export interface Toast { id: number; text: string; tone: "good" | "bad" | "info"; title?: string }
 /** the big "key earned" moment */
 export interface Moment { id: number; n: number; name: string; total: number }
@@ -14,7 +19,7 @@ export type FinalePhase = "none" | "running" | "done";
 
 export const FALLBACK_CONTENT: J = {
   title: "Escape Sim Park", tagline: "One day. Five keys. No way out.", intro: [],
-  controls: [["Arrow keys or WASD", "walk"], ["Click a person, or E", "talk"], ["Esc", "pause menu"], ["Enter", "send your message"]],
+  controls: [["Arrow keys or WASD", "walk"], ["Space", "talk"], ["M", "map"], ["Esc", "pause menu"], ["Enter", "send your message"]],
   difficulties: [{ id: "easy", name: "Easy", available: true }, { id: "medium", name: "Medium", available: false }, { id: "hard", name: "Hard", available: false }],
 };
 
@@ -41,10 +46,27 @@ interface Ctx {
   clock: () => { hour: number; text: string; remaining: number; elapsed: number };
   tick: number;
   busy: boolean;
+  /** onboarding gate: "need" = the server wants a name, email and access key */
+  access: Access; accessInfo: { reason?: string };
+  recheck: () => void;
+  /** the player's name ("You" until the server knows it) */
+  name: string;
+  overlay: Overlay; setOverlay: (o: Overlay) => void;
+  clueCard: string | null; openClue: (id: string | null) => void;
+  seenClues: string[];
+  /** true from game-arrival until game-arrival-done: the HUD stays hidden */
+  arriving: boolean;
+  /** "The sun sets..." card after loop_reset */
+  resetCard: boolean;
+  /** day_warning (16:00) has fired */
+  warned: boolean;
+  /** guided first key */
+  guide: { on: boolean; start: () => void; skip: () => void; step: number; setStep: (n: number) => void };
 }
 const C = createContext<Ctx>(null as unknown as Ctx);
 export const useGame = () => useContext(C);
 
+const playerNameFallback = () => { try { return localStorage.getItem("escape.name") || "You"; } catch { return "You"; } };
 const hhmm = (hour: number) => {
   const m = Math.floor(((hour % 24) + 24) % 24 * 60 + 1e-6);
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -61,6 +83,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [moment, setMoment] = useState<Moment | null>(null);
   const [finale, setFinale] = useState<FinalePhase>("none");
+  const [access, setAccess] = useState<Access>("checking");
+  const [accessInfo, setAccessInfo] = useState<{ reason?: string }>({});
+  const [overlay, setOverlayS] = useState<Overlay>(null);
+  const [clueCard, setClueCard] = useState<string | null>(null);
+  const [seenClues, setSeenClues] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("escape.clues") ?? "[]"); } catch { return []; } });
+  const [arriving, setArriving] = useState(false);
+  const [resetCard, setResetCard] = useState(false);
+  const [warned, setWarned] = useState(false);
+  const [tutOn, setTutOn] = useState(false);
+  const [tutStep, setTutStepS] = useState(0);
+  const warnedRef = useRef(false);
+  const overlayRef = useRef<Overlay>(null);
+  const tutDone = useRef<boolean>(localStorage.getItem("escape.tutorial") === "done");
+  const tutForced = useRef(false);
   const finaleT = useRef<number | undefined>(undefined);
   const at = useRef(0);               // performance.now() when `game` was received
   const gameRef = useRef<J | null>(null);
@@ -69,7 +105,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const first = useRef(true);
   const menuRef = useRef<Menu>(null);
   const kick = useRef<() => void>(() => {});
-  menuRef.current = menu;
+  const openClueRef = useRef<(id: string | null) => void>(() => {});
+  const arriveT = useRef<number | undefined>(undefined);
+  const resetT = useRef<number | undefined>(undefined);
+  const doReset = useCallback(() => {
+    warnedRef.current = false; setWarned(false); setResetCard(true);
+    window.clearTimeout(resetT.current); resetT.current = window.setTimeout(() => setResetCard(false), 5200);
+    respawn();
+  }, []);
+  menuRef.current = menu; overlayRef.current = overlay;
 
   const toast = useCallback((text: string, tone: Toast["tone"] = "info", title?: string) => {
     const id = toastId.current++;
@@ -82,7 +126,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!g || typeof g !== "object" || !g.status) return;
     const prev = gameRef.current;
     gameRef.current = g; at.current = performance.now();
-    setGame(g); setStarting(false);
+    setGame(g); setStarting(false); setAccess("ok");
+    if (g.name) setPlayerName(String(g.name));
+    if (Array.isArray(g.clues_seen)) setSeenClues((s) => { const n = [...new Set([...s, ...g.clues_seen])]; return n.length === s.length ? s : n; });
+    // a fresh game (intro): clues and the tutorial start over
+    if (g.status === "intro" && prev && prev.status !== "intro") { setSeenClues([]); try { localStorage.removeItem("escape.clues"); } catch { /* ignore */ } }
+    // an elapsed time that jumps back while playing is a day reset even if the event was missed
+    const jumped = !!prev && prev.status === "playing" && g.status === "playing" && (prev.elapsed_s ?? 0) > 30 && (g.elapsed_s ?? 0) < (prev.elapsed_s ?? 0) - 20;
     // toasts for events not seen yet (the first read only records what exists)
     const evs: J[] = Array.isArray(g.events) ? g.events : [];
     const maxId = evs.reduce((m, e) => Math.max(m, e.id ?? 0), 0);
@@ -96,10 +146,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
         const k = (g.keys as J[] | undefined)?.find((x) => x.status === "earned" && !(prev?.keys as J[] | undefined)?.some((y) => y.id === x.id && y.status === "earned"));
         setMoment({ id: e.id, n, name: k?.name ?? "A key", total: 5 });
         if (e.text) toast(e.text, "good", `Key ${n} of 5`);
+        snd.chime();
       } else if (e.kind === "key_started") { if (e.text) toast(e.text, "info", "New lead"); }
+      else if (e.kind === "day_warning") { warnedRef.current = true; setWarned(true); snd.warn(); toast(e.text || "The sun is getting low. Two hours until sunset.", "bad", "Sunset soon"); }
+      else if (e.kind === "loop_reset") { doReset(); }
+      else if (e.kind === "clue_seen") { /* the card already opened locally */ }
       else if (e.kind === "won") { /* the finale and the win screen say it */ }
       else if (e.text) toast(e.text, "info");
     }
+    if (jumped && !evs.some((e) => e.kind === "loop_reset" && !seen.current?.has(e.id))) doReset();
+    if (prev && prev.status === "intro" && g.status === "playing") { setArriving(true); emit("game-arrival"); window.clearTimeout(arriveT.current); arriveT.current = window.setTimeout(() => setArriving(false), 16000); }
     if (g.status === "won" && prev && prev.status !== "won") {   // won in this session: play the finale first, then the win screen
       setFinale("running"); emit(EV.finale);
       window.clearTimeout(finaleT.current); finaleT.current = window.setTimeout(() => setFinale("done"), 45000);   // fallback only: the finale itself emits finaleDone (slow GPUs take longer than its 16.5 s)
@@ -107,14 +163,21 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (first.current) { first.current = false; if (g.status === "paused") setMenuS("pause"); }
     else if (g.status === "paused" && prev?.status === "playing" && menuRef.current === null) setMenuS("pause");   // the server paused it (idle): show the menu
     if (g.status !== "paused" && g.status !== "playing" && menuRef.current === "pause") setMenuS(null);
-    if (!prev || prev.status !== g.status || prev.keys_earned !== g.keys_earned || prev.day !== g.day || prev.objective !== g.objective) emit(EV.state);
+    if (!prev || prev.status !== g.status || prev.keys_earned !== g.keys_earned || prev.resets !== g.resets || prev.objective !== g.objective) emit(EV.state);
   }, [toast]);
 
   // polling
   useEffect(() => {
     let stop = false, timer: number | undefined;
     const loop = async () => {
-      try { apply(await getJSON("/w/api/game")); } catch { if (!gameRef.current) setStarting(true); }
+      try {
+        const r = await fetch("/w/api/game", { cache: "no-store" });
+        if (r.status === 401 || r.status === 403) {
+          let b: J = {}; try { b = await r.json(); } catch { /* ignore */ }
+          setAccessInfo({ reason: b.reason }); setAccess("need"); setStarting(false);
+        } else if (r.ok) apply(await r.json());
+        else if (!gameRef.current) setStarting(true);
+      } catch { if (!gameRef.current) setStarting(true); }
       if (!stop) timer = window.setTimeout(loop, gameRef.current?.status === "playing" ? 1000 : gameRef.current ? 5000 : 3000);
     };
     kick.current = () => { window.clearTimeout(timer); void loop(); };
@@ -141,6 +204,51 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const status: GameStatus = game?.status ?? "title";
 
+  const openClue = useCallback((id: string | null) => {
+    setClueCard(id);
+    if (!id) return;
+    setSeenClues((s) => {
+      if (s.includes(id)) return s;
+      const n = [...s, id]; try { localStorage.setItem("escape.clues", JSON.stringify(n)); } catch { /* ignore */ }
+      void postJSON("/w/api/game/clue", { id }).catch(() => undefined);   // logs the event; no model call
+      return n;
+    });
+  }, []);
+  openClueRef.current = openClue;
+  const setOverlay = useCallback((o: Overlay) => {
+    if (o && gameRef.current?.status !== "playing" && gameRef.current?.status !== "paused") return;
+    setOverlayS(o);
+  }, []);
+
+  // guided first key: on for a first-time player (server says tutorial not done) until Key 1 is earned, or on request ("Show me how")
+  const g0 = game as J | null;
+  const tutServerDone = g0?.tutorial ? !!g0.tutorial.done : tutDone.current;
+  useEffect(() => {
+    if (!g0 || status !== "playing") return;
+    if (!tutForced.current && !tutOn && !tutServerDone && !arriving && (g0.keys_earned ?? 0) === 0) { setTutOn(true); setTutStepS(Math.max(0, Math.min(5, g0.tutorial?.step ?? 0))); }
+  }, [g0, status, tutOn, tutServerDone, arriving]);
+  const guide = useMemo(() => ({
+    on: tutOn && !arriving,
+    start: () => { tutForced.current = true; setTutStepS(0); setTutOn(true); },
+    skip: () => { tutForced.current = false; setTutOn(false); tutDone.current = true; try { localStorage.setItem("escape.tutorial", "done"); } catch { /* ignore */ } void postJSON("/w/api/game/tutorial", { done: true }).catch(() => undefined); },
+    step: tutStep,
+    setStep: (n: number) => { setTutStepS(n); void postJSON("/w/api/game/tutorial", { step: n }).catch(() => undefined); },
+  }), [tutOn, tutStep, arriving]);
+
+  // M opens and closes the big map
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (e.code !== "KeyM" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      const s = gameRef.current?.status;
+      if (overlayRef.current === "map") { e.preventDefault(); setOverlayS(null); }
+      else if (s === "playing" && menuRef.current === null && !document.querySelector(".g-chat")) { e.preventDefault(); setOverlayS("map"); }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, []);
+
   // pause flow
   const openPause = useCallback(() => {
     if (gameRef.current?.status !== "playing") return;
@@ -152,36 +260,43 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [act]);
 
   // bus: G and game-pause
-  const overlayUp = status !== "playing" || menu !== null || hood !== null;
+  const overlayUp = status !== "playing" || menu !== null || hood !== null || overlay !== null || clueCard !== null || arriving;
   useEffect(() => {
     G.status = status; G.game = game; G.paused = overlayUp;
     G.hour = game && (status === "playing" || status === "paused") ? (game.clock?.hour ?? null) : status === "title" || status === "intro" ? 8.5 : status === "won" ? 18.3 : null;   // won: late sun over the sea for the boat finale   // title and cold open: a bright morning
     document.documentElement.dataset.gstatus = status;
     emit(EV.state);
   }, [status, game, overlayUp]);
+  useEffect(() => { if (status !== "playing" && status !== "paused") { setOverlayS(null); setClueCard(null); } }, [status]);
   useEffect(() => { emit(EV.pause, { paused: overlayUp }); }, [overlayUp]);
 
   // clock interpolation (client side between polls)
   const clock = useCallback(() => {
     const g = gameRef.current;
     if (!g) return { hour: 6, text: "06:00", remaining: 0, elapsed: 0 };
-    const len = g.loop_seconds || 480;
+    const len = g.loop_seconds || 300;
     const dt = g.status === "playing" ? (performance.now() - at.current) / 1000 : 0;
     const elapsed = Math.min(len, (g.elapsed_s ?? 0) + dt);
-    const hour = 6 + 18 * (elapsed / len);
+    const hour = 6 + 12 * (elapsed / len);
     return { hour, text: hhmm(hour), remaining: Math.max(0, len - elapsed), elapsed };
   }, []);
   useEffect(() => {
     if (status !== "playing") { setTick((t) => t + 1); return; }
-    const id = window.setInterval(() => { G.hour = clock().hour; setTick((t) => t + 1); }, 250);
+    const id = window.setInterval(() => {
+      const c = clock(); G.hour = c.hour; setTick((t) => t + 1);
+      if (c.hour >= 16 && c.hour < 18 && !warnedRef.current) { warnedRef.current = true; setWarned(true); snd.warn(); toast("The sun is getting low. Two hours until sunset.", "bad", "Sunset soon"); }   // the server event does the same; whichever comes first
+      else if (c.hour < 15.9 && warnedRef.current) { warnedRef.current = false; setWarned(false); }
+    }, 250);
     return () => window.clearInterval(id);
-  }, [status, clock]);
+  }, [status, clock, toast]);
 
   // events from the walk view
   useEffect(() => {
     const offs = [
       on(EV.toast, (d) => d?.text && toast(String(d.text), d.tone ?? "info")),
       on(EV.refresh, () => kick.current()),
+      on("game-arrival-done", () => { window.clearTimeout(arriveT.current); setArriving(false); }),
+      on("game-clue", (d) => { if (d?.id && gameRef.current?.status === "playing") openClueRef.current(String(d.id)); }),
       on(EV.edge, () => toast("The sea brings you back to the jetty.", "info")),
       on(EV.finaleDone, () => { window.clearTimeout(finaleT.current); setFinale((f) => (f === "running" ? "done" : f)); }),
       on(EV.projector, async () => {
@@ -248,6 +363,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     openHood: (tab = "town") => { setHood(tab); history.replaceState(null, "", `#${tab}`); },
     closeHood: () => { setHood(null); history.replaceState(null, "", location.pathname + location.search); },
     toasts, toast, dismissToast, moment, dismissMoment: () => setMoment(null), finale, act, openPause, closePause, clock, tick, busy,
-  }), [game, starting, content, status, menu, hood, toasts, toast, dismissToast, moment, finale, act, openPause, closePause, clock, tick, busy]);
+    access, accessInfo, recheck: () => kick.current(), name: (game as J | null)?.name || playerNameFallback(), overlay, setOverlay, clueCard, openClue, seenClues, arriving, resetCard, warned, guide,
+  }), [access, accessInfo, overlay, setOverlay, clueCard, openClue, seenClues, arriving, resetCard, warned, guide, game, starting, content, status, menu, hood, toasts, toast, dismissToast, moment, finale, act, openPause, closePause, clock, tick, busy]);
   return <C.Provider value={v}>{children}</C.Provider>;
 }

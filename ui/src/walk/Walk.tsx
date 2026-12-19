@@ -35,7 +35,9 @@ import { WalkChat } from "./Chat";
 import { useTalk } from "./talk/useTalk";
 import { Overheard } from "./talk/Overheard";
 import { sunU } from "./island/windfx";
-import { PROJECTOR, SPAWN, SPOTS3, clearAlong, standY, edgeFog, layoutPlace, onLand, pastEdge, resolve, route, zoneOf } from "./world";
+import { clueNearest, surfaceAt } from "./island/clues";
+import { SPEC_BY_KEY } from "./island/layout";
+import { PROJECTOR, SPAWN, DOORS, SPOTS3, clearAlong, standY, edgeFog, layoutPlace, onLand, pastEdge, resolve, route, zoneOf } from "./world";
 import type { Spot } from "./world";
 
 /* ---------- shared mutable state (read by HUD at 4 Hz, written per frame) ---------- */
@@ -51,13 +53,21 @@ const S = {
   fps: 60,
   run: 0,
   talk: { id: null as string | null, until: 0 },
+  focus: null as null | { x: number; z: number; t0: number; ms: number },
 };
 (window as unknown as { __walk: unknown; __G: unknown }).__walk = S;
+{
+  const w = window as unknown as Record<string, unknown>;
+  w.__focusOn = (x: number, z: number, ms = 2800) => { S.focus = { x, z, t0: performance.now(), ms }; };
+  w.__teleport = (x: number, z: number, yaw?: number) => { const p = S.player; p.x = x; p.z = z; p.vx = 0; p.vz = 0; if (yaw != null) { p.yaw = yaw; S.cam.yaw = yaw + Math.PI; } S.cam.pitch = 0.22; S.snap = true; S.run = 0; };
+  const m = DOORS.gym, ms = SPEC_BY_KEY.motel;   // the Motel door, looking out
+  w.__SPAWN = { x: m.x, z: m.z, yaw: ms ? ms.ry : SPAWN.yaw };
+}
 (window as unknown as { __G: unknown }).__G = { G, emit };   // debug hook: write G, then emit("game-state")
 /** side cases (the old mysteries) come back in Medium; the code paths stay, switched off */
 const SIDE_CASES = false;
 /** the loop clock (06:00-24:00) onto the sun clock: dusk about 20:30, dark by 21:30, lamps on */
-function sunHourOf(h: number): number { return h <= 20.5 ? 5.6 + ((h - 6) * (19.4 - 5.6)) / 14.5 : 19.4 + ((h - 20.5) * (22.5 - 19.4)) / 3.5; }
+function sunHourOf(h: number): number { return 9.0 + ((Math.min(h, 18.5) - 6) * (17.3 - 9.0)) / 12; }   // game day 06:00-18:00 -> a bright morning to a warm late afternoon; never night
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
 
 function daylight(hour: number): number { return sunAt(hour).day; }
@@ -141,6 +151,7 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
   const camDist = useRef(10);
   const boostRef = useRef(0);
   const wasTalk = useRef(false);
+  const stepAcc = useRef(0);
   const animSp = useRef(0), gap = useRef(0);   // animation speed from the real displacement; seconds since a movement key was last down
   useEffect(() => {
     const el = gl.domElement;
@@ -182,13 +193,15 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
     }
     const any = fwd !== 0 || sd !== 0;
     if (any) { S.run += dt; gap.current = 0; } else { gap.current += dt; if (gap.current > 0.25) S.run = 0; }   // walk, then run after ~1 s and keep running while a key is held (switching keys does not reset it)
-    const speed = any ? (S.run > 0.9 ? 4.6 : 2.0) : 0;
+    const speed = any ? (S.run > 0.9 ? 7.4 : 2.6) : 0;
     const sy = Math.sin(c.yaw), cy = Math.cos(c.yaw);
     let dx = -sy * fwd + cy * sd, dz = -cy * fwd - sy * sd;
     const len = Math.hypot(dx, dz) || 1; dx /= len; dz /= len;
     const ease = 1 - Math.exp(-dt * (any ? 8 : 11));
     p.vx += (dx * speed - p.vx) * ease; p.vz += (dz * speed - p.vz) * ease;
     if (!any && Math.hypot(p.vx, p.vz) < 0.08) { p.vx = 0; p.vz = 0; }
+    const ctl = finaleState.active && finaleState.ctl;
+    if (ctl) { p.vx = 0; p.vz = 0; }
     const sp = Math.hypot(p.vx, p.vz), ox = p.x, oz = p.z;
     if (sp > 0) {
       const total = sp * dt, n = Math.max(1, Math.ceil(total / 0.3));
@@ -198,15 +211,17 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
       }
     }
     const real = dt > 0 ? Math.hypot(p.x - ox, p.z - oz) / dt : sp;   // blocked by a wall or the shore: the legs slow down instead of running on the spot
-    animSp.current += (Math.min(sp, real * 1.15 + 0.05) - animSp.current) * (1 - Math.exp(-dt * 14));
-    if (sp > 0.3) p.yaw += angDiff(p.yaw, Math.atan2(p.vx, p.vz)) * (1 - Math.exp(-dt * 12));
+    animSp.current += ((ctl ? finaleState.speed : Math.min(sp, real * 1.15 + 0.05)) - animSp.current) * (1 - Math.exp(-dt * 14));
+    // footfalls: one step every ~1.3 m walking, ~2.4 m running
+    { const mv = Math.hypot(p.x - ox, p.z - oz); if (mv < 3 && (animSp.current > 0.3 || ctl)) { stepAcc.current += mv; const stride = animSp.current > 3.1 ? 2.4 : 1.3; if (stepAcc.current >= stride) { stepAcc.current = 0; emit("game-step", { surface: surfaceAt(p.x, p.z), run: animSp.current > 3.1 }); } } else if (animSp.current <= 0.3) stepAcc.current = 0.9; }
+    if (sp > 0.3 && !ctl) p.yaw += angDiff(p.yaw, Math.atan2(p.vx, p.vz)) * (1 - Math.exp(-dt * 12));
     p.sp = sp; p.moving = sp > 0.3;
     { const tk = S.talk.id != null && S.talk.until > Date.now(); if (tk && !wasTalk.current) anim.current.greet = performance.now(); wasTalk.current = tk; }   // the traveller waves when a chat starts
     anim.current.speed = animSp.current < 0.12 ? 0 : animSp.current; anim.current.paused = S.paused;
     if (!S.edge && pastEdge(p.x, p.z)) { S.edge = 1; onEdge(); }
-    if (g.current) { const u = g.current.userData, ty = finaleState.active ? 0 : standY(p.x, p.z); u.y = u.y === undefined ? ty : u.y + (ty - u.y) * (1 - Math.exp(-dt * 30)); g.current.position.set(p.x, u.y, p.z); g.current.rotation.y = p.yaw; }
+    if (g.current) { const u = g.current.userData, ty = finaleState.active ? (finaleState.y ?? 0) : standY(p.x, p.z); u.y = u.y === undefined ? ty : u.y + (ty - u.y) * (1 - Math.exp(-dt * 30)); g.current.position.set(p.x, u.y, p.z); g.current.rotation.y = p.yaw; }
     // the camera follows behind the walking direction: while walking away from it, and gently after the keys are released
-    if (!paused && now - c.orbitAt > 900) {
+    if (!paused && !ctl && now - c.orbitAt > 900) {
       if (fwd > 0 && sp > 0.5) c.yaw += angDiff(c.yaw, p.yaw + Math.PI) * (1 - Math.exp(-dt * 0.9));
       else if (!any && now - c.orbitAt > 900) c.yaw += angDiff(c.yaw, p.yaw + Math.PI) * (1 - Math.exp(-dt * 0.7));
       if (!k.has("KeyW") && !k.has("KeyS")) c.pitch += (0.22 - c.pitch) * (1 - Math.exp(-dt * 0.9));
@@ -232,8 +247,17 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
     // over the shoulder: camera and view point shift to the right, and the view looks a little ahead, so the traveller sits left of centre
     const rxv = Math.cos(c.yaw), rzv = -Math.sin(c.yaw), fxv = -Math.sin(c.yaw), fzv = -Math.cos(c.yaw);
     want.x += rxv * 0.55; want.z += rzv * 0.55;
-    camera.position.lerp(want, 1 - Math.exp(-dt * 12));
-    camera.lookAt(tgt.x + rxv * 1.0 + fxv * 2.2, tgt.y - 0.15, tgt.z + rzv * 1.0 + fzv * 2.2);
+    const look = new THREE.Vector3(tgt.x + rxv * 1.0 + fxv * 2.2, tgt.y - 0.15, tgt.z + rzv * 1.0 + fzv * 2.2);
+    const fc = finaleState.active ? finaleState.camera : null;
+    if (fc) { camera.position.set(fc.px, fc.py, fc.pz); camera.lookAt(fc.tx, fc.ty, fc.tz); onFrame(); return; }   // a cutscene shot
+    const fo = S.focus;
+    if (fo) {   // "Show me": pan to a point and back
+      const el = performance.now() - fo.t0, k0 = Math.min(1, el / 700, (fo.ms - el) / 700);
+      if (el > fo.ms) S.focus = null;
+      else { const f = Math.max(0, k0), e = f * f * (3 - 2 * f), cp = Math.cos(0.5); want.lerp(new THREE.Vector3(fo.x + Math.sin(c.yaw) * cp * 11, 1.5 + Math.sin(0.5) * 11, fo.z + Math.cos(c.yaw) * cp * 11), e); look.lerp(new THREE.Vector3(fo.x, 1.5, fo.z), e); }
+    }
+    camera.position.lerp(want, 1 - Math.exp(-dt * (S.focus ? 5 : 12)));
+    camera.lookAt(look);
     onFrame();
   });
   return (
@@ -407,7 +431,7 @@ export default function Walk() {
 function WalkInner() {
   const { world, npcs, overview, events, seenAt, now, kpi, reqs, routerConfig } = useStore();
   const [, setTick] = useState(0);
-  const [ui, setUi] = useState<{ near: J[]; tags: Set<string>; focus: string | null; bubbles: Map<string, string>; proj: boolean }>({ near: [], tags: new Set(), focus: null, bubbles: new Map(), proj: false });
+  const [ui, setUi] = useState<{ near: J[]; tags: Set<string>; focus: string | null; bubbles: Map<string, string>; proj: boolean; clue: { id: string; title: string } | null }>({ near: [], tags: new Set(), focus: null, bubbles: new Map(), proj: false, clue: null });
   const [chatId, setChatId] = useState<string | null>(null);
   const [talkBubble, setTalkBubble] = useState<{ id: string; text: string } | null>(null);
   const [fade, setFade] = useState(0);
@@ -542,8 +566,10 @@ function WalkInner() {
     for (const [id, g] of Object.entries(greet)) if (nowMs - g.at < 10000 && nearIds.has(id)) bubbles.set(id, clip(g.text, 110));
     if (talkBubble) bubbles.set(talkBubble.id, clip(talkBubble.text, 160));
     const proj = G.status === "playing" && !S.paused && Math.hypot(p.x - PROJECTOR.useX, p.z - PROJECTOR.useZ) < PROJECTOR.reach;
-    setUi({ near, tags, focus, bubbles, proj });
-  }, [active, events, seenAt, greet, talkBubble]);
+    const cl = G.status === "playing" && !S.paused && !finaleState.active ? clueNearest(p.x, p.z) : null;
+    const clue = cl && !proj && !chatId && cl.d < (talkable[0]?.d ?? 99) ? { id: cl.id, title: cl.title } : null;
+    setUi({ near, tags, focus, bubbles, proj, clue });
+  }, [active, events, seenAt, greet, talkBubble, chatId]);
   useEffect(() => { const t = setInterval(recompute, 250); return () => clearInterval(t); }, [recompute]);
 
   // the target person's current thought or action, as one small line
@@ -614,7 +640,11 @@ function WalkInner() {
       e.preventDefault(); e.stopPropagation();
       const ks = keyState.current;
       if (e.repeat) return;
-      if (S.paused || G.status !== "playing" || S.edge) return;
+      if (S.paused || G.status !== "playing" || S.edge || finaleState.active) return;
+      if (e.code === "KeyE" || e.code === "Space") {   // a clue board closer than the nearest person wins
+        const c = clueNearest(S.player.x, S.player.z);
+        if (c && !ks.chatId) { let dn = 1e9; for (const n of ks.talkable) { const q = S.npc.get(n.id); if (q) dn = Math.min(dn, Math.hypot(q.x - S.player.x, q.z - S.player.z)); } if (c.d < dn && !(ks.proj)) { emit("game-clue", { id: c.id }); return; } }
+      }
       if (e.code === "Space") {
         if (ks.proj && !ks.chatId) { emit(EV.projector); return; }   // near the projector Space uses it instead of talking
         const t = ks.chatId ?? ks.focus ?? ks.talkable[0]?.id;
@@ -779,7 +809,8 @@ function WalkInner() {
       {dbg.get("debug") && <div className="g-debug">{q} quality · {S.fps} fps</div>}
 
       {ui.proj && !chatId && G.status === "playing" && <Prompt keys={["E"]}>Start the boat <small>({G.game?.keys_earned ?? 0}/5 keys)</small></Prompt>}
-      {focusN && !chatId && !ui.proj && G.status === "playing" && (
+      {ui.clue && !chatId && G.status === "playing" && !finaleState.active && <Prompt keys={["E"]}>Read <b>{ui.clue.title}</b></Prompt>}
+      {focusN && !chatId && !ui.proj && !ui.clue && G.status === "playing" && (
         <Prompt keys={["Space"]}>Talk to <b>{first(focusN.name)}</b><small>{focusN.role}</small>{talkable.length > 1 && <small>· <Kbd>E</Kbd> next person</small>}</Prompt>
       )}
       {toast && <div className="w3-toast" role="status">{toast}</div>}

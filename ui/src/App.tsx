@@ -8,10 +8,15 @@ import { Npcs } from "./views/Npcs";
 import { NpcPanel } from "./views/Person";
 import { GameProvider, useGame } from "./game/state";
 import { HowTo, Intro, PauseMenu, Title, Won } from "./game/screens";
-import { Hud, Toasts } from "./game/Hud";
+import { Hud, MapOverlay, Toasts } from "./game/Hud";
+import { ClueCard } from "./game/clues";
+import { Onboarding } from "./game/Onboarding";
+import { installAudio } from "./game/audio";
 import { Btn, Tabs } from "./game/ui/kit";
 import { useCopy } from "./game/copy";
+import { useMenuNav } from "./game/nav";
 
+installAudio();
 const Walk = lazy(() => import("./walk/Walk"));
 const Machine = lazy(() => import("./views/Machine").then((m) => ({ default: m.Machine })));
 const Routing = lazy(() => import("./views/Routing").then((m) => ({ default: m.Routing })));
@@ -83,6 +88,7 @@ function Hood() {
   const view = HOOD_VIEWS.some(([v]) => v === hood) ? (hood as string) : "town";
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { const prev = document.activeElement as HTMLElement | null; ref.current?.focus(); return () => prev?.focus?.(); }, []);
+  useMenuNav(ref, closeHood);
   return (
     <div className="hood g-root app-hood" role="dialog" aria-modal="true" aria-label="Behind the scenes" ref={ref} tabIndex={-1}>
       <div className="g-hood-top">
@@ -111,8 +117,9 @@ function Hood() {
 }
 
 function Shell() {
-  const { status, menu, setMenu, hood, finale, openHood } = useGame();
+  const { status, menu, setMenu, hood, finale, openHood, access } = useGame();
   const playing = status === "playing" || status === "paused";
+  if (access === "need") return <Onboarding />;
   return (
     <div className="stage">
       <Suspense fallback={<div className="page note">Loading the island</div>}><Walk /></Suspense>
@@ -122,6 +129,8 @@ function Shell() {
       {status === "won" && finale !== "running" && <Won />}
       {menu !== null && playing && <PauseMenu onBehind={() => openHood()} />}
       {menu === "howto" && status === "title" && <HowTo onBack={() => setMenu(null)} />}
+      {playing && <MapOverlay />}
+      {playing && <ClueCard />}
       {hood !== null && <Hood />}
       <Toasts />
     </div>

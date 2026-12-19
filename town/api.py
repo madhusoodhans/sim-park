@@ -358,9 +358,17 @@ def start_routes(e):
         except ValueError:
             return {}
 
+    def GJ(o):
+        """A game view (or action result) plus the busy metric."""
+        if isinstance(o, dict) and "status" in o:
+            o = {**o, "load": e.load()}
+        elif isinstance(o, dict) and isinstance(o.get("game"), dict):
+            o = {**o, "game": {**o["game"], "load": e.load()}}
+        return J(o)
+
     @routes.get("/api/game")
     async def game_get(r):
-        return J(game.body(w, pid_of(r)))
+        return GJ(game.body(w, pid_of(r)))
 
     @routes.get("/api/game/content")
     async def game_content(r):
@@ -369,12 +377,33 @@ def start_routes(e):
     @routes.post("/api/game/new")
     async def game_new(r):
         b = await jbody(r)
-        return J(game.new(w, pid_of(r), b.get("difficulty", "easy"), b.get("loop_seconds")))
+        return GJ(game.new(w, pid_of(r), b.get("difficulty", "easy"), b.get("loop_seconds"), b.get("name")))
+
+    @routes.post("/api/game/clue")
+    async def game_clue(r):
+        b = await jbody(r)
+        return GJ(game.clue_seen(w, pid_of(r), str(b.get("id", ""))))
+
+    @routes.post("/api/game/tutorial")
+    async def game_tutorial(r):
+        b = await jbody(r)
+        return GJ(game.set_tutorial(w, pid_of(r), b.get("step"), b.get("done")))
+
+    @routes.post("/api/access/record")
+    async def access_record(r):
+        """Called by the UI server after a valid access form: keep name + email for this player."""
+        b = await jbody(r)
+        nm = game.record_access(w, pid_of(r), b.get("name"), str(b.get("email", ""))[:120])
+        return J({"ok": bool(nm), "name": nm})
+
+    @routes.get("/api/access/me")
+    async def access_me(r):
+        return J({"name": game.name_for(w, pid_of(r))})
 
     for _name, _fn in (("start", game.start), ("pause", game.pause), ("resume", game.resume), ("restart_loop", game.restart_loop),
                        ("quit", game.quit_), ("boat", game.boat), ("projector", game.boat)):
         async def _h(r, _fn=_fn):
-            return J(_fn(w, pid_of(r)))
+            return GJ(_fn(w, pid_of(r)))
         routes.post(f"/api/game/{_name}")(_h)
 
     @routes.post("/api/director/event")

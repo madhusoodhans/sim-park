@@ -23,7 +23,9 @@ export function specFor(id: string, role: string, kind: Kind): Spec | null {
   const p = kind === "player" ? CAST.people["traveller-you"] : kind === "director" ? CAST.people.director : CAST.people[id];
   const h = hash(id), r = role.toLowerCase();
   let s: Spec;
-  if (p) {
+  if (id === "old-pete" && !p) {   // the fisherman who brings the player to the island (arrival cutscene)
+    s = { avatar: "Male_Adult_09", g: "m", h: 1.7, cloth: { col: "#c9972a" }, hair: "#d6d6da", acc: ["cap:#2f3f5a"], hue: true };
+  } else if (p) {
     const g = p.avatar.includes("Female") ? "f" : "m";
     s = { avatar: p.avatar, g, h: p.h ?? (g === "m" ? 1.77 + (h % 7) / 100 : 1.64 + (h % 7) / 100), cloth: p.cloth, hair: p.hair, acc: p.acc ?? [], hue: !!p.cloth };
   } else {   // visitors and anyone not cast: a day-tripper from the pool, tinted by the id

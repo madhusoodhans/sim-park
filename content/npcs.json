@@ -404,7 +404,7 @@
   "job": "Owner and night manager of the Motel",
   "home": "homes",
   "work": "gym",
-  "persona": "Fifty-two, broad, whistle round his neck from his coaching days. Runs the Motel and its old pool. Honest to a fault, bad at asking for money. Cathy owes him $180 for her staff's passes, and the pool's main pump is failing. Hands every stranded traveller a key to room 6 and wonders why the days feel the same.",
+  "persona": "Fifty-two, broad, whistle round his neck from his coaching days. Runs the Motel and its old pool. Honest to a fault, bad at asking for money. Cathy owes him $180 for her staff's passes, and the pool's main pump is failing. Hands every stranded traveller a key to room 6 and wonders why every morning feels the same.",
   "speech_style": "slow, warm, mutters about pump pressure",
   "goals": [
    "get the pool pump repaired before summer swim lessons",
@@ -2381,7 +2381,7 @@
   "job": "Patient at the Hospital, retired ferry pilot and storyteller",
   "home": "hospital",
   "work": "hospital",
-  "persona": "Seventy, one cloudy eye, pipe he no longer lights, grand voice. A patient at the Hospital for a month, jumpy since the loop began. Was a deckhand on the last ferry on 14 June 1987 and has never forgotten that night. His tall tales mostly turn out to be true, and loud bells or the word midnight make him anxious.",
+  "persona": "Seventy, one cloudy eye, pipe he no longer lights, grand voice. A patient at the Hospital who spends the day on the garden bench outside it, jumpy since the loop began, and who loves a cup of tea. Was a deckhand on the last ferry on 14 June 1987 and has never forgotten that night. His tall tales mostly turn out to be true, and loud bells or the word midnight make him anxious.",
   "speech_style": "grandiose, rambling, 'when I flew the polar route'; softer and clear when he is calm",
   "goals": [
    "stay calm and rest",

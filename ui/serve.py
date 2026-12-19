@@ -1,5 +1,5 @@
 """Serves web/ on 127.0.0.1:8690 and proxies /t/* -> telemetry :8694, /w/* -> town engine :8691 (SSE streamed)."""
-import asyncio, hashlib, hmac, html as _html, json, os, secrets, time
+import asyncio, re, hashlib, hmac, html as _html, json, os, secrets, time
 from urllib.parse import quote
 import aiohttp
 from aiohttp import web
@@ -11,6 +11,9 @@ KEY = open(os.path.join(ROOT, ".access-key")).read().strip()
 COOKIE = "escape_session"
 TOKEN = hmac.new(KEY.encode(), b"escape-ui-session-v1", hashlib.sha256).hexdigest()
 VISITS = os.path.join(os.path.dirname(ROOT), "data", "visits.jsonl")  # internal only: not under web/, never served
+ACCESS_JSON = os.path.join(os.path.dirname(ROOT), "content", "access.json")
+EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$")
+NAME_RE = re.compile(r"[^\W\d_](?:[^\W\d_]|[ -]){1,9}")
 SEEN: dict = {}  # visitor id -> last logged page view
 
 
@@ -134,7 +137,7 @@ async def login(req):
     nxt = safe_next(form.get("next"))
     if throttled(ip):
         return login_page(nxt, "Too many attempts. Try again in a few minutes.", 429)
-    if not hmac.compare_digest(str(form.get("key", "")).strip().encode(), KEY.encode()):
+    if not key_ok(form.get("key", "")):
         FAILS.setdefault(ip, []).append(time.time())
         log_visit(req, "login_failed")
         return login_page(nxt, "That key is not right.", 401)
@@ -144,9 +147,76 @@ async def login(req):
     raise resp
 
 
+def valid_keys():
+    """The owner key plus any extra keys listed in content/access.json (re-read on each attempt, so keys can be added live)."""
+    ks = [KEY]
+    try:
+        ks += [str(k).strip() for k in json.load(open(ACCESS_JSON)).get("keys", []) if str(k).strip()]
+    except (OSError, ValueError):
+        pass
+    return ks
+
+
+def key_ok(k):
+    k = (k or "").strip().encode()
+    ok = False
+    for v in valid_keys():
+        ok |= hmac.compare_digest(k, v.encode())
+    return ok
+
+
+async def access(req):
+    """GET: is this browser through the gate (and its name). POST {name,email,key}: validate all three, set the cookie, keep name + email."""
+    sess: aiohttp.ClientSession = req.app["sess"]
+    vid = req.cookies.get("escape_vid") or secrets.token_hex(6)
+    if req.method == "GET":
+        ok = hmac.compare_digest(req.cookies.get(COOKIE, "").encode(), TOKEN.encode())
+        name = ""
+        if ok:
+            try:
+                async with sess.get(UP["w"] + "/api/access/me", headers={"X-Player": vid}) as r:
+                    name = (await r.json()).get("name", "")
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+                pass
+        return web.json_response({"ok": ok, "name": name})
+    try:
+        b = await req.json()
+    except ValueError:
+        b = {}
+    name = re.sub(r"\s+", " ", str(b.get("name", "")).strip())
+    email = str(b.get("email", "")).strip()
+    key = str(b.get("key", ""))
+    if not (2 <= len(name) <= 10 and NAME_RE.fullmatch(name)):
+        return web.json_response({"ok": False, "field": "name", "reason": "Use 2 to 10 letters, spaces or -."}, status=400)
+    if email and (len(email) > 120 or not EMAIL_RE.match(email)):
+        return web.json_response({"ok": False, "field": "email", "reason": "That email does not look right (or leave it blank)."}, status=400)
+    ip = client_ip(req)
+    if throttled(ip):
+        return web.json_response({"ok": False, "field": "key", "reason": "Too many attempts. Try again in a few minutes."}, status=429)
+    if not key_ok(key):
+        FAILS.setdefault(ip, []).append(time.time())
+        log_visit(req, "login_failed")
+        return web.json_response({"ok": False, "field": "key", "reason": "That key is not valid."}, status=401)
+    FAILS.pop(ip, None)
+    try:
+        async with sess.post(UP["w"] + "/api/access/record", json={"name": name, "email": email}, headers={"X-Player": vid}) as r:
+            await r.read()
+    except (aiohttp.ClientError, asyncio.TimeoutError):
+        return web.json_response({"ok": False, "field": "key", "reason": "The game is starting up. Try again in a moment."}, status=502)
+    resp = web.json_response({"ok": True, "name": name})
+    resp.set_cookie("escape_vid", vid, httponly=True, samesite="Lax", secure=is_https(req), max_age=365 * 86400, path="/")
+    log_visit(req, "login", vid)
+    resp.set_cookie(COOKIE, TOKEN, httponly=True, samesite="Lax", secure=is_https(req), max_age=14 * 86400, path="/")
+    return resp
+
+
 @web.middleware
 async def gate(req, handler):
     if req.path in OPEN:
+        return await handler(req)
+    if req.path == "/w/api/access":      # the access form talks to this unauthenticated
+        return await handler(req)
+    if not req.path.startswith(("/t/", "/w/")) and req.query.get("key") is None:   # the page and its assets load for everyone: the app shows the access form itself
         return await handler(req)
     if hmac.compare_digest(req.cookies.get(COOKIE, "").encode(), TOKEN.encode()):
         if req.path in ("/", "/index.html"):
@@ -157,7 +227,7 @@ async def gate(req, handler):
     qk = req.query.get("key")
     if qk is not None:  # shareable link: ?key=... sets the cookie, then drops the key from the URL
         ip = client_ip(req)
-        if not throttled(ip) and hmac.compare_digest(qk.strip().encode(), KEY.encode()):
+        if not throttled(ip) and key_ok(qk):
             q = {k: v for k, v in req.query.items() if k != "key"}
             loc = req.path + ("?" + "&".join(f"{quote(k)}={quote(v)}" for k, v in q.items()) if q else "")
             resp = web.HTTPSeeOther(loc)
@@ -187,6 +257,7 @@ def make():
     app.on_cleanup.append(on_stop)
     app.router.add_route("GET", "/login", login)
     app.router.add_route("POST", "/login", login)
+    app.router.add_route("*", "/w/api/access", access)
     app.router.add_route("*", "/{svc:[tw]}/{rest:.*}", proxy)
     app.router.add_get("/", index)
     if os.path.isdir(WEB):

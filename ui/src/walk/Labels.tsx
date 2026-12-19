@@ -2,6 +2,8 @@ import { useRef } from "react";
 import type { ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { G } from "../game/bus";
+import { playerName } from "../names";
 
 export type LabelKind = "you" | "yousay" | "conv" | "target" | "bubble" | "keeper" | "xray" | "tag" | "place";
 export interface LabelSpec { key: string; kind: LabelKind; prio: number; npc?: string; pos?: [number, number, number]; dy?: number; node: ReactNode }
@@ -14,7 +16,19 @@ export const L = {
   player: { x: -54, z: 0, yaw: Math.PI / 2 },
 };
 
-export function LabelLayer({ labels }: { labels: LabelSpec[] }) {
+/** the golden light pillar + bouncing marker over the person who holds the current key */
+function beaconSpec(): LabelSpec | null {
+  const g = G.game, keys: { status: string; holder?: string }[] = g?.keys ?? [];
+  if (G.status !== "playing" && G.status !== "paused") return null;
+  const k = keys.find((q) => q.status === "current") ?? keys.find((q) => q.status === "in_progress") ?? keys.find((q) => q.status !== "earned");
+  if (!k?.holder || (g?.keys_earned ?? 0) >= 5) return null;
+  return { key: "beacon", kind: "target", prio: 99, npc: k.holder, dy: 2.55, node: <div className="g-beacon" aria-hidden="true"><div className="g-beacon-beam" /><div className="g-beacon-pin">▼</div></div> };
+}
+
+export function LabelLayer({ labels: given }: { labels: LabelSpec[] }) {
+  const bs = beaconSpec();
+  const me = playerName();
+  const labels = [...given.map((l) => (l.kind === "you" ? { ...l, node: <div className="w3-tag you">{me}</div> } : l)), ...(bs ? [bs] : [])];
   L.specs = new Map(labels.map((l) => [l.key, l]));
   return (
     <div className="w3-lbl-layer" aria-hidden="true">

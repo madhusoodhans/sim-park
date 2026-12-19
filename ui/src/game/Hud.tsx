@@ -1,29 +1,34 @@
-/** In-game HUD: day + sun/moon dial, 5 key slots, objective with a direction arrow, minimap, one-time tips, key moment, toasts. */
+/** In-game HUD: clock + time to sunset, 5 key slots, objective with a direction arrow and "Show me", minimap (opens the big map), guided first key, tips, key moment, toasts. */
 import { useEffect, useRef, useState } from "react";
 import { Pause, X } from "lucide-react";
 import { PLACE_NAMES, placeName } from "../names";
 import type { J } from "../api";
 import { L } from "../walk/Labels";
 import { reducedMotion } from "../walk/quality";
-import { EV, on } from "./bus";
-import { anchor, boat, bounds, coast, roads } from "./island";
+import { CH, EV, on } from "./bus";
+import { anchor, boat, bounds, coast, focusOn, roads } from "./island";
 import { useCopy } from "./copy";
 import { useGame } from "./state";
-import { Btn, KeyIcon } from "./ui/kit";
+import { Btn, KeyIcon, Modal } from "./ui/kit";
+import { CLUE_BY_KEY, useClues } from "./clues";
 import "./hud.css";
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+/** the key the player should work on now: server state "current" (or in_progress), else the lowest not yet earned */
+export function currentKey(game: J | null): J | null {
+  const keys: J[] = game?.keys ?? [];
+  return keys.find((k) => k.status === "current") ?? keys.find((k) => k.status === "in_progress") ?? keys.find((k) => k.status !== "earned") ?? null;
+}
 /** which place the current objective points at */
-export function objectivePlace(game: J | null, firstTask: boolean): string | null {
+export function objectivePlace(game: J | null): string | null {
   if (!game) return null;
-  const keys: J[] = game.keys ?? [];
   if (game.objective_place) return String(game.objective_place);
   if ((game.keys_earned ?? 0) >= 5) return game.boat?.place ?? game.projector?.place ?? "theatre";
-  if (firstTask) return "cafe";
+  const ck = currentKey(game);
+  if (ck?.place) return ck.place;
   const text = fold(String(game.objective ?? ""));
-  for (const k of keys) if (k.status !== "earned" && ((k.holder_name && text.includes(fold(k.holder_name))) || (k.place_name && text.includes(fold(k.place_name))))) return k.place;
   if (/\bboat\b/.test(text)) return game.boat?.place ?? "theatre";
   const names = Object.entries(PLACE_NAMES).sort((a, b) => b[1].length - a[1].length);
   for (const [id, n] of names) if (n.length > 3 && text.includes(fold(n))) return id;
@@ -31,46 +36,46 @@ export function objectivePlace(game: J | null, firstTask: boolean): string | nul
 }
 export const noKeyYet = (game: J | null) => !!game && !(game.keys ?? []).some((k: J) => k.status === "earned" || k.status === "in_progress");
 
-/* ---------- top: day + dial, keys, pause ---------- */
-function Dial({ hour, frac }: { hour: number; frac: number }) {
-  const night = hour >= 19.5 || hour < 5.5;
+/* ---------- top: clock + time to sunset, keys, pause ---------- */
+function Dial({ frac }: { frac: number }) {
   const r = 19, c = 2 * Math.PI * r;
   return (
     <svg className="g-dial" viewBox="0 0 48 48" aria-hidden="true">
-      <circle cx="24" cy="24" r="22" fill={night ? "#10243f" : "#3aa9e0"} />
+      <circle cx="24" cy="24" r="22" fill="#3aa9e0" />
       <circle cx="24" cy="24" r={r} fill="none" stroke="rgba(0,0,0,.3)" strokeWidth="4" />
-      <circle cx="24" cy="24" r={r} fill="none" stroke={night ? "#9db6ff" : "#ffd451"} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} transform="rotate(-90 24 24)" />
-      {night
-        ? <path d="M28.5 14.5a10 10 0 1 0 5 15.5 8 8 0 0 1-5-15.5Z" fill="#fff3d4" />
-        : <g><circle cx="24" cy="24" r="6" fill="#fff3a0" />{Array.from({ length: 8 }, (_, i) => <line key={i} x1="24" y1="12.5" x2="24" y2="15" stroke="#fff3a0" strokeWidth="2.2" strokeLinecap="round" transform={`rotate(${i * 45} 24 24)`} />)}</g>}
+      <circle cx="24" cy="24" r={r} fill="none" stroke="#ffd451" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} transform="rotate(-90 24 24)" />
+      <g><circle cx="24" cy="24" r="6" fill="#fff3a0" />{Array.from({ length: 8 }, (_, i) => <line key={i} x1="24" y1="12.5" x2="24" y2="15" stroke="#fff3a0" strokeWidth="2.2" strokeLinecap="round" transform={`rotate(${i * 45} 24 24)`} />)}</g>
     </svg>
   );
 }
 
+const KSTATE: Record<string, string> = { earned: "Earned", in_progress: "You are working on it", current: "Your next key", locked: "Not yet. Finish the keys before it first." };
+
 export function TopBar() {
-  const { game, clock, openPause, status } = useGame();
+  const { game, clock, openPause, name, warned } = useGame();
   const c = clock();
-  const keys: J[] = game?.keys?.length ? game.keys : Array.from({ length: 5 }, (_, n) => ({ id: String(n), n: n + 1, name: "A key", place_name: "", status: "locked" }));
-  const low = status === "playing" && c.remaining > 0 && c.remaining < 60;
-  const frac = Math.min(1, Math.max(0, (c.hour - 6) / 18));
+  const keys: J[] = game?.keys?.length ? game.keys : Array.from({ length: 5 }, (_, n) => ({ id: String(n), n: n + 1, name: "A key", place_name: "", status: n === 0 ? "current" : "locked" }));
+  const frac = Math.min(1, Math.max(0, (c.hour - 6) / 12));
   const earned = game?.keys_earned ?? 0;
+  const soon = warned || c.hour >= 16;
   return (
     <>
-      <div className="g-hud-l g-panel" role="region" aria-label="Day and time">
-        <Dial hour={c.hour} frac={frac} />
-        <div><span className="g-label">Day {game?.day ?? 1}</span><b className={`g-clock g-display${low ? " low" : ""}`} aria-label={`Time ${c.text}`}>{c.text}</b></div>
-        {low && <span className="g-left">{mmss(c.remaining)} left</span>}
+      <div className={`g-hud-l g-panel${soon ? " soon" : ""}`} role="region" aria-label="Time of day">
+        <Dial frac={frac} />
+        <div><span className="g-label">{name}</span><b className={`g-clock g-display${soon ? " low" : ""}`} aria-label={`Time ${c.text}`}>{c.text}</b></div>
+        <span className={`g-left${soon ? " hot" : ""}`} title="Time until sunset">{mmss(c.remaining)} left</span>
       </div>
       <div className="g-hud-keys g-panel" role="list" aria-label={`Keys, ${earned} of 5 earned`}>
         {keys.map((k) => (
           <span className="g-slotw" role="listitem" key={k.id}>
             <button className={`g-slot ${k.status}`} aria-label={`Key ${k.n}: ${k.name}${k.place_name ? `, ${k.place_name}` : ""}, ${String(k.status).replace("_", " ")}`}>
-              <KeyIcon state={k.status} size="2.4rem" />
+              <KeyIcon state={k.status === "current" ? "in_progress" : k.status} size="2.4rem" />
+              <span className="g-slotn">{k.n}</span>
             </button>
             <span className="g-slottip" role="tooltip">
-              <b>{k.status === "locked" && !k.name ? `Key ${k.n}` : k.name}</b>
-              {k.place_name && <span>{k.holder_name ? `${k.holder_name}, ` : ""}{k.place_name}</span>}
-              <em>{k.status === "earned" ? "Earned" : k.status === "in_progress" ? "You are working on it" : "Not started"}</em>
+              <b>{k.status === "locked" ? `Key ${k.n}` : k.name}</b>
+              {k.status !== "locked" && k.place_name && <span>{k.holder_name ? `${k.holder_name}, ` : ""}{k.place_name}</span>}
+              <em>{KSTATE[k.status] ?? ""}</em>
             </span>
           </span>
         ))}
@@ -84,10 +89,8 @@ export function TopBar() {
 /* ---------- objective ---------- */
 export function Objective() {
   const { game } = useGame();
-  const copy = useCopy();
-  const first = noKeyYet(game) && (game?.day ?? 1) <= 1;
-  const text = first ? copy.firstTask : game?.objective;
-  const target = objectivePlace(game, first);
+  const target = objectivePlace(game);
+  const ck = currentKey(game);
   const arrow = useRef<SVGSVGElement>(null), dist = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!target) return;
@@ -97,7 +100,6 @@ export function Objective() {
       if (t - last < 100) return; last = t;
       const a = target === "boat" ? boat() : anchor(target); if (!a) return;
       const dx = a.x - L.player.x, dz = a.z - L.player.z;
-      // the traveller faces (sin yaw, cos yaw); the arrow points up when the target is straight ahead
       const ang = Math.atan2(dx, dz) - L.player.yaw;
       if (arrow.current) arrow.current.style.transform = `rotate(${(Math.atan2(Math.sin(ang), Math.cos(ang)) * 180) / Math.PI}deg)`;
       if (dist.current) { const d = Math.hypot(dx, dz); dist.current.textContent = d < 8 ? "here" : `${Math.round(d / 5) * 5} m`; }
@@ -105,32 +107,39 @@ export function Objective() {
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [target]);
+  const text = game?.objective;
   if (!text) return null;
+  const show = () => {
+    const p = ck?.holder ? L.npc.get(ck.holder) : null;
+    const a = p ?? (target === "boat" || target === "theatre" ? boat() : target ? anchor(target) : null);
+    if (a) focusOn(a.x, a.z, 2600);
+  };
   return (
     <div className="g-obj g-panel" role="status">
       <span className="g-label">Objective</span>
       <p>{text}</p>
+      <Btn size="sm" variant="ghost" onClick={show} title="Look at where to go">Show me</Btn>
       {target && <span className="g-dir" title={`Towards ${placeName(target)}`}><svg ref={arrow} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 19 20l-7-4-7 4Z" fill="#ffc938" stroke="#6b4600" strokeWidth="1.6" strokeLinejoin="round" /></svg><span ref={dist} /></span>}
     </div>
   );
 }
 
-/* ---------- minimap ---------- */
-export function Minimap() {
+/* ---------- map (minimap and the big map share this drawing) ---------- */
+function MapCanvas({ size, big, label }: { size: number; big?: boolean; label?: boolean }) {
   const { game } = useGame();
-  const first = noKeyYet(game) && (game?.day ?? 1) <= 1;
+  const clues = useClues();
   const ref = useRef<HTMLCanvasElement>(null);
-  const live = useRef({ game, target: objectivePlace(game, first) });
-  live.current = { game, target: objectivePlace(game, first) };
+  const live = useRef({ game, target: objectivePlace(game), clues });
+  live.current = { game, target: objectivePlace(game), clues };
   useEffect(() => {
     const cv = ref.current!, ctx = cv.getContext("2d")!;
-    const SZ = 208, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const SZ = size, dpr = Math.min(2, window.devicePixelRatio || 1), k = big ? SZ / 208 : 1;
     cv.width = SZ * dpr; cv.height = SZ * dpr;
     let raf = 0, last = 0;
     const draw = (t: number) => {
       raf = requestAnimationFrame(draw);
       if (t - last < 66) return; last = t;
-      const b = bounds(), sc = (SZ - 26) / (b.r * 2 * 1.04);
+      const b = bounds(), sc = (SZ - 26 * k) / (b.r * 2 * 1.04);
       const S = (x: number, z: number): [number, number] => [SZ / 2 + (x - b.cx) * sc, SZ / 2 + (z - b.cz) * sc];
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, SZ, SZ);
@@ -139,46 +148,171 @@ export function Minimap() {
       const land = coast();
       if (land.length) {
         ctx.beginPath(); land.forEach(([x, z], i) => { const [sx, sy] = S(x, z); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); }); ctx.closePath();
-        ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 9; ctx.stroke();
-        ctx.strokeStyle = "#e8d49c"; ctx.lineWidth = 5; ctx.stroke();
+        ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 9 * k; ctx.stroke();
+        ctx.strokeStyle = "#e8d49c"; ctx.lineWidth = 5 * k; ctx.stroke();
         ctx.fillStyle = "#6aa95f"; ctx.fill();
       }
       ctx.lineCap = "round"; ctx.strokeStyle = "#f6ecc8"; ctx.lineWidth = Math.max(2, 3.2 * sc * 1.2);
       for (const [x1, z1, x2, z2] of roads()) { const [a, c] = S(x1, z1), [d, e] = S(x2, z2); ctx.beginPath(); ctx.moveTo(a, c); ctx.lineTo(d, e); ctx.stroke(); }
-      const { game: g, target } = live.current;
-      const holders = new Map<string, string>(); for (const k of (g?.keys ?? []) as J[]) holders.set(k.place, k.status);
+      const { game: g, target, clues: cl } = live.current;
+      const ck = currentKey(g);
+      const holders = new Map<string, string>(); for (const kk of (g?.keys ?? []) as J[]) holders.set(kk.place, kk.status);
       const ids = [...new Set([...holders.keys(), ...(target ? [target] : [])])];
-      // places with a key
+      ctx.font = `800 ${Math.round(11 * k)}px Nunito Variable, system-ui, sans-serif`; ctx.textAlign = "center";
       for (const id of ids) {
         const a = id === "theatre" ? boat() : anchor(id); if (!a) continue;
-        const [sx, sy] = S(a.x, a.z), st = holders.get(id);
-        if (st === "earned") { ctx.fillStyle = "#52d68a"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, 5.5, 0, 7); ctx.fill(); ctx.stroke(); }
-        else if (st) { ctx.fillStyle = st === "in_progress" ? "#fff0a8" : "#ffc938"; ctx.strokeStyle = "#5a3b00"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#5a3b00"; ctx.beginPath(); ctx.arc(sx, sy, 1.9, 0, 7); ctx.fill(); }
+        const [sx, sy] = S(a.x, a.z), st = holders.get(id), R = 6 * k;
+        if (st === "earned") { ctx.fillStyle = "#52d68a"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, R * .92, 0, 7); ctx.fill(); ctx.stroke(); }
+        else if (st) { ctx.fillStyle = st === "locked" ? "#9bb0b6" : st === "in_progress" ? "#fff0a8" : "#ffc938"; ctx.strokeStyle = "#5a3b00"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, R, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#5a3b00"; ctx.beginPath(); ctx.arc(sx, sy, R * .32, 0, 7); ctx.fill(); }
       }
-      // the boat
-      { const bt = boat(), [sx, sy] = S(bt.x, bt.z); ctx.fillStyle = "#fff3d4"; ctx.strokeStyle = "#08202b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx - 7, sy - 1); ctx.lineTo(sx + 7, sy - 1); ctx.lineTo(sx + 4, sy + 5); ctx.lineTo(sx - 4, sy + 5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(sx, sy - 1); ctx.lineTo(sx, sy - 9); ctx.lineTo(sx + 5, sy - 3); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-      // the current objective: a pulsing ring and a pin
+      // clue pins: the "!" for the current key's clue
+      if (ck) {
+        const cid = CLUE_BY_KEY[ck.id], c = cl.find((x) => x.id === cid), a = c && anchor(c.place);
+        if (a) { const [sx, sy] = S(a.x + (c.offset?.[0] ?? 0), a.z + (c.offset?.[1] ?? 0)); ctx.fillStyle = "#34d6c0"; ctx.strokeStyle = "#04312b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, 6.5 * k, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#04312b"; ctx.fillText("!", sx, sy + 4 * k); }
+      }
+      { const bt = boat(), [sx, sy] = S(bt.x, bt.z); ctx.save(); ctx.translate(sx, sy); ctx.scale(k, k); ctx.fillStyle = "#fff3d4"; ctx.strokeStyle = "#08202b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-7, -1); ctx.lineTo(7, -1); ctx.lineTo(4, 5); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(0, -9); ctx.lineTo(5, -3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
       if (target) {
         const a = target === "theatre" ? boat() : anchor(target);
         if (a) {
           const [sx, sy] = S(a.x, a.z), p = reducedMotion ? 0.5 : (t / 1100) % 1;
-          ctx.strokeStyle = `rgba(255,201,56,${1 - p})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx, sy, 8 + p * 14, 0, 7); ctx.stroke();
-          ctx.strokeStyle = "#ffc938"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx, sy, 9, 0, 7); ctx.stroke();
-          ctx.fillStyle = "#ff7452"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, sy - 6); ctx.lineTo(sx + 6, sy - 19); ctx.arc(sx, sy - 22, 7, 0.4, Math.PI - 0.4, true); ctx.lineTo(sx, sy - 6); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(sx, sy - 22, 2.4, 0, 7); ctx.fill();
+          ctx.save(); ctx.translate(sx, sy); ctx.scale(k, k);
+          ctx.strokeStyle = `rgba(255,201,56,${1 - p})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 8 + p * 14, 0, 7); ctx.stroke();
+          ctx.strokeStyle = "#ffc938"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.stroke();
+          ctx.fillStyle = "#ff7452"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(6, -19); ctx.arc(0, -22, 7, 0.4, Math.PI - 0.4, true); ctx.lineTo(0, -6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, -22, 2.4, 0, 7); ctx.fill(); ctx.restore();
         }
       }
-      // you: arrow pointing the way you face
+      if (label) {
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(0,40,60,.85)"; ctx.lineWidth = 4;
+        // place each name below, above, right or left of its pin, whichever does not overlap a name already drawn
+        const placed: [number, number, number, number][] = [], hit = (r: [number, number, number, number]) => placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+        for (const id of new Set([...holders.keys(), "theatre"])) {
+          const a = id === "theatre" ? boat() : anchor(id); if (!a) continue;
+          const [sx, sy] = S(a.x, a.z), t = placeName(id), w = ctx.measureText(t).width, h = 16 * k;
+          const tries: [number, number][] = [[0, 24 * k], [0, -16 * k], [w / 2 + 14 * k, 4 * k], [-w / 2 - 14 * k, 4 * k], [0, 40 * k], [0, -32 * k]];
+          let best = tries[0];
+          for (const [ox, oy] of tries) { const r: [number, number, number, number] = [sx + ox - w / 2 - 3, sy + oy - h, sx + ox + w / 2 + 3, sy + oy + 3]; if (!hit(r) && r[0] > 4 && r[2] < SZ - 4) { best = [ox, oy]; break; } }
+          best = [Math.min(Math.max(best[0], w / 2 + 6 - sx), SZ - w / 2 - 6 - sx), best[1]];   // never past the map edge
+          placed.push([sx + best[0] - w / 2 - 3, sy + best[1] - h, sx + best[0] + w / 2 + 3, sy + best[1] + 3]);
+          ctx.strokeText(t, sx + best[0], sy + best[1]); ctx.fillText(t, sx + best[0], sy + best[1]);
+        }
+      }
       { const [sx, sy] = S(L.player.x, L.player.z), ang = Math.atan2(Math.cos(L.player.yaw), Math.sin(L.player.yaw));
-        ctx.save(); ctx.translate(sx, sy); ctx.rotate(ang); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0a3b52"; ctx.lineWidth = 2.2; ctx.lineJoin = "round";
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(ang); ctx.scale(k, k); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0a3b52"; ctx.lineWidth = 2.2; ctx.lineJoin = "round";
         ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-6, 6.5); ctx.lineTo(-3, 0); ctx.lineTo(-6, -6.5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
-      ctx.font = "800 11px Nunito Variable, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.strokeStyle = "rgba(0,40,60,.7)"; ctx.lineWidth = 3;
-      ctx.strokeText("N", SZ - 14, 17); ctx.fillText("N", SZ - 14, 17);
+      ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.strokeStyle = "rgba(0,40,60,.7)"; ctx.lineWidth = 3;
+      ctx.strokeText("N", SZ - 14 * k, 17 * k); ctx.fillText("N", SZ - 14 * k, 17 * k);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, []);
-  return <canvas ref={ref} className="g-minimap" role="img" aria-label="Map of the island. The white arrow is you, the gold ring is where to go next." />;
+  }, [size, big, label]);
+  return <canvas ref={ref} style={{ width: size, height: size }} role="img" aria-label="Map of the island. The white arrow is you, the gold ring is where to go next, the teal ! is the clue to look for." />;
+}
+
+export function Minimap() {
+  const { setOverlay } = useGame();
+  return (
+    <button className="g-minimap" onClick={() => setOverlay("map")} aria-label="Open the big map (M)" title="Open the map (M)">
+      <MapCanvas size={208} />
+      <span className="g-mm-hint"><kbd className="g-kbd">M</kbd> map</span>
+    </button>
+  );
+}
+
+export function MapOverlay() {
+  const { overlay, setOverlay } = useGame();
+  const [sz, setSz] = useState(() => Math.floor(Math.min(innerWidth * 0.8, innerHeight * 0.8 - 90)));
+  useEffect(() => { const h = () => setSz(Math.floor(Math.min(innerWidth * 0.8, innerHeight * 0.8 - 90))); addEventListener("resize", h); return () => removeEventListener("resize", h); }, []);
+  if (overlay !== "map") return null;
+  return (
+    <Modal label="Map" title="Island map" className="g-bigmap" onClose={() => setOverlay(null)} wide>
+      <div className="g-bigmap-in">
+        <MapCanvas size={sz} big label />
+        <ul className="g-legend-list">
+          <li><i className="y" />Key holder</li><li><i className="g" />Key earned</li><li><i className="t">!</i>Clue to find</li><li><i className="w" />You</li>
+        </ul>
+      </div>
+      <div className="g-actions"><Btn onClick={() => setOverlay(null)}>Close (M)</Btn></div>
+    </Modal>
+  );
+}
+
+/* ---------- guided first key ---------- */
+export function Guide() {
+  const { game, guide, seenClues, clock } = useGame();
+  const [, tick] = useState(0);
+  const ck = currentKey(game);
+  const start = useRef<{ x: number; z: number; earned: number } | null>(null);
+  const [done, setDone] = useState(false);
+  const earned = game?.keys_earned ?? 0;
+  useEffect(() => { if (guide.on && !start.current) { start.current = { x: L.player.x, z: L.player.z, earned }; setDone(false); } if (!guide.on) start.current = null; }, [guide.on, earned]);
+  const stepRef = useRef(guide.step); stepRef.current = guide.step;
+  useEffect(() => {
+    if (!guide.on) return;
+    const id = window.setInterval(() => {
+      const s0 = start.current; if (!s0 || !ck) return;
+      let n = stepRef.current;
+      const holder = ck.holder as string, p = L.npc.get(holder);
+      const moved = Math.hypot(L.player.x - s0.x, L.player.z - s0.z) > 4;
+      const near = !!p && Math.hypot(L.player.x - p.x, L.player.z - p.z) < 9;
+      if (n === 0 && moved) n = 1;
+      if (n <= 1 && near) n = 2;
+      if (n <= 2 && CH.npc === holder) n = 3;
+      if (n <= 3 && (CH.said.get(holder) ?? 0) >= 1) n = 4;
+      if (n <= 4 && seenClues.includes(CLUE_BY_KEY[ck.id] ?? "")) n = 5;
+      if (n !== stepRef.current) guide.setStep(n);
+      tick((x) => x + 1);
+    }, 300);
+    return () => window.clearInterval(id);
+  }, [guide, ck, seenClues]);
+  // key earned while the guide runs: show the closing card, then finish
+  const finished = guide.on && start.current && earned > start.current.earned;
+  useEffect(() => { if (!finished) return; setDone(true); const t = window.setTimeout(() => guide.skip(), 8000); return () => window.clearTimeout(t); }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
+  void clock;
+  if (!guide.on || !ck) return null;
+  const nextK = ((game?.keys ?? []) as J[]).find((k) => k.status !== "earned");
+  const holder = String(ck.holder_name ?? "the holder").split(" ")[0], place = ck.place_name ?? "";
+  const steps: [string, string][] = [
+    ["This is you", "Walk with W A S D or the arrow keys. Keep a key held to break into a run."],
+    [`${holder} at the ${place} holds Key ${ck.n}`, "Follow the arrow and the golden light over their head."],
+    [`Talk to ${holder}`, "Stand close and press Space, or click on them."],
+    ["Ask a question", "Tap one of the suggested questions, or type your own and press Enter."],
+    ["Find the clue", `${holder} mentioned something to look for. Find the glowing ! at the ${place}, stand next to it and press Space.`],
+    [`Tell ${holder} what you found`, "Go back, talk to them, and say what the clue told you."],
+  ];
+  const s = Math.min(5, guide.step);
+  const [h, b] = done ? [`Key ${earned} earned!`, nextK ? `Next is Key ${nextK.n}: ${String(nextK.holder_name ?? "").split(" ")[0]} at the ${nextK.place_name}. You can do this one on your own.` : "That is all five keys."] : steps[s];
+  const holderPos = ck.holder ? L.npc.get(ck.holder) : null;
+  return (
+    <div className="g-guide g-panel" role="region" aria-label="Guided first key">
+      <span className="g-label">{done ? "Well done" : `Guide ${s + 1} of ${steps.length}`}</span>
+      <h3 className="g-display">{h}</h3>
+      <p>{b}</p>
+      <div className="g-actions">
+        {!done && s >= 1 && <Btn size="sm" onClick={() => { const a = holderPos ?? (ck.place ? anchor(ck.place) : null); if (a) focusOn(a.x, a.z, 2600); }}>Show me</Btn>}
+        <Btn size="sm" variant="ghost" onClick={guide.skip}>{done ? "Close" : "Skip guide"}</Btn>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- sunset / day reset cards ---------- */
+export function ResetCard() {
+  const { resetCard } = useGame();
+  if (!resetCard) return null;
+  return (
+    <div className="g-reset" role="status" aria-live="assertive">
+      <div className="g-reset-card">
+        <h2 className="g-display">The sun sets…</h2>
+        <p>You wake at the Motel. The day starts again. Keys you have earned are still yours.</p>
+      </div>
+    </div>
+  );
+}
+export function BusyBanner() {
+  const { game } = useGame();
+  if (!game?.load?.busy) return null;
+  return <div className="g-busy" role="status">Lots of players right now. Replies may take a little longer.</div>;
 }
 
 /* ---------- one-time tips ---------- */
@@ -217,7 +351,6 @@ export function Tips() {
     if (earned >= 5 && p.earned < 5) showRef.current("all_keys");
     else if (prog > p.prog) showRef.current("key_started");
   }, [game, status]);
-  useEffect(() => { if (status === "playing" && clock().hour >= 21) showRef.current("night"); });
   if (!tip) return null;
   return (
     <div className="g-tip g-panel" role="status">
@@ -264,13 +397,19 @@ export function Toasts() {
 }
 
 export function Hud() {
+  const { arriving } = useGame();
   return (
-    <div className="g-root g-hud">
-      <TopBar />
-      <Objective />
-      <Minimap />
-      <Tips />
-      <KeyMoment />
-    </div>
+    <>
+      <div className="g-root g-hud" hidden={arriving}>
+        <TopBar />
+        <Objective />
+        <Minimap />
+        <Guide />
+        <Tips />
+        <KeyMoment />
+      </div>
+      <BusyBanner />
+      <ResetCard />
+    </>
   );
 }

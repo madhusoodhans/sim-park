@@ -256,3 +256,9 @@ export function boatGroup(o: BoatOpt): THREE.Group {
   if (moor.children.length) g.add(moor);
   return g;
 }
+
+/** the height of the deck (local y of the boat group) at local z, for standing people: same formulas as boatMeshes() */
+export function boatDeckY(o: { len: number; beam: number }, z: number): number {
+  const ks = o.beam / 2.5, k = 0.55 + 0.45 * ks, t = Math.max(0, Math.min(1, (z + o.len / 2) / o.len));
+  return k * (0.95 - 0.06 * Math.sin(Math.PI * Math.min(1, t * 0.9)) + 0.38 * Math.pow(t, 2.6)) - 0.28 * k + 0.025;
+}

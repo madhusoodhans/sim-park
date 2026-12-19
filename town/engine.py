@@ -22,6 +22,14 @@ from .guard import GUARD_Q, guard_verdict   # guard questions + verdict rule liv
 ROTATE_TOKENS = int(os.environ.get("TOWN_ROTATE_TOKENS", "8000"))   # NPC session page size (prompt tokens)
 
 
+_BAD = re.compile(r'^\s*[{\[]|too many requests|rate.?limit|you have tried \d+ times|^\s*(error|api error)\b', re.I)
+
+
+def bad_reply(t):
+    """A reply that is really an upstream error (raw JSON, 'Too many requests ...') and must not be shown as speech."""
+    return bool(_BAD.search((t or "")[:200]))
+
+
 class Engine:
     def __init__(self):
         self.w = World()
@@ -54,6 +62,8 @@ class Engine:
         self.warmed = {}                     # npc id -> last warm-up time
         self.greeted = {}                    # npc id -> player arrival ts they were told about
         self.talk = talk.Talk(self)
+        self.player_lat = []                 # (ts, seconds) of recent player replies, for the busy banner
+        self.player_inflight = 0
         self.player_busy = {}                # npc id -> asyncio.Lock (one visitor turn at a time per NPC)
 
     def keep_stations(self, force=False):
@@ -377,13 +387,15 @@ class Engine:
         shop += mystery.prompt_line(self.w, npc)
         shop += game.prompt_line(self.w, player, npc)
         gc = game.clock_text(self.w, player)
-        day, hhmm = gc if gc else (c['day'], f"{int(c['hour']):02d}:{int((c['hour'] % 1) * 60):02d}")
+        hhmm = gc if gc else f"{int(c['hour']):02d}:{int((c['hour'] % 1) * 60):02d}"
+        nm = game.player_name(self.w, player)
+        if nm: shop += f" The visitor's name is {nm}; use it now and then."
         if approach:     # the NPC walks up to the visitor and speaks first (town/talk.py)
-            return (f"[Day {day}, {hhmm}] You are at {content.place_name(s['place'])}.{shop}\n{approach}\n"
+            return (f"[{hhmm}] You are at {content.place_name(s['place'])}.{shop}\n{approach}\n"
                     "Your whole reply is the one short sentence (at most 20 words) you say aloud as you reach the visitor, in character. "
                     "No narration, no thinking out loud, no quotation marks, no mention of tools or instructions. Do not use say.")
         long = game.tutorial_pending(self.w, player, npc)
-        return (f"[Day {day}, {hhmm}] You are at {content.place_name(s['place'])}.{shop}\n"
+        return (f"[{hhmm}] You are at {content.place_name(s['place'])}.{shop}\n"
                 f"A visitor (someone from outside the neighbourhood) says to you: \"{text}\"\n"
                 f"Your whole reply is the words you speak aloud to the visitor: {'three or four short sentences' if long else 'one or two short sentences'}, in character. "
                 "No narration, no thinking out loud, no quotation marks, no mention of tools, instructions or what the visitor asked. "
@@ -402,7 +414,26 @@ class Engine:
         except Exception:
             return {}
 
+    def load(self):
+        """Busy metric for the UI banner: p50 reply time of the last 2 min > 8 s, or more than 6 replies in flight."""
+        now = time.time()
+        self.player_lat = [x for x in self.player_lat if now - x[0] < 120]
+        lat = sorted(x[1] for x in self.player_lat)
+        p50 = lat[len(lat) // 2] if lat else 0.0
+        return {"busy": p50 > 8.0 or self.player_inflight > 6, "wait_s": round(p50, 1), "in_flight": self.player_inflight}
+
     async def player_turn(self, npc, text, player="local"):
+        self.player_inflight += 1
+        t_in = time.time(); ok = False
+        try:
+            async for ev in self._player_turn(npc, text, player):
+                if ev.get("type") == "done": ok = True
+                yield ev
+        finally:
+            self.player_inflight -= 1
+            if ok: self.player_lat.append((time.time(), time.time() - t_in))
+
+    async def _player_turn(self, npc, text, player="local"):
         """Async generator of events for one player line: status / blocked / token / done (see CONTRACT.md)."""
         w = self.w
         if not w.state(npc):
@@ -437,45 +468,69 @@ class Engine:
             started = game.begin_turn(w, player, npc)
             payload = {"model": npc, "stream": True, "messages": [{"role": "user", "content": self.visitor_prompt(npc, text, first, player)}]}
             reply, tools, ttft, usage, ev, think_sent = "", [], None, {}, None, False
-            clean = ReplyCleaner()
-            try:
-                async with self.sess.post(f"{VISITOR_GATEWAY}/p/{npc}/v1/chat/completions", headers={**HDR, "X-Hermes-Session-Id": sid}, json=payload) as r:
-                    if r.status != 200:
-                        raise RuntimeError(f"gateway {r.status}: {(await r.text())[:150]}")
-                    async for raw in r.content:
-                        ln = raw.decode("utf-8", "replace").strip()
-                        if ln.startswith("event:"):
-                            ev = ln[6:].strip(); continue
-                        if not ln.startswith("data:"):
-                            continue
-                        d = ln[5:].strip()
-                        if d == "[DONE]":
-                            break
-                        try: j = json.loads(d)
-                        except ValueError: continue
-                        if ev == "hermes.tool.progress":
+            nm_ = (content.npc(npc) or {}).get("name", npc)
+            fail = None
+            for attempt in (0, 1):          # an upstream 429/5xx (or a raw error body as the reply) is retried once after 2 s
+                reply, tools, ttft, usage, ev, fail = "", [], None, {}, None, None
+                clean = ReplyCleaner(); held = []; sent = False
+                try:
+                    async with self.sess.post(f"{VISITOR_GATEWAY}/p/{npc}/v1/chat/completions", headers={**HDR, "X-Hermes-Session-Id": sid}, json=payload) as r:
+                        if r.status != 200:
+                            raise RuntimeError(f"gateway {r.status}: {(await r.text())[:150]}")
+                        async for raw in r.content:
+                            ln = raw.decode("utf-8", "replace").strip()
+                            if ln.startswith("event:"):
+                                ev = ln[6:].strip(); continue
+                            if not ln.startswith("data:"):
+                                continue
+                            d = ln[5:].strip()
+                            if d == "[DONE]":
+                                break
+                            try: j = json.loads(d)
+                            except ValueError: continue
+                            if ev == "hermes.tool.progress":
+                                ev = None
+                                if j.get("status") == "running":
+                                    tn = (j.get("tool") or "").split("__")[-1]
+                                    if tn and tn != "say": tools.append(tn)
+                                    yield {"type": "status", "phase": "tool", "tool": tn}
+                                continue
                             ev = None
-                            if j.get("status") == "running":
-                                tn = (j.get("tool") or "").split("__")[-1]
-                                if tn and tn != "say": tools.append(tn)
-                                yield {"type": "status", "phase": "tool", "tool": tn}
-                            continue
-                        ev = None
-                        if j.get("usage"): usage = j["usage"]
-                        for ch in j.get("choices") or []:
-                            dl = ch.get("delta") or {}
-                            if dl.get("content"):
-                                piece = clean.feed(dl["content"])
-                                if not piece: continue
-                                if ttft is None: ttft = time.time() - t_start
-                                yield {"type": "token", "text": piece}
-            except Exception as e:
-                w.log("system", npc=npc, text=f"player turn error: {str(e)[:150]}", error=True)
-                yield {"type": "error", "error": str(e)[:150]}; return
-            piece = clean.finish()
-            if piece:
-                if ttft is None: ttft = time.time() - t_start
-                yield {"type": "token", "text": piece}
+                            if j.get("usage"): usage = j["usage"]
+                            for ch in j.get("choices") or []:
+                                dl = ch.get("delta") or {}
+                                if dl.get("content"):
+                                    piece = clean.feed(dl["content"])
+                                    if not piece: continue
+                                    if ttft is None: ttft = time.time() - t_start
+                                    if sent:
+                                        yield {"type": "token", "text": piece}
+                                    else:       # hold the first 40 chars: a raw error body must never reach the player
+                                        held.append(piece)
+                                        if len("".join(held)) >= 40:
+                                            if bad_reply("".join(held)): raise RuntimeError("upstream error body: " + "".join(held)[:100])
+                                            sent = True
+                                            for h_ in held: yield {"type": "token", "text": h_}
+                                            held = []
+                    piece = clean.finish()
+                    if piece:
+                        if ttft is None: ttft = time.time() - t_start
+                        (held.append(piece) if not sent else None)
+                        if sent: yield {"type": "token", "text": piece}
+                    if not sent:
+                        full = "".join(held)
+                        if bad_reply(full): raise RuntimeError("upstream error body: " + full[:100])
+                        for h_ in held: yield {"type": "token", "text": h_}
+                        held = []; sent = True
+                    break
+                except Exception as e:
+                    fail = e
+                    w.log("system", npc=npc, text=f"player turn error (attempt {attempt + 1}): {str(e)[:150]}", error=True)
+                    if sent or attempt == 1:
+                        break
+                    await asyncio.sleep(2)
+            if fail is not None:
+                yield {"type": "error", "error": f"{nm_} didn't catch that. Try again in a moment.", "reply": f"{nm_} didn't catch that. Try again in a moment.", "npc": npc}; return
             reply = clean.text
             row = {}
             if not reply:   # the model used say(to="player") anyway: deliver that line as the answer

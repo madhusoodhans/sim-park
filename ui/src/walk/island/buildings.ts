@@ -405,7 +405,9 @@ function feature(c: Ctx, E: number, doorCol: string) {
     case "harbour": {
       // boathouse: hoist beam over a loading door, lifebuoy and lantern
       c.fbox("f", "paint", -w / 2 + 1, 0.15, 0, -w / 2 + 3.1, 3.1, 0.06, "#b0644c");
-      c.fbox("f", "paint", 1.5, E - 0.9, 0.1, 5.2, E - 0.78, 2.0, "#4a3a2a");
+      c.fbox("f", "paint", 1.9, E - 0.95, 0.1, 2.1, E - 0.8, 2.0, "#4a3a2a");   // hoist arm: a slim beam, not a slab
+      c.fbox("f", "paint", 1.92, E - 1.45, 0.1, 2.08, E - 0.95, 0.24, "#4a3a2a");   // bracket against the wall
+      c.fbox("f", "paint", 1.92, E - 1.0, 1.7, 2.08, E - 0.8, 2.0, "#4a3a2a");   // sheave housing at the tip
       c.fbox("f", "iron", 2.0, E - 1.5, 1.6, 2.04, E - 0.9, 1.64, "#333");
       b.cyl("paint", c.P("f", 3.4, 0, 0.5).x, 1.4, c.P("f", 3.4, 0, 0.5).z, 0.3, 0.3, 0.08, "#d8452e", 14);
       break;
@@ -415,8 +417,8 @@ function feature(c: Ctx, E: number, doorCol: string) {
       for (let u = -3.2; u < 3.3; u += 0.8) c.fbox("f", "paint", u, 0.15, 0.05, u + 0.04, 3.2, 0.1, "#7c5c3e");
       c.fbox("f", "paint", -3.5, 3.2, 0, 3.5, 3.4, 0.2, "#efe4cf");
       // lean-to
-      b.box("paint", w / 2, 0.4, -d / 2, w / 2 + 3, 2.6, d / 2 - 2, "#cdb48e");
-      b.slab("tin", w / 2 + 3.4, 2.5, -d / 2 - 0.2, d - 1.6, 3.4, 0.1, 0.12, "#a88a78", -Math.PI / 2);
+      b.box("paint", w / 2, 0, -d / 2, w / 2 + 3, 2.6, d / 2 - 2, "#cdb48e");
+      b.slab("tin", w / 2 + 3.4, 2.57, -1, d - 1.6, 3.4, 0.1, 0.03, "#a88a78", -Math.PI / 2);   // centred on the lean-to box (z -d/2 .. d/2-2), resting on its top
       break;
     }
     case "motel": {

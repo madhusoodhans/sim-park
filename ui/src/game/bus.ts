@@ -47,3 +47,6 @@ export function on(name: string, fn: (detail: J) => void): () => void {
   window.addEventListener(name, h);
   return () => window.removeEventListener(name, h);
 }
+
+/** the open chat, for the guided tutorial: who the player talks to and how many lines they have said to each person */
+export const CH: { npc: string | null; said: Map<string, number> } = { npc: null, said: new Map() };

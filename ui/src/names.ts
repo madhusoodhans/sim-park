@@ -101,3 +101,8 @@ export function plainPlaces(text: string, places: J[] | undefined): string {
   }
   return out;
 }
+
+/** the visitor's name (from the access form / game state); "You" until known */
+let pname = ((): string => { try { return localStorage.getItem("escape.name") || "You"; } catch { return "You"; } })();
+export const playerName = (): string => pname;
+export function setPlayerName(n: string) { if (!n || n === pname) return; pname = n; try { localStorage.setItem("escape.name", n); } catch { /* ignore */ } }

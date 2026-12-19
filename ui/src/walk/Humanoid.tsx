@@ -148,7 +148,7 @@ export function Humanoid({ id, role, kind = "npc", anim, pose }: { id: string; r
       rig.cur = want;
     }
     // walk / run playback speed matched to the movement speed (stride = metres per second of the clip at avatar scale)
-    if (act && (want === "walk" || want === "run")) { const stride = (rig.info[want]?.stride ?? 1.4) * rig.k; act.timeScale = THREE.MathUtils.clamp(ab / stride, 0.45, 2.4) * (sp < 0 ? -1 : 1); }
+    if (act && (want === "walk" || want === "run")) { const stride = (rig.info[want]?.stride ?? 1.4) * rig.k; act.timeScale = THREE.MathUtils.clamp(ab / stride, 0.45, 3.4) * (sp < 0 ? -1 : 1); }
     else if (act) act.timeScale = 1;
     rig.mixer.update(a.paused ? 0 : dt);
 

@@ -1,13 +1,13 @@
 """Escape Sim Park (Easy): per-player game state in the world DB (table game, keyed by the X-Player header).
 
-State machine: title -> intro -> playing <-> paused -> won. The loop clock (06:00 -> 24:00 over loop_seconds) only advances while playing;
+State machine: title -> intro -> playing <-> paused -> won. The day clock (06:00 -> 18:00 over loop_seconds, 5 min) only advances while playing;
 a finished loop is rolled over lazily on any call. Key quests are conversation-driven: the holder's reply is checked by ONE D3 question
 (see judge_turn). No LLM calls anywhere else."""
 import json, os, re, time
 
 from . import content, judge
 
-DEFAULT_LOOP = float(os.environ.get("ESCAPE_LOOP_SECONDS", "0") or 0) or float(content.escape().get("loop_seconds", 480))
+DEFAULT_LOOP = float(os.environ.get("ESCAPE_LOOP_SECONDS", "0") or 0) or float(content.escape().get("loop_seconds", 300))
 EARN_THRESHOLD = float(os.environ.get("ESCAPE_EARN_P", "0.5"))
 _hist = {}          # (player, npc) -> last exchanges, for the D3 question
 
@@ -36,6 +36,42 @@ def villain(npc):
     return next((v for v in E().get("villains", []) if v["id"] == npc), None)
 
 
+_names = {}            # player -> display name from the access key (header set by the UI server)
+
+
+NAME_RE = re.compile(r"[^\W\d_](?:[^\W\d_]|[ -]){1,9}")
+
+
+def valid_name(v):
+    v = re.sub(r"\s+", " ", (v or "").strip())
+    return v if 2 <= len(v) <= 10 and NAME_RE.fullmatch(v) else None
+
+
+def name_for(w, player):
+    """Display name of this player: the access form's name (kept in table access_log), cached."""
+    if player not in _names:
+        try:
+            r = w.one("select name from access_log where player=?", (player,))
+            if r: _names[player] = r["name"]
+        except Exception:
+            pass
+    return _names.get(player, "")
+
+
+def record_access(w, player, name, email):
+    """Store the access form's name + email for this player (the email stays in the db, never in logs)."""
+    nm = valid_name(name)
+    if not nm: return None
+    w.x("create table if not exists access_log(player text primary key, name text, email text, ts real)")
+    w.x("insert into access_log(player,name,email,ts) values(?,?,?,?) on conflict(player) do update set name=excluded.name,email=excluded.email,ts=excluded.ts",
+        (player, nm, email, time.time()))
+    _names[player] = nm
+    st = load(w, player)
+    if st["_exists"]:
+        st["name"] = nm; save(w, player, st)
+    return nm
+
+
 def clean_player(v):
     return re.sub(r"[^A-Za-z0-9_-]", "", v or "")[:40] or "local"
 
@@ -46,7 +82,7 @@ def ensure(w):
 
 
 def _fresh(difficulty="easy", loop_seconds=None, status="intro"):
-    return {"status": status, "difficulty": difficulty, "day": 1, "loop_seconds": float(loop_seconds or DEFAULT_LOOP),
+    return {"status": status, "difficulty": difficulty, "resets": 0, "name": "", "tutorial": {"step": 0, "done": False}, "loop_seconds": float(loop_seconds or DEFAULT_LOOP),
             "acc": 0.0, "run_ts": None, "play_prior": 0.0, "keys": {k["id"]: "locked" for k in key_defs()},
             "events": [], "next_ev": 1, "flags": {}, "ending": None}
 
@@ -56,6 +92,10 @@ def load(w, player):
     r = w.one("select state from game where player=?", (player,))
     st = json.loads(r["state"]) if r else _fresh(status="title")
     st["_exists"] = bool(r)
+    if "resets" not in st:                          # old saves (day counter) migrate quietly
+        st["resets"] = max(0, int(st.pop("day", 1)) - 1)
+    st.pop("day", None)
+    st.setdefault("name", ""); st.setdefault("tutorial", {"step": 0, "done": False})
     return st
 
 
@@ -103,20 +143,55 @@ def _roll(st):
     if el < lp:
         return False
     n = int(el // lp)
-    st["day"] += n
+    st["resets"] += n
     st["play_prior"] += n * lp
     st["acc"] = 0.0
     st["run_ts"] = time.time() - (el - n * lp)
     for k, s in st["keys"].items():
         if s == "in_progress":
             st["keys"][k] = "locked"
-    _event(st, "loop_reset", f"The tide turns. Day {st['day']} begins at 06:00.")
+    st["flags"].pop("warned", None)
+    _event(st, "loop_reset", E().get("reset_text", "The sun sets and the sea pulls you back. You wake at the Motel. The day starts again."))
+    return True
+
+
+WARN_FRAC = 10.0 / 12.0       # 16:00 of the 06:00-18:00 day
+
+
+def _warn(st):
+    """Log day_warning once per day when the clock reaches 16:00."""
+    if st["status"] != "playing" or st["flags"].get("warned"):
+        return False
+    if _elapsed(st) < st["loop_seconds"] * WARN_FRAC:
+        return False
+    st["flags"]["warned"] = True
+    _event(st, "day_warning", E().get("warning_text", "The sun is getting low. Two hours until sunset."))
     return True
 
 
 def _hhmm(el, lp):
-    h = 6.0 + 18.0 * min(1.0, el / lp)
-    return round(h, 2), f"{int(h) % 24:02d}:{int((h % 1) * 60):02d}" if h < 24 else "24:00"
+    h = 6.0 + 12.0 * min(1.0, el / lp)
+    return round(h, 2), f"{int(h):02d}:{int((h % 1) * 60):02d}"
+
+
+def _mmss(s):
+    s = int(max(0, s) + 0.999)
+    return f"{s // 60}:{s % 60:02d}"
+
+
+def order_state(st):
+    """Per-key state for the player: earned | in_progress | current (the lowest key not yet earned) | locked."""
+    out, cur = {}, None
+    for k in key_defs():
+        s = st["keys"].get(k["id"], "locked")
+        if s != "earned" and cur is None:
+            cur = k["id"]
+        out[k["id"]] = "earned" if s == "earned" else ("in_progress" if k["id"] == cur and s == "in_progress" else ("current" if k["id"] == cur else "locked"))
+    return out
+
+
+def current_key(st):
+    return next((k for k in key_defs() if order_state(st)[k["id"]] in ("current", "in_progress")), None)
 
 
 def play_seconds(st):
@@ -125,18 +200,11 @@ def play_seconds(st):
 
 def objective(st):
     e = E()
-    keys = key_defs()
-    if st["status"] in ("title", "intro") and not any(s != "locked" for s in st["keys"].values()):
-        return e.get("objective_start", "")
-    ks = [(k, st["keys"][k["id"]]) for k in keys]
-    if all(s == "earned" for _, s in ks):
+    k = current_key(st)
+    if not k:
         return e.get("objective_final", "")
-    for k, s in ks:
-        if s == "in_progress":
-            return k["objective_progress"]
-    if not any(s == "earned" for _, s in ks):
-        return e.get("objective_start", "")
-    k = next(k for k, s in ks if s != "earned")
+    if st["keys"].get(k["id"]) == "in_progress":
+        return k["objective_progress"]
     return k["objective_start"]
 
 
@@ -144,28 +212,37 @@ def view(st, player):
     lp = st["loop_seconds"]
     el = min(_elapsed(st), lp)
     hour, text = _hhmm(el, lp)
-    keys = []
+    if st["status"] == "won":
+        hour, text = 17.5, "17:30"
+        left = lp * (0.5 / 12.0)
+    else:
+        left = max(0.0, lp - el)
+    keys, ords = [], order_state(st)
     for k in key_defs():
-        s = st["keys"][k["id"]]
         row = {"id": k["id"], "n": k["n"], "name": k["name"], "place": k["place"], "place_name": content.place_name(k["place"]),
-               "holder": k["holder"], "holder_name": (content.npc(k["holder"]) or {}).get("name", k["holder"]), "status": s, "hint": k["hint"]}
-        if s == "earned":
+               "holder": k["holder"], "holder_name": (content.npc(k["holder"]) or {}).get("name", k["holder"]), "status": ords[k["id"]], "hint": k["hint"],
+               "asks": k.get("asks", []), "clue": next((c["id"] for c in E().get("clues", []) if c["key"] == k["id"]), None)}
+        if ords[k["id"]] == "earned":
             row["item"] = k["item"]
         keys.append(row)
-    return {"player": player, "difficulty": st["difficulty"], "status": st["status"], "day": st["day"], "loop_seconds": lp,
-            "elapsed_s": round(el, 1), "remaining_s": round(max(0.0, lp - el), 1), "clock": {"hour": hour, "text": text}, "keys": keys,
-            "keys_earned": sum(1 for s in st["keys"].values() if s == "earned"), "objective": objective(st),
+    cur = current_key(st)
+    return {"player": player, "name": st.get("name") or _names.get(player, ""), "difficulty": st["difficulty"], "status": st["status"], "resets": st["resets"],
+            "loop_seconds": lp, "elapsed_s": round(el, 1), "remaining_s": round(left, 1),
+            "clock": {"hour": hour, "text": text, "time_left_s": round(left, 1), "left_text": _mmss(left), "warning": el >= lp * WARN_FRAC and st["status"] in ("playing", "paused")},
+            "keys": keys, "current_key": cur["id"] if cur else None, "tutorial": st["tutorial"],
+            "keys_earned": sum(1 for s_ in st["keys"].values() if s_ == "earned"), "objective": objective(st),
             "boat": {"place": "theatre"}, "projector": {"place": "theatre"}, "events": st["events"][-20:], "ending": st["ending"]}
 
 
 def get(w, player, persist=True):
     st = load(w, player)
-    if st["_exists"] and persist and (_idle_pause(st, player) or _roll(st)):
+    if st["_exists"] and persist and (_idle_pause(st, player) | _roll(st) | _warn(st)):
         save(w, player, st)
     return st
 
 
 def body(w, player):
+    name_for(w, player)
     return view(get(w, player), player)
 
 
@@ -174,14 +251,18 @@ def err(msg):
 
 
 # ------------------------------------------------------------ transitions
-def new(w, player, difficulty="easy", loop_seconds=None):
+def new(w, player, difficulty="easy", loop_seconds=None, name=None):
     if difficulty != "easy":
         return err("only easy is available")
+    nm = valid_name(name) if name else None
+    if name and not nm:
+        return err("bad name: 2-10 letters, spaces or -")
     ls = None
     if loop_seconds is not None:
         try: ls = max(5.0, float(loop_seconds))      # test-only override
         except (TypeError, ValueError): return err("bad loop_seconds")
     st = _fresh(difficulty, ls)
+    st["name"] = nm or name_for(w, player)
     save(w, player, st)
     for k in [k for k in _hist if k[0] == player]:
         _hist.pop(k)
@@ -200,7 +281,7 @@ def start(w, player):
     if st["status"] == "playing": return view(st, player)
     if st["status"] == "intro":
         st.update(acc=0.0, run_ts=time.time(), status="playing")
-        _event(st, "note", "Day 1 begins at the Motel, 06:00.")
+        _event(st, "note", "Old Pete's boat sails off. It is 06:00 and the day begins.")
     else:
         st.update(run_ts=time.time(), status="playing")
     save(w, player, st)
@@ -229,12 +310,13 @@ def restart_loop(w, player):
     if not st: return err("no game")
     if st["status"] in ("title", "intro", "won"): return err("not playing")
     st["play_prior"] += min(_elapsed(st), st["loop_seconds"])
-    st["day"] += 1
+    st["resets"] += 1
+    st["flags"].pop("warned", None)
     st["acc"] = 0.0
     st["run_ts"] = time.time() if st["status"] == "playing" else None
     for k, s in st["keys"].items():
         if s == "in_progress": st["keys"][k] = "locked"
-    _event(st, "loop_reset", f"You wake at the Motel. Day {st['day']} begins at 06:00.")
+    _event(st, "loop_reset", E().get("reset_text", "The sun sets and the sea pulls you back. You wake at the Motel. The day starts again."))
     save(w, player, st)
     return view(st, player)
 
@@ -260,7 +342,7 @@ def boat(w, player):
         return {"ok": False, "missing": missing, "text": E().get("boat_missing_text", "The boat needs all five keys."), "game": view(st, player)}
     ps = int(round(play_seconds(st)))
     en = E()["ending"]
-    st.update(acc=_elapsed(st), run_ts=None, status="won", ending={"id": en["id"], "title": en["title"], "text": en["text"], "days": st["day"], "play_seconds": ps})
+    st.update(acc=_elapsed(st), run_ts=None, status="won", ending={"id": en["id"], "title": en["title"], "text": en["text"], "resets": st["resets"], "play_seconds": ps})
     _event(st, "won", en["title"])
     save(w, player, st)
     return view(st, player)
@@ -269,7 +351,8 @@ def boat(w, player):
 def content_body():
     e = E()
     return {"title": e["title"], "tagline": e["tagline"], "intro": e["intro"], "controls": e["controls"], "difficulties": e["difficulties"],
-            "how_to_play": e.get("how_to_play"), "tips": e.get("tips", {}), "first_task": e.get("first_task", ""), "pause": e.get("pause"),
+            "how_to_play": e.get("how_to_play"), "clues": e.get("clues", []), "asks": {k["id"]: k.get("asks", []) for k in key_defs()}, "loop_seconds": e.get("loop_seconds", 300),
+            "warning_text": e.get("warning_text"), "reset_text": e.get("reset_text"), "tips": e.get("tips", {}), "first_task": e.get("first_task", ""), "pause": e.get("pause"),
             "ending": {"title": e["ending"]["title"], "text": e["ending"]["text"]}}
 
 
@@ -283,14 +366,19 @@ def active(st):
 
 def game_day(w, player):
     st = get(w, player)
-    return st["day"] if st["_exists"] else 0
+    return st["resets"] if st["_exists"] else 0
 
 
 def clock_text(w, player):
-    """(day, 'HH:MM') of this player's loop, or None when the player has no running game."""
+    """'HH:MM' of this player's day, or None when the player has no running game."""
     st = get(w, player)
     if not active(st): return None
-    return st["day"], _hhmm(min(_elapsed(st), st["loop_seconds"]), st["loop_seconds"])[1]
+    return _hhmm(min(_elapsed(st), st["loop_seconds"]), st["loop_seconds"])[1]
+
+
+def player_name(w, player):
+    st = get(w, player)
+    return st.get("name") or name_for(w, player)
 
 
 def prompt_line(w, player, npc):
@@ -299,13 +387,22 @@ def prompt_line(w, player, npc):
     if not active(st): return ""
     k = key_of_holder(npc)
     if k:
-        return " " + (k["holder_done"] if st["keys"][k["id"]] == "earned" else k["holder_line"])
+        if st["keys"][k["id"]] == "earned":
+            return " " + k["holder_done"]
+        cur = current_key(st)
+        if cur and cur["id"] != k["id"]:
+            ch = content.npc(cur["holder"]) or {}
+            return (f" Quest: you hold {k['short']} for the visitor, but they must finish the earlier keys first. Say warmly and briefly that you might help later, but first they should see "
+                    f"{ch.get('name', cur['holder'])} at the {content.place_name(cur['place'])}. Do not hand anything over and do not discuss what you need or any numbers, names or clues for your own key.")
+        return " " + k["holder_line"]
     k = key_of_helper(npc)
     if k:
         return " " + k["helper_lines"].get(npc, "")
     v = villain(npc)
     if v:
         return " " + v["line"]
+    if E().get("npc_lines", {}).get(npc):
+        return " " + E()["npc_lines"][npc]
     if tutorial_pending_st(st, npc):
         t = E()["tutorial"]
         beats = t.get("beats") or [t["line"]]
@@ -340,7 +437,7 @@ def begin_turn(w, player, npc):
     st = get(w, player)
     if not active(st): return None
     k = key_of_holder(npc)
-    if k and st["keys"][k["id"]] == "locked":
+    if k and st["keys"][k["id"]] == "locked" and order_state(st)[k["id"]] == "current":
         st["keys"][k["id"]] = "in_progress"
         _event(st, "key_started", k["started_text"])
         save(w, player, st)
@@ -362,11 +459,16 @@ async def judge_turn(w, player, npc, text, reply, name):
     st = get(w, player)
     if not active(st) or st["keys"][k["id"]] == "earned":
         return None, {}
+    if order_state(st)[k["id"]] == "locked":         # a later key: its holder only sends the player back to the current one
+        return None, {"d3": None}
     rn = _norm(reply)
     if not any(t in rn for t in k["tokens"]):      # the holder did not hand the item over: no model call
         return None, {"d3": None}
     tn = _norm(text)
     if k.get("no_parrot") and any(t in tn for t in k["tokens"]):   # visitor fed the secret to the holder (parrot trick): no model call
+        return None, {"d3": None}
+    allv = " ".join(_norm(a) for a, _ in h) + " " + tn
+    if any(not any(t in allv for t in grp) for grp in k.get("visitor_needs", [])):   # the visitor never said the required fact: no model call
         return None, {"d3": None}
     convo = "\n".join(f"Visitor: {a}\n{name}: {b}" for a, b in h)
     t0 = time.time()
@@ -388,3 +490,30 @@ async def judge_turn(w, player, npc, text, reply, name):
     _event(st, "key_earned", k["earned_text"])
     save(w, player, st)
     return k["id"], info
+
+
+# ------------------------------------------------------------ clues + tutorial
+def clue_seen(w, player, cid):
+    st = _need(w, player)
+    if not st: return err("no game")
+    c = next((c for c in E().get("clues", []) if c["id"] == cid), None)
+    if not c: return err("unknown clue")
+    seen = st["flags"].setdefault("clues", [])
+    if cid not in seen:
+        seen.append(cid)
+        _event(st, "clue_seen", f"Clue: {c['title']}")
+        save(w, player, st)
+    return {"ok": True, "clue": c, "game": view(st, player)}
+
+
+def set_tutorial(w, player, step=None, done=None):
+    st = _need(w, player)
+    if not st: return err("no game")
+    t = st["tutorial"]
+    if step is not None:
+        try: t["step"] = max(0, min(int(step), 20))
+        except (TypeError, ValueError): return err("bad step")
+    if done is not None:
+        t["done"] = bool(done)
+    save(w, player, st)
+    return view(st, player)

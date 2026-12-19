@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { EV, emit } from "../game/bus";
+import { CH, EV, emit } from "../game/bus";
+import { useGame } from "../game/state";
 import { Send, X } from "lucide-react";
 import { W } from "../api";
 import type { J } from "../api";
@@ -7,7 +8,7 @@ import { first, placeName } from "../names";
 import { Portrait } from "../game/ui/Portrait";
 import { applyMeta } from "../mystery";
 
-export interface ChatMsg { id: number; from: "you" | "npc" | "guard"; text: string; streaming?: boolean; meta?: J; verdict?: string }
+export interface ChatMsg { id: number; from: "you" | "npc" | "guard" | "system"; text: string; streaming?: boolean; meta?: J; verdict?: string }
 const threads = new Map<string, ChatMsg[]>();
 let mid = 0;
 
@@ -19,9 +20,13 @@ export function seedThread(id: string, text: string) {
 
 const TOOL_WORDS: Record<string, string> = { shop_info: "looking up prices", look_around: "looking around", read_ledger: "checking the ledger", read_book: "reading a book", trade: "working out a trade", move_to: "deciding where to go" };
 
+const friendly = (nm: string) => `${nm} didn't catch that. Try again in a moment.`;
+/** a reply that is really a server error or raw JSON must never reach the player as text */
+const looksRaw = (t: unknown) => typeof t !== "string" || /^\s*[{\[]/.test(t) || /"(error|detail|status)"\s*:/.test(t);
+
 async function askStream(npc: string, text: string, on: { status: (s: string) => void; token: (t: string) => void; done: (m: ChatMsg) => void }, nm: string, signal: AbortSignal) {
   const r = await fetch(`${W}/api/player/say`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ npc, text, stream: true }), signal });
-  if (!r.ok) throw new Error(String(r.status));
+  if (!r.ok) { on.done({ id: ++mid, from: "system", text: friendly(nm) }); return; }
   const ct = r.headers.get("content-type") ?? "";
   if (ct.includes("ndjson") && r.body) {
     const rd = r.body.getReader(), dec = new TextDecoder();
@@ -40,16 +45,17 @@ async function askStream(npc: string, text: string, on: { status: (s: string) =>
         } else if (j.type === "blocked") {
           finished = true; on.done({ id: ++mid, from: "guard", text: j.reply ?? "Blocked.", verdict: j.verdict });
         } else if (j.type === "token") { acc += j.text ?? ""; on.token(acc); }
-        else if (j.type === "done") { finished = true; on.done({ id: ++mid, from: "npc", text: j.reply ?? acc, meta: j.meta }); }
+        else if (j.type === "error") { finished = true; on.done({ id: ++mid, from: "system", text: looksRaw(j.reply) ? friendly(nm) : j.reply }); }
+        else if (j.type === "done") { finished = true; const t = j.reply ?? acc; on.done(looksRaw(t) ? { id: ++mid, from: "system", text: friendly(nm) } : { id: ++mid, from: "npc", text: t, meta: j.meta }); }
       }
     }
-    if (!finished) on.done({ id: ++mid, from: "npc", text: acc || "No reply came back. They may be busy, try again in a moment." });
+    if (!finished) on.done(acc ? { id: ++mid, from: "npc", text: acc } : { id: ++mid, from: "system", text: friendly(nm) });
     return;
   }
-  const j = await r.json();
-  if (j?.error) on.done({ id: ++mid, from: "guard", text: String(j.error) });
+  let j: J = null; try { j = await r.json(); } catch { /* not json */ }
+  if (j?.type === "error" || j?.error) on.done({ id: ++mid, from: "system", text: j?.reply && !looksRaw(j.reply) ? j.reply : friendly(nm) });
   else if (j?.blocked) on.done({ id: ++mid, from: "guard", text: j.reply ?? "Blocked.", verdict: j.verdict });
-  else on.done({ id: ++mid, from: "npc", text: j?.reply ?? "No reply came back. They may be busy, try again in a moment.", meta: j?.meta });
+  else on.done(!looksRaw(j?.reply) ? { id: ++mid, from: "npc", text: j.reply, meta: j?.meta } : { id: ++mid, from: "system", text: friendly(nm) });
 }
 
 function MetaCard({ m }: { m: J }) {
@@ -73,6 +79,7 @@ function MetaCard({ m }: { m: J }) {
 
 export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, askChips }: { npc: J; onClose: () => void; onStream: (id: string, text: string | null) => void; onSay: (text: string) => void; thought?: string | null; suggestions: string[]; askChips?: string[] }) {
   const id = npc.id as string, nm = first(npc.name);
+  const { game, content } = useGame();
   const [, force] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
   const [live, setLive] = useState<string | null>(null);
@@ -92,7 +99,17 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
   }, [msgs.length, live, status, busy]);
   useEffect(() => { if (!busy) return; const t0 = Date.now(); const t = setInterval(() => setElapsed(Math.round((Date.now() - t0) / 1000)), 500); return () => clearInterval(t); }, [busy]);
   useEffect(() => () => { ctl.current?.abort(); onStream(id, null); }, [id, onStream]);
-  useEffect(() => { emit(EV.tip, { id: "chat_open" }); }, []);
+  useEffect(() => { emit(EV.tip, { id: "chat_open" }); CH.npc = id; return () => { if (CH.npc === id) CH.npc = null; }; }, [id]);
+  // suggested questions: the key holder's `asks`, or a helper's (game view first, then content)
+  const chips = ((): string[] => {
+    const keys: J[] = game?.keys ?? [];
+    const asks = (x: unknown) => (Array.isArray(x) ? x.map(String).filter(Boolean).slice(0, 4) : []);
+    const k = keys.find((q) => q.holder === id);
+    const cur = keys.find((q) => q.status === "current") ?? keys.find((q) => q.status !== "earned");
+    const helper = keys.flatMap((q) => (Array.isArray(q.helpers) ? q.helpers : [])).find((h: J) => h?.npc === id || h?.id === id);
+    const src = asks(game?.asks?.[id]).length ? game?.asks?.[id] : k && (k.status === "current" || k.status === "in_progress" || k.status === "earned" || !cur) ? k.asks : helper?.asks ?? content?.asks?.[id] ?? (k ? k.asks : null);
+    return asks(src);
+  })();
   // Esc closes the chat (before the pause menu sees it)
   const closeRef = useRef(onClose); closeRef.current = onClose;
   useEffect(() => {
@@ -103,6 +120,7 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
   const send = async (t: string) => {
     t = t.trim();
     if (!t || busy) return;
+    CH.said.set(id, (CH.said.get(id) ?? 0) + 1);
     setText(""); onSay(t);
     threads.set(id, [...(threads.get(id) ?? []), { id: ++mid, from: "you", text: t }]);
     setStatus(`${nm} is thinking…`); setLive(null); setElapsed(0); force((x) => x + 1);
@@ -114,7 +132,7 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
         done: (m) => { threads.set(id, [...(threads.get(id) ?? []), m]); if (m.from === "npc") { onStream(id, m.text); applyMeta(m.meta, id); } },
       }, nm, ctl.current.signal);
     } catch (e) {
-      if ((e as Error).name !== "AbortError") threads.set(id, [...(threads.get(id) ?? []), { id: ++mid, from: "guard", text: `Could not send (${(e as Error).message}).` }]);
+      if ((e as Error).name !== "AbortError") threads.set(id, [...(threads.get(id) ?? []), { id: ++mid, from: "system", text: friendly(nm) }]);
     }
     setStatus(null); setLive(null); force((x) => x + 1);
     emit(EV.refresh);   // a finished reply can earn or start a key: the shell re-reads the game state
@@ -131,6 +149,7 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
       <div className="g-chat-log" aria-live="polite" ref={logRef}>
         {msgs.length === 0 && <p className="g-chat-empty">Say hello to {nm}. They are an AI character and will answer in their own words.</p>}
         {msgs.map((m) => (
+          m.from === "system" ? <p key={m.id} className="g-sysnote" role="status">{m.text}</p> :
           <div key={m.id} className={`g-msg ${m.from}`}>
             <div className="g-bub">{m.from === "guard" && <b>{m.verdict ? "Message not sent" : "Not sent"}</b>}<p>{m.text}</p>{m.meta && <MetaCard m={m.meta} />}</div>
           </div>
@@ -143,8 +162,9 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
         )}
         <div ref={end} />
       </div>
-      {askChips && askChips.length > 0 && !busy && <div className="g-chips"><span>Ask:</span>{askChips.map((s) => <button className="g-chip" key={s} onClick={() => void send(s)}>{s}</button>)}</div>}
-      {msgs.length === 0 && !askChips?.length && <div className="g-chips">{suggestions.map((s) => <button className="g-chip" key={s} onClick={() => void send(s)}>{s}</button>)}</div>}
+      {chips.length > 0 && !busy && <div className="g-chips g-asks"><span>You could ask:</span>{chips.map((s) => <button className="g-chip" key={s} onClick={() => void send(s)}>{s}</button>)}</div>}
+      {!chips.length && askChips && askChips.length > 0 && !busy && <div className="g-chips"><span>Ask:</span>{askChips.map((s) => <button className="g-chip" key={s} onClick={() => void send(s)}>{s}</button>)}</div>}
+      {msgs.length === 0 && !chips.length && !askChips?.length && <div className="g-chips">{suggestions.map((s) => <button className="g-chip" key={s} onClick={() => void send(s)}>{s}</button>)}</div>}
       <form className="g-chat-in" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Say something to ${nm}`} aria-label={`Message ${nm}`} disabled={busy} maxLength={300} autoFocus />
         <button type="submit" className="g-btn primary sm" disabled={busy || !text.trim()} aria-label="Send"><Send size={15} strokeWidth={2.5} aria-hidden="true" />Send</button>

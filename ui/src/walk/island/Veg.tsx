@@ -159,7 +159,6 @@ export function Vegetation({ q }: { q: "low" | "medium" | "high" }) {
       <Palms items={p.pal} q={q} />
       <Glb model="island_tree_01" items={bl.filter((_, i) => i % 3 === 0)} wind={0.1} hmax={5} />
       <Glb model="island_tree_02" items={bl.filter((_, i) => i % 3 === 1)} wind={0.1} hmax={4} />
-      <Glb model="island_tree_03" items={bl.filter((_, i) => i % 3 === 2)} wind={0.08} hmax={3} />
       <Glb model="shrub_02" cast={false} items={p.shrubs} wind={0.05} hmax={1.5} />
       <Glb model="fern_02" cast={false} items={p.ferns} wind={0.05} hmax={0.5} />
       <Glb model="anthurium_botany_01" cast={false} items={p.beachShrub} wind={0.04} hmax={1} />
@@ -167,7 +166,6 @@ export function Vegetation({ q }: { q: "low" | "medium" | "high" }) {
       <Glb model="coast_rocks_05" items={p.boulders.filter((_, i) => i % 3 === 1).map((b) => ({ ...b, s: b.s * 0.9 }))} />
       <Glb model="namaqualand_boulder_02" items={p.boulders.filter((_, i) => i % 3 === 2)} />
       <Glb model="rock_moss_set_01" items={p.pondRocks} yOff={-0.15} />
-      <Glb model="dead_tree_trunk" items={p.drift} yOff={0.02} />
       <Glb model="tree_stump_01" items={p.stumps} />
       {q !== "low" && <Grass k={k} q={q} />}
     </>

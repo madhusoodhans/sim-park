@@ -1,5 +1,8 @@
 /** Player-facing screens: title, cold open, how to play, pause, settings, win. Game UI kit only (no Arc). */
 import { useEffect, useRef, useState } from "react";
+import { NavLegend, useMenuNav } from "./nav";
+import { setSound, useSound } from "./audio";
+import { Notebook } from "./clues";
 import { AlertTriangle } from "lucide-react";
 import { setShow } from "../walk/Tour";
 import { emphasise, useCopy } from "./copy";
@@ -12,11 +15,22 @@ import "./screens.css";
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /* ---------------- settings ---------------- */
+export function SoundRow() {
+  const snd = useSound();
+  return (
+    <div className="g-row"><span className="t">Sound<small>Waves, birds, footsteps and clicks.</small></span>
+      <span className="g-soundrow">
+        <Seg<"on" | "off"> label="Sound" value={snd.muted ? "off" : "on"} onChange={(v) => setSound({ muted: v === "off" })} options={[["on", "On"], ["off", "Off"]]} />
+        <Slider label="Volume" value={snd.vol} min={0} max={1} step={0.05} onChange={(vol) => setSound({ vol, muted: vol === 0 ? true : false })} fmt={(v) => `${Math.round(v * 100)}%`} />
+      </span></div>
+  );
+}
 export function SettingsBody({ onBack }: { onBack: () => void }) {
   const s = useSettings();
   return (
     <>
       <div>
+        <SoundRow />
         <div className="g-row"><span className="t">Graphics quality<small>Auto picks the best one your computer can run smoothly.</small></span>
           <Seg<QualityPref> label="Graphics quality" value={s.quality} onChange={(quality) => setSettings({ quality })} options={[["auto", "Auto"], ["low", "Low"], ["medium", "Medium"], ["high", "High"]]} /></div>
         <div className="g-row"><span className="t">Mouse sensitivity<small>How fast dragging turns the camera.</small></span>
@@ -45,25 +59,28 @@ export function Logo() {
 }
 
 export function Title({ onBehind }: { onBehind: () => void }) {
-  const { game, starting, act, busy, setMenu } = useGame();
+  const { game, starting, act, busy, setMenu, name } = useGame();
+  const root = useRef<HTMLDivElement>(null);
+  useMenuNav(root, undefined, !(typeof document !== "undefined" && document.querySelector(".g-back")));
   const copy = useCopy();
   const [confirm, setConfirm] = useState(false);
   const [settings, setSettingsOpen] = useState(false);
   useEffect(() => { setShow("title"); }, []);
-  const canContinue = !!game && !game.ending && (game.day > 1 || game.keys_earned > 0 || game.elapsed_s > 0);
+  const canContinue = !!game && !game.ending && (game.resets > 0 || game.keys_earned > 0 || game.elapsed_s > 0);
   const play = () => void act("new", { difficulty: "easy" });
   const cont = async () => {
     const r = await act("resume");
     if (r && r.status !== "playing" && r.status !== "paused" && r.ok !== false) await act("start");
   };
   return (
-    <div className="g-root g-title">
+    <div className="g-root g-title" ref={root}>
       <div className="g-title-in">
         <Logo />
         <p className="g-tagline">{copy.tagline}</p>
+        {name !== "You" && <p className="g-welcome">Welcome, <b>{name}</b>.</p>}
         {starting && <p className="g-note" role="status">The game server is starting. This page tries again on its own.</p>}
         <div className="g-menu g-title-menu">
-          {canContinue && <Btn variant="primary" size="lg" autoFocus onClick={cont} disabled={busy}>Continue{game.day > 1 ? `, day ${game.day}` : ""}</Btn>}
+          {canContinue && <Btn variant="primary" size="lg" autoFocus onClick={cont} disabled={busy}>Continue</Btn>}
           {!canContinue && <Btn variant="primary" size="lg" autoFocus onClick={play} disabled={busy || starting}>Play</Btn>}
           {canContinue && !confirm && <Btn size="lg" onClick={() => setConfirm(true)} disabled={starting}>New game</Btn>}
           {canContinue && confirm && (
@@ -75,6 +92,7 @@ export function Title({ onBehind }: { onBehind: () => void }) {
           <Btn size="lg" onClick={() => setSettingsOpen(true)}>Settings</Btn>
           <div className="g-title-small"><Btn variant="ghost" size="sm" onClick={() => setMenu("howto")}>How to play</Btn><Btn variant="ghost" size="sm" onClick={onBehind}>Behind the scenes</Btn></div>
         </div>
+        <NavLegend />
         <p className="g-smallprint"><span className="g-ai" aria-hidden="true">AI</span>{copy.smallprint}</p>
       </div>
       {settings && <Modal label="Settings" title="Settings" onClose={() => setSettingsOpen(false)}><SettingsBody onBack={() => setSettingsOpen(false)} /></Modal>}
@@ -98,6 +116,7 @@ function KeyCaps({ label }: { label: string }) {
   );
 }
 
+const EXTRA_CONTROLS: [string, string][] = [["M", "big map (or click the little map)"], ["↑ ↓ ← →", "in menus: move between buttons"], ["S", "in menus: select (Enter works too)"], ["A", "in menus: go back (Esc works too)"]];
 export function HowTo({ onGo, goLabel, onBack }: { onGo?: () => void; goLabel?: string; onBack?: () => void }) {
   const { busy } = useGame();
   const copy = useCopy();
@@ -111,11 +130,11 @@ export function HowTo({ onGo, goLabel, onBack }: { onGo?: () => void; goLabel?: 
         </ol>
         <div className="g-controls">
           <span className="g-label">Controls</span>
-          <dl>{h.controls.map(([k, v]) => <div key={k}><dt><KeyCaps label={k} /></dt><dd>{v}</dd></div>)}</dl>
+          <dl>{[...h.controls, ...EXTRA_CONTROLS.filter(([k]) => !h.controls.some(([x]) => x === k))].map(([k, v]) => <div key={k}><dt><KeyCaps label={k} /></dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
       <div className="g-warn"><AlertTriangle size={22} strokeWidth={2.5} aria-hidden="true" /><p>{h.warning}</p></div>
-      {goLabel && <p className="g-first"><span className="g-label">Your first task</span>{copy.firstTask}</p>}
+
       <div className="g-actions">
         {onBack && <Btn onClick={onBack}>Back</Btn>}
         {onGo && <Btn variant="gold" size="lg" onClick={onGo} disabled={busy}>{goLabel ?? "Done"}</Btn>}
@@ -161,31 +180,43 @@ export function Intro() {
 
 /* ---------------- pause ---------------- */
 export function PauseMenu({ onBehind }: { onBehind: () => void }) {
-  const { menu, setMenu, closePause, act, game, busy } = useGame();
+  const { menu, setMenu, closePause, act, busy, setOverlay, guide } = useGame();
+  const snd = useSound();
   const copy = useCopy();
   const [confirm, setConfirm] = useState(false);
+  const [notes, setNotes] = useState(false);
   if (menu === "settings") return <Modal label="Settings" title="Settings" onClose={() => setMenu("pause")}><SettingsBody onBack={() => setMenu("pause")} /></Modal>;
   if (menu === "howto") return <HowTo onBack={() => setMenu("pause")} />;
+  if (notes) return <Notebook onBack={() => setNotes(false)} />;
   const [head, ...rest] = copy.pause.text.split(/(?<=\.)\s+/);
+  const startOver = async () => {
+    const d = (await act("new", { difficulty: "easy" })) as { status?: string } | null;
+    setConfirm(false); setMenu(null);
+    if (d) { try { localStorage.setItem("escape.tutorial", "done"); } catch { /* ignore */ } void act("tutorial", { done: true }); }
+  };
   return (
-    <Modal title={head.replace(/\.$/, "")} label="Pause menu" onClose={closePause}>
+    <Modal title={head.replace(/\.$/, "")} label="Pause menu" onClose={confirm ? () => setConfirm(false) : closePause}>
       <p className="g-sub">{rest.join(" ") || "The clock has stopped."}</p>
       {confirm ? (
         <>
-          <p className="g-note">Restart the day? It goes back to 06:00 at the Motel on day {(game?.day ?? 1) + 1}. Keys you have earned stay with you. Keys you were still working on start again.</p>
+          <p className="g-note">Start over from the very beginning? You will see the opening again, and every key you have earned is lost.</p>
           <div className="g-actions">
             <Btn onClick={() => setConfirm(false)}>Cancel</Btn>
-            <Btn variant="danger" disabled={busy} onClick={async () => { const r = await act("restart_loop"); setConfirm(false); setMenu(null); if (r?.status === "paused") await act("resume"); }}>Restart the day</Btn>
+            <Btn variant="danger" disabled={busy} onClick={startOver}>Start over</Btn>
           </div>
         </>
       ) : (
-        <div className="g-menu">
-          <Btn size="lg" variant="primary" onClick={closePause}>Resume</Btn>
-          <Btn size="lg" onClick={() => setConfirm(true)}>Restart the day</Btn>
-          <Btn size="lg" onClick={() => setMenu("settings")}>Settings</Btn>
-          <Btn size="lg" onClick={() => setMenu("howto")}>How to play</Btn>
-          <Btn size="lg" disabled={busy} onClick={async () => { setMenu(null); await act("quit"); }}>Quit to title</Btn>
-          <Btn variant="ghost" onClick={onBehind} title={copy.pause.behind}>Behind the scenes</Btn>
+        <div className="g-menu g-pausegrid">
+          <Btn size="lg" variant="primary" className="wide" onClick={closePause}>Resume</Btn>
+          <Btn onClick={() => { setMenu(null); setOverlay("map"); }}>Map</Btn>
+          <Btn onClick={() => setNotes(true)}>Clues</Btn>
+          <Btn onClick={() => setSound({ muted: !snd.muted })} aria-pressed={!snd.muted}>Sound: {snd.muted ? "off" : "on"}</Btn>
+          <Btn onClick={() => { guide.start(); closePause(); }}>Show me how</Btn>
+          <Btn onClick={() => setMenu("settings")}>Settings</Btn>
+          <Btn onClick={() => setMenu("howto")}>How to play</Btn>
+          <Btn variant="danger" onClick={() => setConfirm(true)}>Start over</Btn>
+          <Btn disabled={busy} onClick={async () => { setMenu(null); await act("quit"); }}>Quit to title</Btn>
+          <Btn variant="ghost" className="wide" onClick={onBehind} title={copy.pause.behind}>Behind the scenes</Btn>
         </div>
       )}
     </Modal>
@@ -197,15 +228,16 @@ export function Won() {
   const { game, act, busy } = useGame();
   const copy = useCopy();
   const e = game?.ending ?? {};
+  const root = useRef<HTMLDivElement>(null);
+  useMenuNav(root);
   return (
-    <div className="g-root g-won">
+    <div className="g-root g-won" ref={root}>
       <div className="g-won-in">
         <div className="g-won-keys" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <KeyIcon key={i} size="2rem" />)}<BoatIcon size="2rem" /></div>
         <h1 className="g-display">{copy.ending.title}</h1>
         <p className="g-won-line">{copy.ending.text}</p>
         <dl className="g-stats">
-          <div><dt>Days</dt><dd className="g-display">{e.days ?? game?.day ?? 1}</dd></div>
-          <div><dt>Time</dt><dd className="g-display">{mmss(e.play_seconds ?? game?.elapsed_s ?? 0)}</dd></div>
+          <div><dt>Total time</dt><dd className="g-display">{mmss(e.play_seconds ?? game?.total_play_s ?? game?.elapsed_s ?? 0)}</dd></div>
           <div><dt>Keys</dt><dd className="g-display">5/5</dd></div>
         </dl>
         <div className="g-actions" style={{ justifyContent: "center" }}>

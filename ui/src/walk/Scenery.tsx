@@ -21,6 +21,8 @@ import { useQuality } from "./quality";
 import { LampGlow, NearLamps } from "./gfx/Lamps";
 import { Atmosphere } from "./gfx/Particles";
 import { Finale } from "./island/Finale";
+import { Arrival } from "./island/Arrival";
+import { Clues } from "./island/Clues";
 void Anchor; void Bank;
 
 export const ICONS: Record<string, LucideIcon> = {
@@ -48,9 +50,9 @@ function props(): Record<string, Pt[]> {
   for (const m of [-18, -13, -8]) baskets.push(P(m + 0.4, 8.55 - 1.2, 0.3), P(m - 0.4, 8.55 - 1.0, 1.3));
   // harbour
   const jz = SHORE_Z;
-  barrels.push(P(-6.5, jz + 12, 0), P(-6.7, jz + 12.8, 0.4), P(-9.4, jz + 18, 0), P(-1, 44, 0.2), P(-19.8, 44.6, 0));
-  crates.push(P(-9.6, jz + 14, 0.2), P(-6.4, jz + 20, 1.2), P(-4, 45.5, 0.3), P(-20, 42, 0.8));
-  buoys.push(P(-10, jz + 10, 0, 0.5), P(-17, 41.4, 0, 0.6), P(-17.2, 42.3, 0, 0.5), P(5.3, 44.2, 0, 0.55));
+  barrels.push(P(-1, 44, 0.2), P(-19.8, 44.6, 0));   // (the jetty cargo is built in island/props.ts so it sits on the deck)
+  crates.push(P(-4, 45.5, 0.3), P(-20, 42, 0.8));
+  buoys.push(P(-12.6, jz + 10.9, 0, 0.5), P(-17, 41.4, 0, 0.6), P(-17.2, 42.3, 0, 0.5), P(5.3, 44.2, 0, 0.55));
   stools.push(P(-16.2, 45, 0), P(5.9, 44.8, 0.5));
   return { doorPlants, baskets, chalk, benches, barrels, crates, buoys, tables, stools, flowersPots };
 }
@@ -72,9 +74,9 @@ function Boats() {
   return (
     <>
       <group ref={g} position={[BOAT.x, y, BOAT.z]} rotation={[0, BOAT.ry, 0]}><BobInner><primitive object={esc} /></BobInner></group>
-      <Bob pos={[JETTY_ARM.x0 + 2.2, y, JETTY_ARM.z + 2.2]} ry={1.55} amp={0.04}><primitive object={small[0]} /></Bob>
-      <Bob pos={[JETTY_ARM.x0 + 6.2, y, JETTY_ARM.z + 2.1]} ry={1.62} ph={2} amp={0.04}><primitive object={small[1]} /></Bob>
-      <Bob pos={[JETTY_ARM.x0 + 4.2, y, JETTY_ARM.z - 2.0]} ry={-1.57} ph={4} amp={0.04}><primitive object={small[2]} /></Bob>
+      <Bob pos={[JETTY_ARM.x0 + 2.2, y, JETTY_ARM.z + 2.8]} ry={1.55} amp={0.04}><primitive object={small[0]} /></Bob>
+      <Bob pos={[JETTY_ARM.x0 + 6.2, y, JETTY_ARM.z + 2.8]} ry={1.62} ph={2} amp={0.04}><primitive object={small[1]} /></Bob>
+      <Bob pos={[JETTY_ARM.x0 + 4.2, y, JETTY_ARM.z - 2.8]} ry={-1.57} ph={4} amp={0.04}><primitive object={small[2]} /></Bob>
       <Bob pos={[-24, y, SHORE_Z + 18]} ry={0.5} ph={1} amp={0.06}><primitive object={fish[0]} /></Bob>
       <Bob pos={[9, y, SHORE_Z + 24]} ry={2.4} ph={3} amp={0.06}><primitive object={fish[1]} /></Bob>
     </>
@@ -88,15 +90,26 @@ function BobInner({ children }: { children: React.ReactNode }) {
 
 function BoatYard() {
   const hull = useMemo(() => boatGroup({ len: 7.4, beam: 2.6, top: "#efe6d0", band: "#9a3a30", low: "#3a5a4a" }), []);
-  const st = useMemo(() => { const b = new Bld(); b.setT(14.5, 0, 41, 0.35); for (const z of [-1.8, 0, 1.8]) for (const x of [-1.0, 1.0]) { b.box("darkWood", x - 0.08, 0, z - 0.08, x + 0.08, 1.35, z + 0.08, "#7a6248"); } for (const z of [-1.8, 0, 1.8]) b.box("darkWood", -1.4, 1.2, z - 0.1, 1.4, 1.32, z + 0.1, "#6a5238"); return b.build(); }, []);
-  return <><group position={[14.5, 1.75, 41]} rotation={[0, 0.35 + Math.PI / 2, 0]} scale={[1, 1, 1]}><primitive object={hull} /></group>{st.map((m, i) => <primitive key={i} object={m} />)}</>;
+  // cradle in the hull frame (local z = hull axis): two bunks with side blocks + a keel timber, hull keel at y 1.19
+  const st = useMemo(() => {
+    const b = new Bld(); b.setT(14.5, 0, 41, 0.35 + Math.PI / 2);
+    for (const z of [-2.2, 1.4]) {
+      b.box("darkWood", -1.3, 0, z - 0.14, 1.3, 0.12, z + 0.14, "#6a5238");                      // sleeper on the ground
+      for (const x of [-0.85, 0.85]) b.box("darkWood", x - 0.07, 0.12, z - 0.07, x + 0.07, 1.26, z + 0.07, "#7a6248");   // legs up to the bilge
+      b.box("darkWood", -0.07, 0.12, z - 0.07, 0.07, 1.05, z + 0.07, "#7a6248");                 // keel post
+      b.box("darkWood", -1.0, 1.1, z - 0.06, 1.0, 1.18, z + 0.06, "#6a5238");                    // cross tie
+    }
+    b.box("darkWood", -0.1, 1.05, -3.0, 0.1, 1.185, 1.5, "#6a5238");                              // keel timber
+    return b.build();
+  }, []);
+  return <><group position={[14.5, 1.75, 41]} rotation={[0, 0.35 + Math.PI / 2, 0]}><primitive object={hull} /></group>{st.map((m, i) => <primitive key={i} object={m} />)}</>;
 }
 
 /** two small dinghies pulled up on the sand, one upturned */
 function Dinghies() {
   const hulls = useMemo(() => [
-    { g: boatGroup({ len: 3.3, beam: 1.45, top: "#e9dfc6", band: "#2f6f8a", low: "#8a3a30", deck: "#b89a6a" }), p: [-17.5, 0.5, SHORE_Z - 5.8] as [number, number, number], r: [0.12, 0.7, 0.14] as [number, number, number] },
-    { g: boatGroup({ len: 3.0, beam: 1.35, top: "#d9c9a0", band: "#9a3a30", low: "#3a5a4a", deck: "#a88a5a" }), p: [-1.2, 0.46, SHORE_Z - 3.2] as [number, number, number], r: [-0.1, -0.5, 0.08] as [number, number, number] },
+    { g: boatGroup({ len: 3.3, beam: 1.45, top: "#e9dfc6", band: "#2f6f8a", low: "#8a3a30", deck: "#b89a6a" }), p: [-17.5, 0.37, SHORE_Z - 5.8] as [number, number, number], r: [0, 0.7, 0.03] as [number, number, number] },
+    { g: boatGroup({ len: 3.0, beam: 1.35, top: "#d9c9a0", band: "#9a3a30", low: "#3a5a4a", deck: "#a88a5a" }), p: [-1.2, 0.36, SHORE_Z - 3.2] as [number, number, number], r: [0, -0.5, -0.03] as [number, number, number] },
   ], []);
   return <>{hulls.map((h, i) => <group key={i} position={h.p} rotation={h.r}><primitive object={h.g} /></group>)}</>;
 }
@@ -147,6 +160,8 @@ export const Scenery = memo(function Scenery({ night, anim = true, hour, wet = 0
       {meshes.map((m) => <primitive key={m.uuid} object={m} />)}
       <Boats />
       <Finale />
+      <Arrival />
+      <Clues />
       <BoatYard />
       <Dinghies />
       <Pond />
