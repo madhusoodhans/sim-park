@@ -4,6 +4,7 @@ import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { COAST, GREEN, LIGHTHOUSE, POND_C, SHORE_Z, SPECS, coastSD, hillH, inFootprint, mulberry, roadDist, terrainH, JETTY_RECT, HILL } from "./layout";
 import { tex } from "./mats";
+import { SPOTS3 } from "../world";
 import { Palms } from "./Palms";
 import { reducedMotion } from "../quality";
 
@@ -24,6 +25,8 @@ function scatter(seed: number, n: number, ok: (x: number, z: number) => boolean,
   }
   return out;
 }
+/** ground where people stand or walk (paths, crowd spots, verandas and terraces, the jetty): no grass clumps there, they would read as feet sunk in the grass */
+const trodden = (x: number, z: number) => roadDist(x, z) < 1.5 || Object.values(SPOTS3).some((q) => Math.abs(x - q.cx) < q.hw + 1.5 && Math.abs(z - q.cz) < q.hd + 1.5) || SPECS.some((s) => (s.veranda || s.porch || s.feat === "diner") && inFootprint(x, z, 3.2) && Math.hypot(x - s.x, z - s.z) < Math.max(s.w, s.d)) || (Math.abs(x - JETTY_RECT.x) < 3.5 && z > JETTY_RECT.z0 - 3);
 const land = (m: number) => (x: number, z: number) => coastSD(x, z) < -m;
 const inBeach = (a: number, b: number) => (x: number, z: number) => { const d = coastSD(x, z); return d > -b && d < -a; };
 void COAST; void SHORE_Z; void SPECS;
@@ -102,7 +105,7 @@ function clumpGeometry(seed: number, blades: number, hMin: number, hMax: number)
 }
 function Grass({ k, q }: { k: number; q: "low" | "medium" | "high" }) {
   const d = useMemo(() => {
-    const lawn = scatter(31, Math.round(1500 * k), (x, z) => land(2.5)(x, z) && coastSD(x, z) > -22 && roadDist(x, z) > 0.9 && !inFootprint(x, z, 0.5) && hillH(x, z) < 0.3 && !(Math.abs(x - JETTY_RECT.x) < 3 && z > 40) && Math.hypot((x - POND_C.x) / (POND_C.rx + 0.5), (z - POND_C.z) / (POND_C.rz + 0.5)) > 1, [-75, -55, 82, 60], 0.8, 1.5, 0.7, 6);
+    const lawn = scatter(31, Math.round(1500 * k), (x, z) => !trodden(x, z) && land(2.5)(x, z) && coastSD(x, z) > -22 && roadDist(x, z) > 0.9 && !inFootprint(x, z, 0.5) && hillH(x, z) < 0.3 && !(Math.abs(x - JETTY_RECT.x) < 3 && z > 40) && Math.hypot((x - POND_C.x) / (POND_C.rx + 0.5), (z - POND_C.z) / (POND_C.rz + 0.5)) > 1, [-75, -55, 82, 60], 0.8, 1.5, 0.7, 6);
     // hugging the walls, fences and kerbs where grass grows long
     const edge: Pt[] = [];
     const r = mulberry(35);
@@ -111,7 +114,7 @@ function Grass({ k, q }: { k: number; q: "low" | "medium" | "high" }) {
       for (let i = 0; i < Math.round(26 * k); i++) {
         const side = Math.floor(r() * 4), t = r() * 2 - 1;
         const x = s.x + (side < 2 ? t * hw : (side === 2 ? -hw : hw) + (r() - 0.5) * 0.5), z = s.z + (side < 2 ? (side === 0 ? -hd : hd) + (r() - 0.5) * 0.5 : t * hd);
-        if (land(2)(x, z) && roadDist(x, z) > 0.5 && !inFootprint(x, z, 0.25) && hillH(x, z) < 0.3) edge.push({ x, z, s: 1.1 + r() * 0.8, ry: r() * 6.28 });
+        if (!trodden(x, z) && land(2)(x, z) && !inFootprint(x, z, 0.25) && hillH(x, z) < 0.3) edge.push({ x, z, s: 1.1 + r() * 0.8, ry: r() * 6.28 });
       }
     }
     const dune = scatter(34, Math.round(300 * k), (x, z) => inBeach(5, 14)(x, z) && roadDist(x, z) > 2 && !inFootprint(x, z, 1) && !(Math.abs(x - JETTY_RECT.x) < 4 && z > 40), [-75, -55, 82, 60], 1.4, 2.2, 2.6);

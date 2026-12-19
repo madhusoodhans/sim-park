@@ -35,7 +35,7 @@ import { WalkChat } from "./Chat";
 import { useTalk } from "./talk/useTalk";
 import { Overheard } from "./talk/Overheard";
 import { sunU } from "./island/windfx";
-import { PROJECTOR, SPAWN, SPOTS3, clearAlong, edgeFog, layoutPlace, onLand, pastEdge, resolve, route, zoneOf } from "./world";
+import { PROJECTOR, SPAWN, SPOTS3, clearAlong, standY, edgeFog, layoutPlace, onLand, pastEdge, resolve, route, zoneOf } from "./world";
 import type { Spot } from "./world";
 
 /* ---------- shared mutable state (read by HUD at 4 Hz, written per frame) ---------- */
@@ -93,9 +93,10 @@ function Lighting({ hour, cloud, q }: { hour: number; cloud: number; q: Quality 
     <>
       <fog attach="fog" args={[hor, fogNear, fogFar]} />
       <EnvMap hour={hour} cloud={cloud} q={q} />
-      <hemisphereLight args={[new THREE.Color("#a8c4ee").lerp(new THREE.Color("#ffd2a0"), s.golden).lerp(new THREE.Color("#4d62b0"), s.night), new THREE.Color("#8fa872").lerp(new THREE.Color("#35456a"), s.night), (0.3 + s.day * 0.2 + s.golden * 0.2 + s.night * 0.25) * (P.envSize ? 0.85 : 1.2)]} />
+      <hemisphereLight args={[new THREE.Color("#a8c4ee").lerp(new THREE.Color("#b2c4ec"), s.golden).lerp(new THREE.Color("#4d62b0"), s.night), new THREE.Color("#8fa872").lerp(new THREE.Color("#a08a6a"), s.golden).lerp(new THREE.Color("#35456a"), s.night), (0.3 + s.day * 0.2 + s.golden * 0.2 + s.night * 0.25) * (P.envSize ? 0.85 : 1.2) * (1 + 0.7 * s.day)]} />
       <directionalLight key={q} ref={sun} color={warm} intensity={sunI} castShadow={q !== "low" && sunI > 0.2} shadow-mapSize={[P.shadowMap || 512, P.shadowMap || 512]} shadow-bias={-0.0004} shadow-normalBias={0.06} shadow-radius={q === "high" ? 3 : 2} shadow-camera-left={-P.shadowRange} shadow-camera-right={P.shadowRange} shadow-camera-top={P.shadowRange} shadow-camera-bottom={-P.shadowRange} shadow-camera-near={5} shadow-camera-far={190} />
       {s.night > 0.05 && <directionalLight position={[-25, 55, -30]} color="#7f9cff" intensity={s.night * 1.25} />}
+      {s.day > 0.05 && [1, -1].map((k) => <directionalLight key={k} position={[-s.dir.z * 40 * k, 16, s.dir.x * 40 * k]} color="#c2d4f0" intensity={0.5 * s.day * (1 - cloud * 0.4)} />)}   {/* side fills: walls turned edge-on to the sun (east/west at noon) are never left black */}
       {s.day > 0.05 && <directionalLight position={[-s.dir.x * 40, 22, -s.dir.z * 40]} color="#b6cdee" intensity={0.6 * s.day * (1 - s.golden * 0.35) * (1 - cloud * 0.4)} />}   {/* cool sky fill from the shaded side: shadowed walls read blue-grey, never black */}
     </>
   );
@@ -203,7 +204,7 @@ function Player({ chatOpen, onFrame, onEdge }: { chatOpen: boolean; onFrame: () 
     { const tk = S.talk.id != null && S.talk.until > Date.now(); if (tk && !wasTalk.current) anim.current.greet = performance.now(); wasTalk.current = tk; }   // the traveller waves when a chat starts
     anim.current.speed = animSp.current < 0.12 ? 0 : animSp.current; anim.current.paused = S.paused;
     if (!S.edge && pastEdge(p.x, p.z)) { S.edge = 1; onEdge(); }
-    if (g.current) { g.current.position.set(p.x, 0, p.z); g.current.rotation.y = p.yaw; }
+    if (g.current) { const u = g.current.userData, ty = finaleState.active ? 0 : standY(p.x, p.z); u.y = u.y === undefined ? ty : u.y + (ty - u.y) * (1 - Math.exp(-dt * 30)); g.current.position.set(p.x, u.y, p.z); g.current.rotation.y = p.yaw; }
     // the camera follows behind the walking direction: while walking away from it, and gently after the keys are released
     if (!paused && now - c.orbitAt > 900) {
       if (fwd > 0 && sp > 0.5) c.yaw += angDiff(c.yaw, p.yaw + Math.PI) * (1 - Math.exp(-dt * 0.9));
@@ -298,7 +299,7 @@ function Npc({ n, target, ui }: { n: J; target: Spot; ui: NpcUi }) {
     if (wantYaw != null) { const a = angDiff(s.yaw, wantYaw), da = a * (1 - Math.exp(-dt * k)), mx = rate * dt; s.yaw += Math.max(-mx, Math.min(mx, da)); }
     const walking = s.v > 0.1;
     A.speed = walking ? s.v : 0; A.talk = holding;
-    if (g.current) { g.current.position.set(s.x, 0, s.z); g.current.rotation.y = s.yaw; }
+    if (g.current) { const u = g.current.userData, ty = standY(s.x, s.z); u.y = u.y === undefined ? ty : u.y + (ty - u.y) * (1 - Math.exp(-dt * 30)); g.current.position.set(s.x, u.y, s.z); g.current.rotation.y = s.yaw; }
     S.npc.set(n.id, { x: s.x, z: s.z, walking });
     L.npc.set(n.id, { x: s.x, z: s.z });
     if (ring.current && !reduced) { const kk = 1 + Math.sin(clock.elapsedTime * 4) * 0.08; ring.current.scale.set(kk, kk, 1); }

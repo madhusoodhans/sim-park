@@ -4,6 +4,16 @@ import type { Spec, V2 } from "./island/layout";
 
 export { COAST, ROADS, terrainH, SEA_LEVEL };
 export const groundY = terrainH;
+import { DECKS } from "./island/decks";
+/** the height of the surface a person stands on at (x, z): terrain, the jetty, or a veranda / terrace slab (people sit on top of it, never sink into it) */
+export function standY(x: number, z: number): number {
+  let y = terrainH(x, z);
+  const J = JETTY_RECT, A = JETTY_ARM;
+  if ((Math.abs(x - J.x) < J.w / 2 + 0.05 && z > J.z0 && z < J.z1) || (x > A.x0 && x < J.x && Math.abs(z - A.z) < A.w / 2 + 0.05)) y = Math.max(y, 0);
+  for (const d of DECKS) if (x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1 && d.y > y) y = d.y;
+  return y;
+}
+(window as unknown as { __standY: unknown; __decks: unknown }).__standY = standY; (window as unknown as { __decks: unknown }).__decks = DECKS;   // dev hooks
 
 /* ---------- legacy shapes (the 2D town art and the radar still read these) ---------- */
 export interface Box { id: string; x: number; z: number; w: number; d: number; h: number; wall: string; roof: string; kind: string; rot?: number }

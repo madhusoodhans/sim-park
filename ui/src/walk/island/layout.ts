@@ -87,33 +87,33 @@ export const SPECS: Spec[] = [
   /* north side of the main street (doors face south) */
   B("cafe", "cafe", "S", -46, NZ(-46), 0, 8, 7, 1, { wall: "#9fc9d8", trim: "#fdfbf4", roof: "hip", roofCol: "#e8b9a0", sign: "CAFE", signCol: "#2c5d73", awning: "#2f8aa0", feat: "cafe", shutters: "#f7f2e8" }),
   B("bank", "bank", "S", -34, NZ(-34), 0, 9, 8, 2, { wallMat: "plaster", wall: "#e0b66d", trim: "#fbf6e8", roof: "hip", roofCol: "#c9694a", sign: "BANK", signCol: "#3a2f22", feat: "bank", shutters: "#2f5a4a" }),
-  B("supermarket", "store", "S", -19, NZ(-19), 0, 12, 9, 1, { wallMat: "siding", wall: "#a9d4be", trim: "#fff9ea", roof: "gable", roofMat: "tin", roofCol: "#b9594a", sign: "GENERAL STORE", signCol: "#7a2e24", veranda: true, feat: "store" }),
+  B("supermarket", "store", "S", -19, NZ(-19), 0, 12, 9, 1, { wallMat: "plaster", wall: "#a9d4be", trim: "#fff9ea", roof: "gable", roofMat: "tin", roofCol: "#b9594a", sign: "GENERAL STORE", signCol: "#7a2e24", veranda: true, feat: "store" }),
   B("city_hall", "hall", "S", 5, NZ(5), 0, 11, 9, 2, { wall: "#f6f1e6", trim: "#ffffff", roof: "hip", roofCol: "#bc5d43", sign: "TOWN HALL", signCol: "#1f3a5a", feat: "clock", shutters: "#2a5a7a" }),
   B("library", "library", "S", 24, NZ(24), 0, 9, 8, 1, { wallMat: "plaster", wall: "#e8957c", trim: "#fff6e6", roof: "gable", roofCol: "#a85a40", sign: "LIBRARY", signCol: "#5a2a22", porch: 2, feat: "library", shutters: "#3f6b63", chimney: true }),
   B("office", "office", "S", 46, NZ(46), 0, 10, 8, 2, { wallMat: "limewash", wall: "#d8c49a", trim: "#2c3a44", roof: "flat", roofMat: "tin", roofCol: "#3b4650", sign: "TECH OFFICE", signCol: "#1c2a34", feat: "modern" }),
   /* south side (doors face north) */
   B("police", "police", "N", -46, SZ(-46), 0, 8, 7, 1, { wall: "#d3dbe4", trim: "#2c4a78", roof: "hip", roofCol: "#7a9bb8", sign: "POLICE STATION", signCol: "#1f3a6a", feat: "police", roofMat: "tin" }),
-  B("restaurant", "diner", "N", -30, SZ(-30), 0, 10, 8, 1, { wallMat: "siding", wall: "#f2a48e", trim: "#fff7e8", roof: "shed", roofMat: "tin", roofCol: "#8a9aa0", sign: "DINER", signCol: "#fdf3d4", awning: "#c24a3a", feat: "diner" }),
+  B("restaurant", "diner", "N", -30, SZ(-30), 0, 10, 8, 1, { wallMat: "plaster", wall: "#f3c3a8", trim: "#fff7e8", roof: "shed", roofMat: "tin", roofCol: "#8a9aa0", sign: "DINER", signCol: "#fdf3d4", awning: "#c24a3a", feat: "diner" }),
   /* harbour */
-  B("theatre", "harbour", "E", -14.8, 38, 0, 10, 7, 1, { wallMat: "siding", wall: "#4d7f8f", trim: "#f4eee2", roof: "gable", roofMat: "tin", roofCol: "#6a7076", sign: "HARBOUR", signCol: "#f4eee2", feat: "harbour", doorU: -2 }),
-  B("garage", "boatyard", "W", -2.8, 40, 0, 11, 9, 1, { wallMat: "siding", wall: "#bda07c", trim: "#efe4cf", roof: "gable", roofMat: "tin", roofCol: "#7a4a3c", sign: "BOATYARD", signCol: "#f6ecd8", feat: "boatshed" }),
+  B("theatre", "harbour", "E", -14.8, 38, 0, 10, 7, 1, { wallMat: "plaster", wall: "#8fc3c9", trim: "#f4eee2", roof: "gable", roofMat: "tin", roofCol: "#6a7076", sign: "HARBOUR", signCol: "#f4eee2", feat: "harbour", doorU: -2 }),
+  B("garage", "boatyard", "W", -2.8, 40, 0, 11, 9, 1, { wallMat: "plaster", wall: "#d9c196", trim: "#efe4cf", roof: "gable", roofMat: "tin", roofCol: "#7a4a3c", sign: "BOATYARD", signCol: "#f6ecd8", feat: "boatshed" }),
   B("gym", "motel", "E", -11.8, 22, 0, 17, 6.4, 1, { wall: "#f2c9a4", trim: "#ffffff", roof: "shed", roofMat: "tin", roofCol: "#4b8a8a", sign: "MOTEL", signCol: "#2b6a74", veranda: true, feat: "motel" }),
   /* up the hill */
   B("hospital", "hospital", "S", -22, -26.5, 0, 14, 8, 1, { wall: "#f4f6f4", trim: "#d9e6e3", roof: "hip", roofCol: "#6a9a9a", sign: "HOSPITAL", signCol: "#b83a3a", feat: "hospital", roofMat: "roofTile", shutters: "#7fb2b0" }),
   B("school", "school", "S", 10, -26.5, 0, 15, 8, 1, { wallMat: "plaster", wall: "#e9c98c", trim: "#fff8ea", roof: "gable", roofCol: "#b4543c", sign: "SCHOOL", signCol: "#4a3022", feat: "school", shutters: "#47705a" }),
   /* cottages (homes) */
   B("homes", "h1", "E", -45.5, 20, 0, 7, 6, 1, { wall: "#f7efe0", trim: "#ffffff", roof: "gable", roofCol: "#c4714f", shutters: "#4d8da5", porch: 1.6, chimney: true }),
-  B("homes", "h2", "W", -33, 22, 0, 7, 6, 1, { wallMat: "siding", wall: "#8fb7c9", trim: "#fff", roof: "gable", roofMat: "tin", roofCol: "#a24a3a", porch: 1.6 }),
+  B("homes", "h2", "W", -33, 22, 0, 7, 6, 1, { wallMat: "plaster", wall: "#8fb7c9", trim: "#fff", roof: "gable", roofMat: "tin", roofCol: "#a24a3a", porch: 1.6 }),
   B("homes", "h3", "E", -46, 31, 0, 6, 5.5, 1, { wall: "#e8c27d", trim: "#fff", roof: "hip", roofCol: "#b35a3c", shutters: "#2f6a5a" }),
   B("homes", "h4", "E", 39.5, 7, 0, 7, 6, 1, { wall: "#f1b9a0", trim: "#fff", roof: "gable", roofCol: "#9c4a38", shutters: "#3f7a6a", porch: 1.5, chimney: true }),
-  B("homes", "h5", "W", 46.5, 14, 0, 7, 6, 1, { wallMat: "siding", wall: "#c8dcc6", trim: "#fff", roof: "gable", roofMat: "tin", roofCol: "#7a8a90", porch: 1.5 }),
+  B("homes", "h5", "W", 46.5, 14, 0, 7, 6, 1, { wallMat: "plaster", wall: "#c8dcc6", trim: "#fff", roof: "gable", roofMat: "tin", roofCol: "#7a8a90", porch: 1.5 }),
   B("homes", "h6", "E", 40, 25, 0, 6.5, 6, 2, { wall: "#f6f0e2", trim: "#fff", roof: "gable", roofCol: "#bd6a48", shutters: "#2a6a8a", chimney: true }),
-  B("homes", "h7", "W", 52, 30, 0, 6, 5.5, 1, { wallMat: "siding", wall: "#e2b25c", trim: "#fff", roof: "hip", roofMat: "tin", roofCol: "#6a4a3a", porch: 1.4 }),
+  B("homes", "h7", "W", 52, 30, 0, 6, 5.5, 1, { wallMat: "plaster", wall: "#e2b25c", trim: "#fff", roof: "hip", roofMat: "tin", roofCol: "#6a4a3a", porch: 1.4 }),
   B("homes", "h8", "N", 38, -10 + 40, 0, 6, 6, 1, { wall: "#cfe2e8", trim: "#fff", roof: "gable", roofCol: "#b9603f" }),
   /* stilt huts by the beach */
-  B("homes", "s1", "W", 63, 20, 0, 5, 4.5, 1, { wallMat: "siding", wall: "#78b5b2", trim: "#fff4dc", roof: "gable", roofMat: "thatch", roofCol: "#d8c28a", feat: "stilts", porch: 1.6 }),
-  B("homes", "s2", "N", 50, 41, 0, 5, 4.5, 1, { wallMat: "siding", wall: "#e8a56a", trim: "#fff4dc", roof: "gable", roofMat: "thatch", roofCol: "#d8c28a", feat: "stilts", porch: 1.6 }),
-  B("homes", "s3", "E", -50, 38, 0, 5, 4.5, 1, { wallMat: "siding", wall: "#d98a86", trim: "#fff4dc", roof: "hip", roofMat: "thatch", roofCol: "#d8c28a", feat: "stilts", porch: 1.6 }),
+  B("homes", "s1", "W", 63, 20, 0, 5, 4.5, 1, { wallMat: "plaster", wall: "#78b5b2", trim: "#fff4dc", roof: "gable", roofMat: "thatch", roofCol: "#d8c28a", feat: "stilts", porch: 1.6 }),
+  B("homes", "s2", "N", 50, 41, 0, 5, 4.5, 1, { wallMat: "plaster", wall: "#e8a56a", trim: "#fff4dc", roof: "gable", roofMat: "thatch", roofCol: "#d8c28a", feat: "stilts", porch: 1.6 }),
+  B("homes", "s3", "E", -50, 38, 0, 5, 4.5, 1, { wallMat: "plaster", wall: "#d98a86", trim: "#fff4dc", roof: "hip", roofMat: "thatch", roofCol: "#d8c28a", feat: "stilts", porch: 1.6 }),
 ];
 export const SPEC_BY_KEY: Record<string, Spec> = Object.fromEntries(SPECS.map((s) => [s.key, s]));
 

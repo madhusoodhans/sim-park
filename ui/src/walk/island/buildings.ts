@@ -3,6 +3,7 @@ import { Bld } from "./geo";
 import { SPECS, LIGHTHOUSE } from "./layout";
 import type { Spec } from "./layout";
 import { paintUV, signUV } from "./mats";
+import { DECKS } from "./decks";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 function rng(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -36,6 +37,12 @@ class Ctx {
   P(f: Face, u: number, v: number, t: number): THREE.Vector3 {
     const { w, d } = this.s;
     switch (f) { case "f": return V(u, v, d / 2 + t); case "b": return V(-u, v, -d / 2 - t); case "r": return V(w / 2 + t, v, -u); default: return V(-w / 2 - t, v, u); }
+  }
+  /** register a raised walkable slab (face coordinates) so people stand on top of it */
+  deck(f: Face, u0: number, u1: number, t0: number, t1: number, y: number) {
+    const a = this.P(f, u0, 0, t0), c = this.P(f, u1, 0, t1), ry = this.s.ry, co = Math.cos(ry), si = Math.sin(ry);
+    const w = (p: THREE.Vector3) => ({ x: this.s.x + co * p.x + si * p.z, z: this.s.z - si * p.x + co * p.z }), pa = w(a), pc = w(c);
+    DECKS.push({ x0: Math.min(pa.x, pc.x), x1: Math.max(pa.x, pc.x), z0: Math.min(pa.z, pc.z), z1: Math.max(pa.z, pc.z), y });
   }
   fbox(f: Face, key: string, u0: number, v0: number, t0: number, u1: number, v1: number, t1: number, color = "#ffffff") {
     const a = this.P(f, u0, v0, t0), c = this.P(f, u1, v1, t1);
@@ -110,7 +117,7 @@ function awning(c: Ctx, f: Face, u0: number, u1: number, y: number, depth: numbe
 }
 function veranda(c: Ctx, f: Face, u0: number, u1: number, y: number, depth: number, col: string, rail = true) {
   const n = Math.max(2, Math.round((u1 - u0) / 2.4)), dk = shade(col, 0.9);
-  c.fbox(f, "darkWood", u0, 0, 0, u1, 0.2, depth, "#bfa585");
+  c.fbox(f, "darkWood", u0, 0, 0, u1, 0.2, depth, "#bfa585"); c.deck(f, u0, u1, 0, depth, 0.2);
   for (let i = 0; i <= n; i++) {
     const u = u0 + 0.12 + ((u1 - u0 - 0.24) * i) / n;
     c.fbox(f, "paint", u - 0.07, 0.2, depth - 0.2, u + 0.07, y, depth - 0.06, col);                   // post
@@ -341,7 +348,7 @@ function feature(c: Ctx, E: number, doorCol: string) {
     }
     case "store": {
       // false front above the veranda and crates stacked by the wall
-      c.fbox("f", "siding", -w / 2, E - 0.1, 0, w / 2, E + 1.3, 0.2, s.wall);
+      c.fbox("f", "plaster", -w / 2, E - 0.1, 0, w / 2, E + 1.3, 0.2, s.wall);
       c.fbox("f", "paint", -w / 2 - 0.05, E + 1.3, -0.05, w / 2 + 0.05, E + 1.42, 0.25, s.trim);
       signBoard(c, "f", 0, E + 0.15, 5.4, "GENERAL STORE", "#7a2e24", "#f2e6c8", 0.9, 0.2);
       c.shop("f", -w / 2 + 1, 0.9, -1.3, 2.3); c.shop("f", 1.3, 0.9, w / 2 - 1, 2.3);
@@ -357,7 +364,7 @@ function feature(c: Ctx, E: number, doorCol: string) {
     }
     case "diner": {
       c.shop("f", -w / 2 + 0.8, 0.8, -1.1, 2.2); c.shop("f", 1.1, 0.8, w / 2 - 0.8, 2.2);
-      c.fbox("f", "darkWood", -w / 2, 0, 0, w / 2, 0.16, 2.4, "#9b7b58");   // terrace
+      c.fbox("f", "darkWood", -w / 2, 0, 0, w / 2, 0.16, 2.4, "#9b7b58"); c.deck("f", -w / 2, w / 2, 0, 2.4, 0.16);   // terrace
       for (const u of [-3.2, 0, 3.2]) { const p = c.P("f", u, 0, 1.8); b.cyl("iron", p.x, 0, p.z, 0.32, 0.32, 0.03, "#444", 10); b.cyl("iron", p.x, 0.16, p.z, 0.03, 0.03, 0.55, "#444", 6); b.cyl("paint", p.x, 0.72, p.z, 0.36, 0.36, 0.04, "#fff1d6", 12); }
       break;
     }
@@ -397,19 +404,19 @@ function feature(c: Ctx, E: number, doorCol: string) {
     }
     case "harbour": {
       // boathouse: hoist beam over a loading door, lifebuoy and lantern
-      c.fbox("f", "paint", -w / 2 + 1, 0.15, 0, -w / 2 + 3.1, 3.1, 0.06, "#6b3a2a");
+      c.fbox("f", "paint", -w / 2 + 1, 0.15, 0, -w / 2 + 3.1, 3.1, 0.06, "#b0644c");
       c.fbox("f", "paint", 1.5, E - 0.9, 0.1, 5.2, E - 0.78, 2.0, "#4a3a2a");
       c.fbox("f", "iron", 2.0, E - 1.5, 1.6, 2.04, E - 0.9, 1.64, "#333");
       b.cyl("paint", c.P("f", 3.4, 0, 0.5).x, 1.4, c.P("f", 3.4, 0, 0.5).z, 0.3, 0.3, 0.08, "#d8452e", 14);
       break;
     }
     case "boatshed": {
-      c.fbox("f", "paint", -3.4, 0.15, 0, 3.4, 3.2, 0.06, "#6b4a30");
-      for (let u = -3.2; u < 3.3; u += 0.8) c.fbox("f", "paint", u, 0.15, 0.05, u + 0.04, 3.2, 0.1, "#3a2a1e");
+      c.fbox("f", "paint", -3.4, 0.15, 0, 3.4, 3.2, 0.06, "#a47c56");
+      for (let u = -3.2; u < 3.3; u += 0.8) c.fbox("f", "paint", u, 0.15, 0.05, u + 0.04, 3.2, 0.1, "#7c5c3e");
       c.fbox("f", "paint", -3.5, 3.2, 0, 3.5, 3.4, 0.2, "#efe4cf");
       // lean-to
-      b.box("siding", w / 2, 0.4, -d / 2, w / 2 + 3, 2.6, d / 2 - 2, "#7a5a3e");
-      b.slab("tin", w / 2 + 3.4, 2.5, -d / 2 - 0.2, d - 1.6, 3.4, 0.1, 0.12, "#8a6a5a", -Math.PI / 2);
+      b.box("paint", w / 2, 0.4, -d / 2, w / 2 + 3, 2.6, d / 2 - 2, "#cdb48e");
+      b.slab("tin", w / 2 + 3.4, 2.5, -d / 2 - 0.2, d - 1.6, 3.4, 0.1, 0.12, "#a88a78", -Math.PI / 2);
       break;
     }
     case "motel": {
@@ -459,7 +466,7 @@ function lighthouse(b: Bld) {
 }
 
 export function addBuildings(b: Bld) {
-  (window as unknown as Record<string, unknown>).__specs = SPECS;
+  (window as unknown as Record<string, unknown>).__specs = SPECS; DECKS.length = 0;
   for (const s of SPECS) house(b, s);
   lighthouse(b);
 }

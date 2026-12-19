@@ -11,25 +11,32 @@ export function sunAt(hour: number): SunState {
   const elev = Math.sin(a);
   const dir = new THREE.Vector3(Math.cos(a) * 0.9, Math.max(-0.4, elev), 0.5 - 0.1 * Math.cos(a)).normalize();   // the sun arcs through the southern sky: it rises in the east and sets over the sea in the south-west
   const day = THREE.MathUtils.smoothstep(elev, 0.02, 0.4);
-  const golden = THREE.MathUtils.clamp(1 - Math.abs(elev - 0.12) / 0.28, 0, 1) * (elev > -0.05 ? 1 : 0);
+  const evening = THREE.MathUtils.smoothstep(hour, 15.6, 18.9) * (hour > 12 ? 1 : 0);   // the long warm afternoon: the finale (game hour 18.3) already glows
+  const golden = Math.max(THREE.MathUtils.clamp(1 - Math.abs(elev - 0.12) / 0.28, 0, 1), evening * THREE.MathUtils.smoothstep(elev, -0.05, 0.1)) * (elev > -0.05 ? 1 : 0);
   const night = 1 - THREE.MathUtils.smoothstep(elev, -0.12, 0.08);
   return { elev, dir, day, golden, night };
 }
 
 const VERT = `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * p; gl_Position.z = gl_Position.w; }`;
 const FRAG = `
-varying vec3 vDir; uniform vec3 uSun; uniform vec3 uZenith; uniform vec3 uHorizon; uniform float uNight; uniform float uTime; uniform float uCloud; uniform vec3 uSunCol; uniform vec3 uMoon;
+varying vec3 vDir; uniform vec3 uSun; uniform vec3 uZenith; uniform vec3 uHorizon; uniform float uNight; uniform float uTime; uniform float uCloud; uniform vec3 uSunCol; uniform vec3 uMoon; uniform vec3 uMid; uniform float uGolden;
 float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
 float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*n2(p); p*=2.03; a*=.5; } return v; }
 void main(){
   vec3 d = normalize(vDir); float e = clamp(d.y, 0.0, 1.0);
   vec3 col = mix(uHorizon, uZenith, pow(e, 0.45));
+  if (uGolden > 0.01) {   // three stops so orange never meets blue head-on (that mix is grey-lilac): gold -> pale cyan-blue -> clear blue
+    vec3 tri = mix(uHorizon, vec3(1.0, 0.86, 0.66), smoothstep(0.0, 0.1, e));      // gold -> warm cream -> clear blue: no pink/lilac in between
+    tri = mix(tri, uMid, smoothstep(0.08, 0.34, e));
+    tri = mix(tri, uZenith, smoothstep(0.25, 0.8, e));
+    col = mix(col, tri, uGolden);
+  }
   if (d.y < 0.0) col = uHorizon;
   vec3 sdir = normalize(uSun);
   float sd = max(dot(d, sdir), 0.0);
   float sunUp = smoothstep(-0.08, 0.05, sdir.y);
-  col += uSunCol * (pow(sd, 6.0) * 0.12 + pow(sd, 48.0) * 0.35 + pow(sd, 700.0) * 1.2) * sunUp;
+  col += uSunCol * (pow(sd, 6.0) * (0.12 + 0.04 * uGolden) + pow(sd, 48.0) * (0.35 + 0.25 * uGolden) + pow(sd, 700.0) * 1.2) * sunUp;
   float disc = smoothstep(0.99955, 0.99975, sd);
   col = mix(col, uSunCol * 9.0, disc * sunUp);
   if (d.y > 0.0) {
@@ -54,11 +61,13 @@ const FRAG_SIMPLE = `varying vec3 vDir; uniform vec3 uSun; uniform vec3 uZenith;
 export function SkyDome({ hour, cloud, simple = false }: { hour: number; cloud: number; simple?: boolean }) {
   const mat = useRef<THREE.ShaderMaterial>(null);
   const s = useMemo(() => sunAt(hour), [hour]);
-  const uniforms = useMemo(() => ({ uSun: { value: new THREE.Vector3() }, uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uNight: { value: 0 }, uTime: { value: 0 }, uCloud: { value: 0 }, uSunCol: { value: new THREE.Color() }, uMoon: { value: new THREE.Vector3(-0.45, 0.62, -0.64) } }), []);
-  const zen = new THREE.Color("#1f62d2").lerp(new THREE.Color("#2b68c4"), s.golden).lerp(new THREE.Color("#050a22"), s.night);
-  const hor = new THREE.Color("#a9d4f4").lerp(new THREE.Color("#ffb77c"), s.golden).lerp(new THREE.Color("#1b2a55"), s.night);
+  const uniforms = useMemo(() => ({ uSun: { value: new THREE.Vector3() }, uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uNight: { value: 0 }, uTime: { value: 0 }, uCloud: { value: 0 }, uSunCol: { value: new THREE.Color() }, uMoon: { value: new THREE.Vector3(-0.45, 0.62, -0.64) }, uMid: { value: new THREE.Color() }, uGolden: { value: 0 } }), []);
+  const gc = THREE.MathUtils.smoothstep(s.golden, 0, 0.5);   // the colours commit to "sunset" early; lighting keeps the gradual value
+  const zen = new THREE.Color("#1f62d2").lerp(new THREE.Color("#1c5fd6"), gc).lerp(new THREE.Color("#050a22"), s.night);
+  const hor = new THREE.Color("#a9d4f4").lerp(new THREE.Color("#ffbe74"), gc).lerp(new THREE.Color("#1b2a55"), s.night);
   const sunCol = new THREE.Color("#fff2d8").lerp(new THREE.Color("#ff9a48"), s.golden).lerp(new THREE.Color("#8fa8ff"), s.night * 0.7);
-  zen.lerp(new THREE.Color("#6f7d90"), cloud * 0.35 * (1 - s.night)); hor.lerp(new THREE.Color("#a9b2bd"), cloud * 0.4 * (1 - s.night));
+  zen.lerp(new THREE.Color("#6f7d90"), cloud * 0.35 * (1 - s.night) * (1 - s.golden * 0.85)); hor.lerp(new THREE.Color("#a9b2bd"), cloud * 0.4 * (1 - s.night) * (1 - s.golden * 0.85));
+  uniforms.uMid.value.set("#4f9ae6").lerp(new THREE.Color("#3a64a8"), s.night); uniforms.uGolden.value = gc * (1 - s.night);
   uniforms.uSun.value.copy(s.dir); uniforms.uZenith.value.copy(zen); uniforms.uHorizon.value.copy(hor); uniforms.uNight.value = s.night; uniforms.uCloud.value = cloud; uniforms.uSunCol.value.copy(sunCol);
   useFrame(({ clock }) => { if (mat.current && !reducedMotion) mat.current.uniforms.uTime.value = clock.elapsedTime; });
   const { camera } = useThree();
@@ -73,8 +82,9 @@ export function SkyDome({ hour, cloud, simple = false }: { hour: number; cloud: 
 }
 export function skyColors(hour: number, cloud: number) {
   const s = sunAt(hour);
-  const hor = new THREE.Color("#a9d4f4").lerp(new THREE.Color("#ffb77c"), s.golden).lerp(new THREE.Color("#1b2a55"), s.night).lerp(new THREE.Color("#a9b2bd"), cloud * 0.4 * (1 - s.night));
-  const zen = new THREE.Color("#1f62d2").lerp(new THREE.Color("#2b68c4"), s.golden).lerp(new THREE.Color("#050a22"), s.night);
+  const gc = THREE.MathUtils.smoothstep(s.golden, 0, 0.5);
+  const hor = new THREE.Color("#a9d4f4").lerp(new THREE.Color("#ffbe74"), gc).lerp(new THREE.Color("#1b2a55"), s.night).lerp(new THREE.Color("#a9b2bd"), cloud * 0.4 * (1 - s.night) * (1 - s.golden * 0.85));
+  const zen = new THREE.Color("#1f62d2").lerp(new THREE.Color("#1c5fd6"), gc).lerp(new THREE.Color("#050a22"), s.night);
   return { hor, zen, s };
 }
 
