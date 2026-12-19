@@ -17,7 +17,7 @@ async def one(line):
         try:
             j = await judge.systemone("guard-eval", "town/guard", line, GUARD_Q)
             p = {k: judge.noul(j, k) for k in GUARD_Q}
-            return guard_verdict(p), p
+            return guard_verdict(p, line), p
         except Exception as e:
             err = e
     return "error:" + str(err)[:60], {}

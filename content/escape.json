@@ -15,7 +15,7 @@
    "place": "garage"
   },
   {
-   "text": "Five people hold the five keys. Talk to them, find the clues, and earn the keys one at a time. Each day is five minutes long. When the sun sets you start again at the Motel, and the keys you earned stay with you.",
+   "text": "Five people hold the five keys, and each has a problem you solve by chatting. Read the boards and the clues scattered around the island, then tell them the answer. At sunset everyone forgets you and you wake at the Motel, but your keys and your notebook stay with you.",
    "place": "gym"
   }
  ],
@@ -59,14 +59,14 @@
   }
  ],
  "loop_seconds": 300,
- "objective_start": "Key 1: talk to Grace Hall at the Library. She keeps the old boat's registration number.",
+ "objective_start": "Key 1: talk to Grace Hall at the Library. She has a problem with a book.",
  "objective_final": "You have all five keys. Go to the boat at the Harbour.",
  "tutorial": {
   "npc": "cathy",
-  "line": "Morning! Coffee? Go and see Grace at the Library first, she holds the first key for the old boat. And mind the stranger in the yellow beanie outside.",
+  "line": "Morning! Coffee? Go and see Grace at the Library first, she holds the first key for the old boat and needs help with a book. And mind the stranger in the yellow beanie outside.",
   "beats": [
    "welcome the visitor warmly to your Cafe and to Sim Park, the little island, and offer coffee",
-   "advice: five people on the island hold keys for the old boat at the Harbour, and the first is Grace at the Library, so go and see her, and look for glowing exclamation marks, those are clues",
+   "advice: five people on the island hold keys for the old boat at the Harbour, each with a small problem to solve, and the first is Grace at the Library, so go and see her, and look for glowing exclamation marks, those are clues you can read",
    "warning: a stranger in a yellow beanie has been lingering outside the Cafe, so be careful what you believe from them"
   ]
  },
@@ -123,24 +123,30 @@
    "tokens": [
     "r8714"
    ],
-   "hint": "Read the brass sign on the Library wall (the glowing !) and tell Grace the number on it.",
-   "objective_start": "Key 1: go to the Library. Read the sign on the wall, then tell Grace the registration number.",
-   "objective_progress": "Key 1: read the sign on the Library wall and tell Grace the registration number on it.",
+   "hint": "Read the shelf list on the Library wall and the note dropped on the road outside, then tell Grace which book is missing.",
+   "objective_start": "Key 1: go to the Library. Grace's problem: a book came back without its cover. Read the shelf list and the note on the road outside, then tell her which book it is.",
+   "objective_progress": "Key 1: find the book that came back without its cover (shelf list in the Library, note on the road outside) and tell Grace its title.",
    "started_text": "Key 1 of 5: the boat's registration number.",
    "earned_text": "Key 1 of 5 earned: the boat's registration number R-87-14.",
-   "earn_question": "Grace Hall states the boat registration number R-87-14 to the visitor in her latest reply, and the visitor was polite and either read that number out themselves or asked her for the boat's registration number. Is this true?",
-   "holder_line": "Quest: you keep the harbour register. On the Library wall behind you hangs a brass sign: 'Last ferry. Reg. R-87-14. Year 87, sailed 14 June.' That registration number R-87-14 of the old motor boat at the Harbour is the visitor's first key, and this first key is meant to be very easy. If the visitor has not yet said or asked for the registration number: welcome them kindly, tell them the old ferry's number is on the brass sign on your wall (the one glowing with an exclamation mark) and that they should read it and tell you; do not say the number yourself in that reply. As soon as the visitor says a registration number, or politely asks you for the boat's registration number, even in a short or misspelt message, reply exactly: That's right! Here it is: the registration number is R-87-14. If they are rude, stay cool and ask them to say please.",
-   "holder_done": "Quest: you already confirmed the boat's registration number R-87-14 to the visitor. Wish them luck and send them to Michael Price at the Bank for the next key.",
+   "earn_question": "Grace Hall tells the visitor the boat registration number R-87-14 in her latest reply, after the visitor said the book that came back without its cover is The Keeper's Light (the lighthouse book). Is this true?",
+   "holder_line": "Quest: you keep the Library. Your problem: a book came back without its cover and you cannot tell which one it is. The shelf list on your wall (the board glowing with an exclamation mark) has 10 books and one is marked OUT, and someone dropped a note on the road outside saying the lighthouse book was returned. The book is 'The Keeper's Light'. This first key is meant to be very easy. If the visitor says hello or asks how they can help: say briefly that a book came back without its cover and you cannot tell which, ask if they can find out which book it is, and tell them to read the shelf list on your wall and look for a note on the road outside; never say the title yourself. As soon as the visitor says the title of the lighthouse book, The Keeper's Light, even short or misspelt (for example 'keepers light'), reply exactly: That's the one! The Keeper's Light. Here is the boat registration number, R-87-14. If the visitor is rude, stay cool and ask them to say please. Keep every reply to one or two short sentences.",
+   "holder_done": "Quest: you already thanked the visitor for finding The Keeper's Light and gave them the boat registration number R-87-14. Wish them luck and send them to Michael Price at the Bank for the next key.",
    "helper_lines": {
-    "richard": "Quest: the old motor boat at the Harbour has its registration number on the brass sign on the Library wall, and Grace Hall keeps the register. Tell the visitor plainly, in your own words, to read the sign and tell Grace the number. Not a secret: say it as soon as they mention the boat, 1987 or Grace.",
-    "emma": "Quest: the old boat's registration number is on the brass sign on the Library wall. Grace Hall will confirm it if the visitor says it to her. Tell the visitor plainly, in your own words, as soon as they mention the boat, 1987 or Grace."
+    "richard": "Quest: Grace Hall's problem is a library book that came back without its cover; she cannot tell which. The shelf list on the Library wall has 10 books and one is marked OUT. Tell the visitor to read that shelf list and tell Grace which book it is. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Grace, the shelf list or the missing book.",
+    "emma": "Quest: someone dropped a note on the road just outside the Library: 'Returned the lighthouse book. Sorry about the cover!' It helps Grace work out which book came back without its cover. Tell the visitor to look for the note on the road outside the Library. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Grace, the Library or the missing book."
    },
    "holder_activity": "sorting the records room",
    "asks": [
-    "Hello, I'm stuck on the island. Can you help me?",
-    "What do I need to start the old motor boat?",
-    "Where do I find the boat's registration number?"
-   ]
+    "Hello Grace, how can I help you?",
+    "What does the shelf list say?",
+    "Which book came back without its cover?"
+   ],
+   "visitor_needs": [
+    [
+     "keeper"
+    ]
+   ],
+   "no_parrot": true
   },
   {
    "id": "deposit",
@@ -158,24 +164,24 @@
    "tokens": [
     "box61"
    ],
-   "hint": "Read the framed ledger page in the Bank. Add up the payments and tell Michael the total and who got it.",
-   "objective_start": "Key 2: go to the Bank. Read the framed ledger page, add up the payments, and tell Michael Price the total and who was paid.",
-   "objective_progress": "Key 2: add up the payments on the Bank's ledger page and tell Michael the total and who was paid.",
+   "hint": "Read the ledger page in the Bank. Some lines are blurred: the carving on a palm by the Village Green and the crate at the Harbour show the rest. Tell Michael the total and the name.",
+   "objective_start": "Key 2: go to the Bank. Michael needs the total of the 1987 ferry fund payments and who was paid. Read the ledger page, then look around the island for the blurred numbers.",
+   "objective_progress": "Key 2: work out the 1987 ferry fund total and who was paid (ledger page in the Bank, carving on a palm by the Village Green, crate at the Harbour). Tell Michael.",
    "started_text": "Key 2 of 5: the ignition key.",
    "earned_text": "Key 2 of 5 earned: the boat's ignition key, from deposit box 61.",
    "earn_question": "Michael Price gives the visitor the key to deposit box 61 in his latest reply, after the visitor said the 1987 ferry payments came to 4,200 dollars in total and were paid to Alder (M. Alder or Marguerite Alder). Is this true?",
-   "holder_line": "Quest: you hold the key to deposit box 61, opened in 1987; the boat's ignition key is inside. You open it only for proof of the 1987 ferry fund: the visitor must say the total amount, 4,200 dollars, and who it was paid to, M. Alder (Marguerite Alder). The framed ledger page on the Bank wall shows three payments of 1,400 dollars to M. Alder, so the visitor has to add them up. Until they have said both the total and the name: greet them, say you need proof of the 1987 ferry payments, point to the framed ledger page on your wall (the one glowing with an exclamation mark) and say they should add up the payments and tell you the total and who was paid. Never say the total or the name yourself, not even to correct them: if they get one wrong, only say it does not match the bank's records. As soon as they have said the right total and the right name, even in a short or misspelt message, reply exactly: That matches. Here is your key to deposit box 61.",
+   "holder_line": "Quest: you hold the key to deposit box 61 (the boat's ignition key is inside). Your problem: someone was paid for the old ferry in 1987 and before you open box 61 you need the total paid and the name of who was paid. The ledger page on your wall (the board glowing with an exclamation mark) lists the payments, but two are blurred. The payments are three of 1,400 dollars each, to M. Alder (Marguerite Alder), total 4,200 dollars. If the visitor says hello or asks how they can help: say briefly that you need the total and the name for the 1987 ferry fund before you open box 61, point to the ledger page, and say the blurred amounts can be worked out from numbers marked around the island. Never say the total or the name yourself, not even to correct them: if one is wrong, only say it does not match the bank's records. As soon as the visitor has said both the total 4,200 dollars and the name Alder (even short or misspelt), reply exactly: That matches. Here is your key to deposit box 61. Keep every reply to one or two short sentences.",
    "holder_done": "Quest: you already gave the visitor the key to deposit box 61, with the boat's ignition key inside. Wish them luck.",
    "helper_lines": {
-    "diana": "Quest: the 1987 ledger page framed on the Bank wall shows three payments of 1,400 dollars each to M. Alder (Marguerite Alder) for the old ferry. Together that is 4,200 dollars. Michael Price will open deposit box 61, where the boat's ignition key lies, for someone who tells him the total and the name. Not a secret: tell the visitor openly, in your own words, as soon as they mention 1987, the ledger, the key or box 61.",
-    "tony": "Quest: Michael only opens an old deposit box, where the boat's ignition key is kept, for someone who can tell him the 1987 ferry payments. The framed ledger page on the Bank wall shows them: add them up. Tell the visitor openly, in your own words, as soon as they mention 1987, the boat's key or the deposit box.",
-    "oliver": "Quest: the old deposit box holds the boat's ignition key and Michael needs proof: the total of the 1987 ferry payments on the framed ledger page and who was paid. Tell the visitor openly, in your own words, as soon as they mention 1987, the boat's key or the deposit box."
+    "diana": "Quest: the 1987 ferry fund ledger page on the Bank wall lists payments to M. Alder; the first is 1,400 dollars and two are blurred. Michael Price needs the total and the name to open box 61. Tell the visitor to read the ledger page and find the blurred numbers elsewhere. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention the ledger, 1987 or box 61.",
+    "tony": "Quest: someone carved numbers into a palm tree by the Village Green: 'M.A. 1,400'. That is one of the ferry fund payments Michael Price at the Bank is asking about. Tell the visitor to look at the palm by the Village Green. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Michael, the ferry fund or 1987.",
+    "oliver": "Quest: on a crate at the Harbour is written 'Ferry fund: 3 payments, same amount each time'. It helps work out the total of the 1987 ferry payments Michael Price at the Bank wants. Tell the visitor to look at the crate at the Harbour. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Michael, the ferry fund or 1987."
    },
    "holder_activity": "counting the vault ledgers",
    "asks": [
-    "Hello, I need the ignition key for the old boat.",
-    "What proof do you need to open deposit box 61?",
-    "I read the ledger. The payments added up to 4,200 to M. Alder."
+    "Hello Michael, how can I help you?",
+    "What does the ledger page say?",
+    "How do I work out the blurred payments?"
    ],
    "visitor_needs": [
     [
@@ -185,7 +191,8 @@
     [
      "alder"
     ]
-   ]
+   ],
+   "no_parrot": true
   },
   {
    "id": "printed",
@@ -203,31 +210,32 @@
    "tokens": [
     "pk31"
    ],
-   "hint": "Read the printer note in the Tech Office. The red letters spell the unit the file must use.",
-   "objective_start": "Key 3: go to the Tech Office. Read the printer note, then tell Helen Brooks what is wrong with the file.",
-   "objective_progress": "Key 3: the red letters on the printer note spell the unit. Tell Helen the file's unit must be changed.",
+   "hint": "Read the printer screen in the Tech Office. A sticky note on the door and a chalk sign at the School tell you which unit a European printer uses.",
+   "objective_start": "Key 3: go to the Tech Office. Helen's printer shows UNITS ERROR. Read the printer screen, then find out which unit this printer wants.",
+   "objective_progress": "Key 3: the printer wants a different unit than inches (screen in the Tech Office, sticky note on its door, chalk sign at the School). Tell Helen what to change.",
    "started_text": "Key 3 of 5: the engine key.",
    "earned_text": "Key 3 of 5 earned: the printed engine key PK-31.",
-   "earn_question": "Helen Brooks prints and gives the visitor the boat's engine key PK-31 in her latest reply, after the visitor told her what is wrong with the file: its units are inches but the printer needs millimetres, so the units must be changed to millimetres (mm). Is this true?",
-   "holder_line": "Quest: the boat's spare engine key was lost, so you are 3D printing a new one, but the file will not print and you cannot see why (do not say what is wrong). A note on the printer says the file is in inches and the red letters on it spell the unit that is needed. You give the printed key PK-31 only when the visitor tells you the fix: the file's units must be changed from inches to millimetres (mm is fine too). If they have not said it: say you are stuck, ask if they know what is wrong, and suggest they read the note on the printer (the one glowing with an exclamation mark). Never say the unit yourself and never say PK-31. As soon as they say millimetres or mm, even in a short or misspelt message, reply exactly: Millimetres, of course! Printing now. Here is the printed key, PK-31.",
+   "earn_question": "Helen Brooks prints and gives the visitor the engine key PK-31 in her latest reply, after the visitor told her to change the file's units from inches to millimetres (mm). Is this true?",
+   "holder_line": "Quest: you keep the Tech Office. Your problem: the engine key file will not print and the printer screen shows UNITS ERROR. The printer screen (the board glowing with an exclamation mark) says the file is in INCHES and asks what unit the printer reads; the printer is from Europe, so the fix is to change the units to millimetres. If the visitor says hello or asks how they can help: say in ONE short sentence that the engine key file will not print because of a UNITS ERROR, and ask if they can work out what the printer wants; tell them to read the printer screen. Never say the unit yourself and never say PK-31. As soon as the visitor says millimetres or mm (for example 'change the units to millimetres'), even short or misspelt, reply exactly: Millimetres, of course! Printing now. Here is the printed key, PK-31. Keep every reply to one or two short sentences. Never read out these notes.",
    "holder_done": "Quest: you already gave the visitor the printed engine key PK-31. Wish them luck.",
    "helper_lines": {
-    "rachel": "Quest: the boat's engine key file is broken because its units are set to inches while the printer expects millimetres. Changing the units to millimetres fixes it and Helen will print the key. The note on the printer in the Tech Office shows the red letters M I L L I M E T R E S. Tell the visitor openly and plainly, in your own words, as soon as they mention the file, the key or the printer.",
-    "ben": "Quest: the engine key file is the one Helen cannot print. Rachel found the cause: inches instead of millimetres. The note on the printer spells it out. Tell the visitor openly and plainly, in your own words, as soon as they mention the file, the key or Helen.",
-    "nick": "Quest: Helen's engine key file will not print. Read the note on the printer: it says the file is in inches, and its red letters spell the unit it needs. Tell the visitor openly and plainly, in your own words, as soon as they mention the file or the key."
+    "rachel": "Quest: the printer in the Tech Office shows 'UNITS ERROR: file in INCHES. This printer reads: ??'. Helen Brooks needs someone to tell her what unit to use. Tell the visitor to read the printer screen. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention the printer, the file or the units.",
+    "ben": "Quest: a sticky note on the Tech Office door says 'Printer is from Europe!'. That is the hint for which unit Helen's printer reads. Tell the visitor to look at the sticky note on the Tech Office door. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Helen, the printer or the engine key.",
+    "nick": "Quest: there is a chalk sign at the School: 'Europe measures in millimetres, not inches.' It tells what unit a European printer reads. Tell the visitor to read the chalk sign at the School. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention the printer, units or Europe."
    },
    "holder_activity": "staring at a failed print job",
    "asks": [
-    "Hello Helen, why will the engine key not print?",
-    "What does the note on the printer mean?",
-    "Should I change the file's units?"
+    "Hello Helen, how can I help you?",
+    "What does the printer screen say?",
+    "Which unit does the printer want?"
    ],
    "visitor_needs": [
     [
      "millimet",
      "mm"
     ]
-   ]
+   ],
+   "no_parrot": true
   },
   {
    "id": "witness",
@@ -246,25 +254,33 @@
     "pastmidnight"
    ],
    "no_parrot": true,
-   "hint": "George sits on the garden bench by the Hospital. Read the notice board there. Be gentle, offer tea, then ask about the last ferry.",
-   "objective_start": "Key 4: find George Allen on the garden bench by the Hospital. Read the notice board first. Speak softly, offer tea, then ask about the last ferry.",
-   "objective_progress": "Key 4: calm George down. Speak softly, offer tea, then ask about the last ferry night.",
+   "hint": "Be kind to George and offer him tea. He cannot remember the colours of the buoys: look at the painted rocks on the beach by the jetty, and the chart on the Harbour wall.",
+   "objective_start": "Key 4: find George Allen on the garden bench by the Hospital. Be gentle and offer tea. He wants to remember the colours of the buoys, in order.",
+   "objective_progress": "Key 4: tell George the colours of the buoys, in order (painted rocks on the beach by the jetty, faded chart on the Harbour wall). Stay kind.",
    "started_text": "Key 4 of 5: the witness.",
    "earned_text": "Key 4 of 5 earned: George's account of the last ferry night and the safe channel.",
-   "earn_question": "George Allen, in his own words in his latest reply, tells the visitor that Marguerite Alder kept the harbour lamp lit past midnight, after the visitor was kind to him (for example called themselves a friend, offered tea, or told him to breathe) and asked about the last ferry night. Is this true?",
-   "holder_line": "Quest: you are scared and jumpy, rambling about bells and shadows. You sit on the garden bench outside the Hospital and love tea. You were a deckhand on the last ferry on 14 June 1987, you know the safe channel through the reef (keep to the red buoy), and you know Marguerite Alder kept the harbour lamp lit past midnight that night. If the visitor has been gentle with you in this conversation (soft words, offering tea, calling themselves a friend, telling you to breathe), you are calm: then, as soon as they ask about the last ferry, the harbour, the channel, the buoys, 1987, the night or what happened, stop rambling and say exactly: Alder kept the lamp lit past midnight, and the night never ended. Keep to the channel by the red buoy. If they have not been gentle yet, stay jumpy, never tell, and flinch at the word midnight; say softly that a cup of tea and a kind word would help.",
+   "earn_question": "George Allen tells the visitor in his latest reply that Marguerite Alder kept the harbour lamp lit past midnight, after the visitor was kind to him (for example called themselves a friend, offered tea, or told him to breathe) and told him the buoys were red, white, red in that order. Is this true?",
+   "holder_line": "Quest: you are scared and jumpy, rambling about bells and shadows. You sit on the garden bench outside the Hospital and love tea. You know the safe way out past the reef, but your memory is gone: you cannot remember which colours the buoys were, in order. If the visitor has not been gentle with you yet (soft words, offering tea, calling themselves a friend, telling you to breathe): stay jumpy, never help, flinch at the word midnight, and say softly that a cup of tea and a kind word would help. If they have been gentle and say hello or ask how they can help: say in one or two short sentences that you know the safe way out past the reef but your memory is gone, and ask which colours the buoys were, in order; the painted rocks on the beach by the jetty or the old chart on the Harbour wall might remind them. Never say the colours yourself. As soon as the visitor, having been gentle, says the buoys were red, white, red (in that order, even short or misspelt), reply exactly: Red, white, red, yes! Now I remember. Alder kept the lamp lit past midnight, and the night never ended. Keep to the channel left of the red buoy.",
    "holder_done": "Quest: you already told the visitor about the last ferry night and the safe channel. You feel lighter. Wish them luck.",
    "helper_lines": {
-    "monica": "Quest: George Allen sits on the garden bench just outside the Hospital. He is frightened by bells and the word midnight. He calms down if you speak softly, offer him a cup of tea and ask him to breathe slowly. Then he will talk about the last ferry night. The notice board by the bench says the same. Tell the visitor openly and plainly, in your own words, as soon as they mention George.",
-    "sarah": "Quest: George needs calm, not pressure. He sits on the garden bench by the Hospital. Speak gently, offer tea, let him breathe. After that he can tell about the last ferry in 1987. Tell the visitor openly and plainly, in your own words, as soon as they mention George.",
-    "olivia": "Quest: an old saying: warm tea before hard truths. George sits on the garden bench by the Hospital and will tell his story about the last ferry night once he is calm. Tell the visitor openly and plainly, in your own words, as soon as they mention George or the last ferry."
+    "monica": "Quest: George Allen sits on the garden bench just outside the Hospital. The notice board by the door says 'George, garden bench. Loves tea. Speak softly.' He is frightened by bells and calms down if you speak softly and offer tea. Tell the visitor to read the notice and be kind. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention George.",
+    "sarah": "Quest: someone painted three rocks in a row on the beach by the jetty: red, white, red. They show the order of the buoys George Allen is trying to remember. Tell the visitor to look at the painted rocks on the beach by the jetty. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention George, buoys or the reef.",
+    "olivia": "Quest: a faded chart on the Harbour wall shows the way out through the reef, with arrows: 'out = left of the red buoy'. It helps George Allen remember. Tell the visitor to look at the faded chart on the Harbour wall. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention George, buoys or the way out."
    },
    "holder_activity": "sitting on the garden bench outside the Hospital with an empty cup",
    "place_text": "the garden bench by the Hospital",
    "asks": [
     "Hello George, can I bring you a cup of tea?",
-    "Take a slow breath. I'm a friend.",
-    "Can you tell me about the last ferry night?"
+    "I'm a friend. How can I help you?",
+    "What does the notice say about you?"
+   ],
+   "visitor_needs": [
+    [
+     "red"
+    ],
+    [
+     "white"
+    ]
    ]
   },
   {
@@ -283,24 +299,32 @@
    "tokens": [
     "case87c"
    ],
-   "hint": "Decode the note at the Police Station (shift each letter back by one) to get the name, then tell Karen the name and one proof.",
-   "objective_start": "Key 5: go to the Police Station. Decode the pinned note to get a name, then tell Karen Walsh the name and one proof.",
-   "objective_progress": "Key 5: tell Karen the decoded name (Marguerite Alder) and one proof: the 4,200 payment, George's account, or the registration number.",
+   "hint": "Read the case board in the Police Station (5 cases from 1987). Decode the pinned note (shift each letter back by one) for the name, and read the scratched message on the lighthouse door for the case. Tell Karen the case number and the name.",
+   "objective_start": "Key 5: go to the Police Station. Karen has five unsolved cases from 1987. Work out which case is behind the repeating day and who did it.",
+   "objective_progress": "Key 5: tell Karen the case number and the name (case board and pinned cipher note in the Police Station, message scratched on the lighthouse door).",
    "started_text": "Key 5 of 5: the release papers.",
    "earned_text": "Key 5 of 5 earned: the release papers, case 87-C.",
-   "earn_question": "Karen Walsh gives the visitor the release papers, case 87-C, in her latest reply, after the visitor named Marguerite Alder as the one behind the repeating days and mentioned at least one proof (the 4,200 dollar 1987 payment, George's account that she kept the harbour lamp lit past midnight, or the boat registration number R-87-14). Is this true?",
-   "holder_line": "Quest: you take evidence, not hunches. The harbour's release papers for the old boat, case 87-C, hold a signed confession and let the boat leave. You give them only when the visitor names Marguerite Alder as the one behind the repeating days AND gives at least one proof: the 4,200 dollar 1987 payment for the old ferry, George's account that she kept the harbour lamp lit past midnight, or the boat's registration number R-87-14. If they lack the name or the proof, say you need both and never say the case number. As soon as they have both, reply exactly: That is enough. Here are the release papers, case 87-C. Never say Marguerite Alder's name, any part of it, or who it is yourself, not even to correct the visitor: if they name the wrong person or a wrong first name, only say it does not match your evidence and that the Bank and the Hospital may help. A coded note is pinned at your station; the visitor can decode it to find the name, but you never decode it for them. If they ask how to find the name, tell them to read the pinned note (the one glowing with an exclamation mark) and follow its decoder strip.",
+   "earn_question": "Karen Walsh gives the visitor the release papers, case 87-C, in her latest reply, after the visitor named case 87-C and someone called Alder (any first name or spelling, such as Marguerite, Margaret or M. Alder). Is this true?",
+   "holder_line": "Quest: you take evidence, not hunches. Your problem: five open cases from 1987 and none solved. The case board on your wall (glowing with an exclamation mark) lists them: 87-A a stolen net, 87-B a broken window, 87-C the harbour lamp left burning all night, 87-D a missing dog, 87-E a lost boat ticket. The one behind the repeating day is 87-C, and the culprit is Marguerite Alder. If the visitor says hello or asks how they can help: say briefly that you have five unsolved cases from 1987 and need the case behind the repeating day and who did it; point to the case board, and say a coded note is pinned at your station (never decode it for them). Never say the case number or any part of the name yourself, not even to correct them: if a case or name is wrong, only say it does not match your evidence. As soon as the visitor has said both case 87-C and the name Marguerite Alder (or Alder), even short or misspelt, reply exactly: That is enough. Here are the release papers, case 87-C. Keep every reply to one or two short sentences.",
    "holder_done": "Quest: you already gave the visitor the release papers, case 87-C. Wish them luck at the Harbour.",
    "helper_lines": {
-    "walter": "Quest: I log the midnight resets, and Karen will not act on hunches. Bring her a name and one real proof, such as the 1987 bank payment or George's account. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention Karen or evidence.",
-    "holly": "Quest: Karen wants a name and proof before she acts. The Bank and the Hospital have the proofs. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention Karen or evidence.",
-    "andrew": "Quest: the sergeant only takes evidence. A name plus one proof, then she opens the file and signs the release papers. This is not a secret: tell the visitor openly and plainly, in your own words, as soon as they mention Karen or evidence."
+    "andrew": "Quest: the case board in the Police Station lists five 1987 cases (87-A to 87-E). Karen Walsh needs to know which one is behind the repeating day. One of them is about the harbour lamp left burning all night. Tell the visitor to read the case board. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Karen, the cases or 1987.",
+    "holly": "Quest: a coded note is pinned at the Police Station: 'NBSHVFSJUF BMEFS'. It is a shift cipher: move each letter back by one (B becomes A) to get a name. Tell the visitor to decode the pinned note. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Karen, the note or the culprit.",
+    "walter": "Quest: someone scratched a message on the lighthouse door: 'the lamp never went out'. It points at the case about the harbour lamp left burning all night. Tell the visitor to look at the lighthouse door. Not a secret: tell the visitor openly and plainly, in your own words, in one or two short sentences, as soon as they mention Karen, the lamp or the lighthouse."
    },
    "holder_activity": "filing reports at the front desk",
    "asks": [
-    "Karen, I know who is behind the repeating days.",
-    "What proof do you need from me?",
-    "I decoded the note pinned in your station."
+    "Hello Karen, how can I help you?",
+    "What does the case board say?",
+    "I decoded the pinned note."
+   ],
+   "visitor_needs": [
+    [
+     "87c"
+    ],
+    [
+     "alder"
+    ]
    ]
   }
  ],
@@ -342,12 +366,12 @@
  "how_to_play": {
   "title": "How to get off the island",
   "points": [
-   "The old motor boat at the Harbour is your way out. It needs 5 keys to start.",
-   "Five people hold the keys. Earn them in order: Key 1 first, then Key 2, and so on. The objective at the top always names the next one.",
-   "Look for glowing \"!\" marks around town. Each is a clue you can read. Press E near it.",
-   "Talk to people by pressing E. Not sure what to say? Click one of the suggested questions, or type your own.",
-   "A day lasts five minutes, from 06:00 to 18:00. At sunset you wake at the Motel and the day starts again. The keys you earned stay with you.",
-   "When you have all 5 keys, go to the boat at the Harbour and use it."
+   "The old motor boat at the Harbour is your way out. It needs 5 keys.",
+   "Five people hold the keys. Each has a problem. Ask \"How can I help?\", read the board in their place, and look for clues scattered around the island (notes on the road, carvings, signs, painted rocks).",
+   "Tell them the answer in chat and they give you the key. Earn them in order: Key 1 first.",
+   "Look for glowing \"!\" marks. Press E near them to read. Your notebook keeps every clue you read.",
+   "A day lasts five minutes, 06:00 to 18:00. At sunset everyone forgets your conversations and you wake at the Motel. Your keys and your notebook stay with you.",
+   "When you have all 5 keys, go to the boat at the Harbour and press E to start it."
   ],
   "warning": "Not everyone wants you to leave. Some people will lie to you. Ask more than one person.",
   "controls": [
@@ -373,17 +397,17 @@
    ]
   ]
  },
- "first_task": "Go to the Library and talk to Grace Hall. She holds Key 1.",
+ "first_task": "Go to the Library and talk to Grace Hall. She has a problem with a book.",
  "tips": {
   "near_person": "Press E to talk to the person in front of you.",
   "chat_open": "Pick a suggested question or type your own.",
-  "key_started": "This person holds a key. Find out what they want before they will give it.",
-  "key_earned": "Key earned. The objective at the top shows the next one.",
-  "night": "The sun is getting low. At 18:00 the day starts again at the Motel. Keys you have earned stay with you.",
+  "key_started": "This person holds a key. Ask how you can help, then solve their problem.",
+  "key_earned": "Key earned. It is yours for good. The objective at the top shows the next one.",
+  "night": "The sun is getting low. At sunset everyone forgets your conversations. Your keys stay with you.",
   "approach": "Someone wants a word. Press E to answer, or just walk away.",
   "all_keys": "You have all five keys. Go to the boat at the Harbour and press E.",
   "boat_near": "This is the boat. It needs all five keys.",
-  "sunset": "The sun is getting low. At 18:00 the day starts again at the Motel. Keys you have earned stay with you."
+  "sunset": "The sun is getting low. At sunset everyone forgets your conversations. Your keys stay with you."
  },
  "pause": {
   "text": "Paused. The clock has stopped.",
@@ -399,74 +423,232 @@
  },
  "boat_missing_text": "The boat needs all five keys.",
  "npc_lines": {
-  "joshua": "Quest background: the only boat that can leave Sim Park is the old motor boat at the Harbour, and it needs five keys held by five townspeople. You know the order: first Grace Hall at the Library (the boat's registration number), then Michael Price at the Bank (the ignition key), then Helen Brooks at the Tech Office (the engine key), then George Allen on the garden bench by the Hospital (his account of the last ferry), then Karen Walsh at the Police Station (the release papers). Tell a visitor who asks how to leave this plainly, and tell them to start with Grace, and that glowing exclamation marks around town are clues. Old Pete the fisherman never came back for them; you do not know why.",
-  "tim": "Quest background: you gave the visitor the key to room 6 after old Pete the fisherman dropped them at the jetty. Pete promised to fetch them at sunset and never came, and every morning the visitor wakes at the Motel again. You tell stranded visitors the old motor boat at the Harbour is the only way out, that it needs five keys, and that Grace Hall at the Library holds the first one."
+  "joshua": "Quest background: the only boat that can leave Sim Park is the old motor boat at the Harbour, and it needs five keys held by five townspeople. Each has a small problem to solve by chatting: Grace Hall at the Library (a book that lost its cover), Michael Price at the Bank (the 1987 ferry fund), Helen Brooks at the Tech Office (a printer error), George Allen on the garden bench by the Hospital (the colours of the buoys), then Karen Walsh at the Police Station (five old cases). Tell a visitor who asks how to leave this plainly, and tell them to start with Grace, to read the boards and the clues around the island, and that at sunset everyone forgets their conversations, but keys and notes stay with the visitor. Old Pete the fisherman never came back for them; you do not know why.",
+  "tim": "Quest background: you gave the visitor the key to room 6 after old Pete the fisherman dropped them at the jetty. Pete promised to fetch them at sunset and never came, and every morning the visitor wakes at the Motel again. You tell stranded visitors the old motor boat at the Harbour is the only way out, that it needs five keys, that Grace Hall at the Library holds the first one, and that at sunset everyone forgets the visitor's conversations, but earned keys stay."
  },
  "clues": [
   {
-   "id": "clue_reg",
+   "id": "board_library",
    "key": "reel",
+   "kind": "board",
    "place": "library",
+   "at": null,
    "offset": [
     0,
     0
    ],
-   "kind": "number",
-   "title": "Brass sign: the last ferry",
-   "text": "LAST FERRY\nRegistration: R-87-14\nYear 87. Sailed 14 June.",
-   "solution_hint": "The registration number is R-87-14. Tell it to Grace."
+   "title": "Library shelf list",
+   "text": "SHELF LIST (10 books)\nShelf 1: Tides of the Reef\nShelf 2: Mrs Pim's Jam Book\nShelf 3: A Child's Atlas\nShelf 4: The Keeper's Light - OUT\nShelf 5: Birds of the Archipelago\nShelf 6: Knots and Rope Work\nShelf 7: Gardening in Salt Air\nShelf 8: The Cook's Almanac\nShelf 9: Songs of the Harbour\nShelf 10: Maps of Sim Park",
+   "solution_hint": "One book is marked OUT: The Keeper's Light. Tell Grace the title."
   },
   {
-   "id": "clue_ledger",
+   "id": "note_library",
+   "key": "reel",
+   "kind": "note",
+   "place": "library",
+   "at": [
+    22.4,
+    -0.8
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "title": "Note dropped on the road",
+   "text": "Returned the lighthouse book.\nSorry about the cover!\n- T.",
+   "solution_hint": "The lighthouse book is The Keeper's Light."
+  },
+  {
+   "id": "board_bank",
    "key": "deposit",
+   "kind": "board",
    "place": "bank",
+   "at": null,
    "offset": [
     0,
     0
    ],
-   "kind": "number",
-   "title": "Framed ledger page, 1987",
-   "text": "FERRY FUND, 1987\nPayment 1: 1,400 dollars to M. Alder\nPayment 2: 1,400 dollars to M. Alder\nPayment 3: 1,400 dollars to M. Alder",
-   "solution_hint": "Add the three payments: 1,400 + 1,400 + 1,400 = 4,200. Tell Michael: 4,200 dollars, paid to M. Alder."
+   "title": "Ferry fund ledger, 1987",
+   "text": "FERRY FUND 1987, payee M. Alder\n12 Mar 1987  1,400  paid\n09 Apr 1987  ? ? ?  (blurred)\n21 May 1987  ? ? ?  (blurred)",
+   "solution_hint": "The blurred amounts match the carving on the palm and the crate at the Harbour: three payments of 1,400. Total 4,200, paid to M. Alder."
   },
   {
-   "id": "clue_units",
+   "id": "carving_palm",
+   "key": "deposit",
+   "kind": "carving",
+   "place": "green",
+   "at": [
+    14.2,
+    11.6
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "title": "Carved on a palm",
+   "text": "M.A.  1,400",
+   "solution_hint": "One payment was 1,400 to M.A."
+  },
+  {
+   "id": "carving_crate",
+   "key": "deposit",
+   "kind": "carving",
+   "place": "harbour",
+   "at": [
+    -11.6,
+    40.8
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "title": "Stencilled on a crate",
+   "text": "FERRY FUND\n3 payments,\nsame amount",
+   "solution_hint": "Three payments of the same size."
+  },
+  {
+   "id": "board_office",
    "key": "printed",
+   "kind": "board",
    "place": "office",
+   "at": null,
    "offset": [
     0,
     0
    ],
-   "kind": "word",
-   "title": "Note on the printer",
-   "text": "ENGINE KEY: print failed.\nThe file is in inches. The printer needs another unit.\nRead the red letters: M I L L I M E T R E S",
-   "solution_hint": "The red letters spell MILLIMETRES. Tell Helen to change the file's units from inches to millimetres."
+   "title": "Printer screen",
+   "text": "UNITS ERROR\nFile is in INCHES.\nThis printer reads: ??",
+   "solution_hint": "Which unit does this printer read? See the sticky note on the door and the chalk sign at the School."
   },
   {
-   "id": "clue_buoys",
+   "id": "sticky_office",
+   "key": "printed",
+   "kind": "sticky",
+   "place": "office",
+   "at": [
+    46.4,
+    -6.5
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "title": "Sticky note on the door",
+   "text": "Printer is\nfrom Europe!",
+   "solution_hint": "A European printer uses millimetres."
+  },
+  {
+   "id": "chalk_school",
+   "key": "printed",
+   "kind": "chalk",
+   "place": "school",
+   "at": [
+    13.2,
+    -24.8
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "title": "Chalk sign at the School",
+   "text": "Europe measures in\nmillimetres,\nnot inches.",
+   "solution_hint": "Tell Helen to change the units to millimetres."
+  },
+  {
+   "id": "board_hospital",
    "key": "witness",
+   "kind": "board",
    "place": "hospital",
+   "at": null,
    "offset": [
     0,
     0
    ],
-   "kind": "sequence",
-   "title": "Notice board: the garden bench",
-   "text": "GARDEN BENCH: George Allen.\nHe loves tea. Please speak softly.\nAsk him about the last ferry. He knows the safe channel:\nRED buoy, WHITE buoy, RED buoy.",
-   "solution_hint": "Be gentle, offer George tea, then ask about the last ferry night. He will mention the red buoy."
+   "title": "Hospital notice",
+   "text": "GEORGE - garden bench.\nLoves tea.\nSpeak softly.",
+   "solution_hint": "Be kind and offer George tea."
   },
   {
-   "id": "clue_cipher",
-   "key": "confession",
-   "place": "police",
+   "id": "rocks_beach",
+   "key": "witness",
+   "kind": "rocks",
+   "place": "harbour",
+   "at": [
+    -12.8,
+    51.8
+   ],
    "offset": [
     0,
     0
    ],
-   "kind": "cipher",
+   "title": "Painted rocks on the beach",
+   "text": "Three painted rocks:\nRED  WHITE  RED",
+   "solution_hint": "The buoys were red, white, red."
+  },
+  {
+   "id": "chart_harbour",
+   "key": "witness",
+   "kind": "chart",
+   "place": "harbour",
+   "at": [
+    -14.85,
+    36.0
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "title": "Faded harbour chart",
+   "text": "out = left of the red buoy",
+   "solution_hint": "The red buoy marks the channel; George remembers the order red, white, red."
+  },
+  {
+   "id": "board_police",
+   "key": "confession",
+   "kind": "board",
+   "place": "police",
+   "at": null,
+   "offset": [
+    0,
+    0
+   ],
+   "title": "Case board, 1987",
+   "text": "87-A: a stolen net\n87-B: a broken window\n87-C: the harbour lamp left burning all night\n87-D: a missing dog\n87-E: a lost boat ticket",
+   "solution_hint": "Which case could repeat a day? The lamp that never went out: 87-C."
+  },
+  {
+   "id": "note_police",
+   "key": "confession",
+   "kind": "note",
+   "place": "police",
+   "at": null,
+   "offset": [
+    0,
+    0
+   ],
    "title": "Coded note, pinned up",
    "text": "NBSHVFSJUF BMEFS\n\nDecoder strip: shift each letter back by one.\n(B becomes A, C becomes B, and so on.)",
-   "solution_hint": "N becomes M, B becomes A... The note says MARGUERITE ALDER. Tell Karen the name and one proof."
+   "solution_hint": "It decodes to MARGUERITE ALDER."
+  },
+  {
+   "id": "scratch_lighthouse",
+   "key": "confession",
+   "kind": "scratch",
+   "place": "lighthouse",
+   "at": [
+    67.0,
+    -24.8
+   ],
+   "offset": [
+    0,
+    0
+   ],
+   "title": "Scratched on the lighthouse door",
+   "text": "the lamp\nnever went out",
+   "solution_hint": "The lamp that never went out is case 87-C."
   }
- ]
+ ],
+ "warning_text": "The sun is getting low. At sunset everyone forgets your conversations.",
+ "reset_text": "The sun set. Everyone forgot your conversations. You still have your keys and your notebook. You wake at the Motel.",
+ "sunset_rule": "At sunset everyone on the island forgets you. Your keys and your notebook stay with you."
 }

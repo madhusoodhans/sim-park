@@ -11,6 +11,8 @@ import { applyMeta } from "../mystery";
 export interface ChatMsg { id: number; from: "you" | "npc" | "guard" | "system"; text: string; streaming?: boolean; meta?: J; verdict?: string }
 const threads = new Map<string, ChatMsg[]>();
 let mid = 0;
+/** loop_reset: the island forgets every conversation */
+if (typeof window !== "undefined") window.addEventListener("game-forget", () => { threads.clear(); CH.said.clear(); });
 
 /** An NPC spoke first (walked up to the player): the line opens that NPC's thread so the chat continues from it. */
 export function seedThread(id: string, text: string) {

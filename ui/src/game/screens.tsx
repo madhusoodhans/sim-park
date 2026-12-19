@@ -1,5 +1,6 @@
 /** Player-facing screens: title, cold open, how to play, pause, settings, win. Game UI kit only (no Arc). */
 import { useEffect, useRef, useState } from "react";
+import type React from "react";
 import { NavLegend, useMenuNav } from "./nav";
 import { setSound, useSound } from "./audio";
 import { Notebook } from "./clues";
@@ -18,14 +19,18 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 export function SoundRow() {
   const snd = useSound();
   return (
+    <>
     <div className="g-row"><span className="t">Sound<small>Waves, birds, footsteps and clicks.</small></span>
       <span className="g-soundrow">
         <Seg<"on" | "off"> label="Sound" value={snd.muted ? "off" : "on"} onChange={(v) => setSound({ muted: v === "off" })} options={[["on", "On"], ["off", "Off"]]} />
         <Slider label="Volume" value={snd.vol} min={0} max={1} step={0.05} onChange={(vol) => setSound({ vol, muted: vol === 0 ? true : false })} fmt={(v) => `${Math.round(v * 100)}%`} />
       </span></div>
+    <div className="g-row"><span className="t">Music<small>Soft island music on the menus. None while you play.</small></span>
+      <Seg<"on" | "off"> label="Music" value={snd.music ? "on" : "off"} onChange={(v) => setSound({ music: v === "on" })} options={[["on", "On"], ["off", "Off"]]} /></div>
+    </>
   );
 }
-export function SettingsBody({ onBack }: { onBack: () => void }) {
+export function SettingsBody({ onBack, extra }: { onBack: () => void; extra?: React.ReactNode }) {
   const s = useSettings();
   return (
     <>
@@ -37,6 +42,7 @@ export function SettingsBody({ onBack }: { onBack: () => void }) {
           <Slider label="Mouse sensitivity" value={s.sens} min={0.5} max={2} step={0.1} onChange={(sens) => setSettings({ sens })} fmt={(v) => `${v.toFixed(1)}x`} /></div>
         <div className="g-row"><span className="t">Interface size<small>Makes the menus and text bigger or smaller.</small></span>
           <Slider label="Interface size" value={s.scale} min={0.85} max={1.3} step={0.05} onChange={(scale) => setSettings({ scale })} fmt={(v) => `${Math.round(v * 100)}%`} /></div>
+        {extra}
       </div>
       <div className="g-actions"><Btn onClick={onBack}>Back</Btn></div>
     </>
@@ -153,11 +159,10 @@ export function Intro() {
   const stage = useRef({ i, card }); stage.current = { i, card };
   const advance = () => { const s = stage.current; if (s.card) return; if (s.i >= beats.length - 1) setCard(true); else setI(s.i + 1); };
   useEffect(() => { setShow(card ? "howto" : `open${Math.min(i, 3)}`); }, [i, card]);
-  useEffect(() => { if (card) return; const t = window.setTimeout(advance, 6500); return () => window.clearTimeout(t); }, [i, card]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (stage.current.card) return;
-      if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); advance(); }
+      if (e.code === "Space" || e.code === "Enter" || e.code === "KeyS") { e.preventDefault(); advance(); }
       if (e.code === "Escape") { e.preventDefault(); setCard(true); }
     };
     window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h);
@@ -170,7 +175,8 @@ export function Intro() {
         <p className="g-open-text" key={i} aria-live="polite">{beats[i]?.text}</p>
         <div className="g-open-foot">
           <span className="g-dots" aria-hidden="true">{beats.map((_, k) => <i key={k} className={k === i ? "on" : k < i ? "done" : ""} />)}</span>
-          <span className="g-open-hint"><Kbd>Space</Kbd> or click to continue</span>
+          <Btn variant="gold" size="sm" onClick={(e) => { e.stopPropagation(); advance(); }}>{i >= beats.length - 1 ? "Continue" : "Next"}</Btn>
+          <span className="g-open-hint"><Kbd>Space</Kbd>, <Kbd>S</Kbd> or <Kbd>Enter</Kbd>: next</span>
           <Btn variant="ghost" size="sm" disabled={busy} onClick={(e) => { e.stopPropagation(); setCard(true); }}>Skip intro</Btn>
         </div>
       </div>
@@ -179,46 +185,88 @@ export function Intro() {
 }
 
 /* ---------------- pause ---------------- */
+/** Villagers awake: the town's active NPC count (shared by everyone on this server) */
+function VillagersRow() {
+  const [n, setN] = useState<number | null>(null);
+  const [max, setMax] = useState(8);
+  useEffect(() => {
+    let live = true;
+    fetch("/w/api/world", { credentials: "same-origin" }).then((r) => r.json()).then((w) => { if (live) { setN(w.n_active ?? null); if (w.max_active) setMax(w.max_active); } }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  if (n == null) return null;
+  return (
+    <div className="g-row"><span className="t">Villagers out and about<small>How many people walk around and chat. Fewer means faster replies.</small></span>
+      <Slider label="Villagers out and about" value={n} min={1} max={max} step={1} onChange={(v) => { setN(v); void fetch("/w/api/control", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ n_active: v }) }); }} fmt={(v) => String(v)} /></div>
+  );
+}
+
+function ControlsView({ onBack }: { onBack: () => void }) {
+  const copy = useCopy();
+  const list = [...copy.howto.controls, ...EXTRA_CONTROLS.filter(([k]) => !copy.howto.controls.some(([x]) => x === k))];
+  return (
+    <Modal label="Controls" title="Controls" onClose={onBack}>
+      <div className="g-controls"><dl>{list.map(([k, v]) => <div key={k}><dt><KeyCaps label={k} /></dt><dd>{v}</dd></div>)}</dl></div>
+      <div className="g-actions"><Btn onClick={onBack} autoFocus>Back</Btn></div>
+    </Modal>
+  );
+}
+
 export function PauseMenu({ onBehind }: { onBehind: () => void }) {
   const { menu, setMenu, closePause, act, busy, setOverlay, guide } = useGame();
-  const snd = useSound();
   const copy = useCopy();
-  const [confirm, setConfirm] = useState(false);
-  const [notes, setNotes] = useState(false);
-  if (menu === "settings") return <Modal label="Settings" title="Settings" onClose={() => setMenu("pause")}><SettingsBody onBack={() => setMenu("pause")} /></Modal>;
+  const [sub, setSub] = useState<null | "instructions" | "controls" | "exit" | "confirm" | "notes">(null);
+  if (menu === "settings") return <Modal label="Settings" title="Settings" onClose={() => setMenu("pause")}><SettingsBody onBack={() => setMenu("pause")} extra={<VillagersRow />} /></Modal>;
   if (menu === "howto") return <HowTo onBack={() => setMenu("pause")} />;
-  if (notes) return <Notebook onBack={() => setNotes(false)} />;
+  if (sub === "notes") return <Notebook onBack={() => setSub("instructions")} />;
+  if (sub === "controls") return <ControlsView onBack={() => setSub(null)} />;
   const [head, ...rest] = copy.pause.text.split(/(?<=\.)\s+/);
   const startOver = async () => {
     const d = (await act("new", { difficulty: "easy" })) as { status?: string } | null;
-    setConfirm(false); setMenu(null);
+    setSub(null); setMenu(null);
     if (d) { try { localStorage.setItem("escape.tutorial", "done"); } catch { /* ignore */ } void act("tutorial", { done: true }); }
   };
-  return (
-    <Modal title={head.replace(/\.$/, "")} label="Pause menu" onClose={confirm ? () => setConfirm(false) : closePause}>
-      <p className="g-sub">{rest.join(" ") || "The clock has stopped."}</p>
-      {confirm ? (
+  if (sub === "instructions") return (
+    <Modal title="Instructions" label="Instructions" onClose={() => setSub(null)}>
+      <div className="g-menu g-pauselist">
+        <Btn size="lg" autoFocus onClick={() => setMenu("howto")}>How to play</Btn>
+        <Btn size="lg" onClick={() => { guide.start(); closePause(); }}>Show me how (guided first key)</Btn>
+        <Btn size="lg" onClick={() => setSub("notes")}>Clue notebook</Btn>
+        <Btn size="lg" variant="ghost" onClick={() => setSub(null)}>Back</Btn>
+      </div>
+    </Modal>
+  );
+  if (sub === "exit" || sub === "confirm") return (
+    <Modal title="Exit" label="Exit" onClose={() => setSub(null)}>
+      {sub === "confirm" ? (
         <>
           <p className="g-note">Start over from the very beginning? You will see the opening again, and every key you have earned is lost.</p>
-          <div className="g-actions">
-            <Btn onClick={() => setConfirm(false)}>Cancel</Btn>
-            <Btn variant="danger" disabled={busy} onClick={startOver}>Start over</Btn>
+          <div className="g-menu g-pauselist">
+            <Btn size="lg" autoFocus onClick={() => setSub("exit")}>Cancel</Btn>
+            <Btn size="lg" variant="danger" disabled={busy} onClick={startOver}>Yes, start over</Btn>
           </div>
         </>
       ) : (
-        <div className="g-menu g-pausegrid">
-          <Btn size="lg" variant="primary" className="wide" onClick={closePause}>Resume</Btn>
-          <Btn onClick={() => { setMenu(null); setOverlay("map"); }}>Map</Btn>
-          <Btn onClick={() => setNotes(true)}>Clues</Btn>
-          <Btn onClick={() => setSound({ muted: !snd.muted })} aria-pressed={!snd.muted}>Sound: {snd.muted ? "off" : "on"}</Btn>
-          <Btn onClick={() => { guide.start(); closePause(); }}>Show me how</Btn>
-          <Btn onClick={() => setMenu("settings")}>Settings</Btn>
-          <Btn onClick={() => setMenu("howto")}>How to play</Btn>
-          <Btn variant="danger" onClick={() => setConfirm(true)}>Start over</Btn>
-          <Btn disabled={busy} onClick={async () => { setMenu(null); await act("quit"); }}>Quit to title</Btn>
-          <Btn variant="ghost" className="wide" onClick={onBehind} title={copy.pause.behind}>Behind the scenes</Btn>
+        <div className="g-menu g-pauselist">
+          <Btn size="lg" autoFocus disabled={busy} onClick={async () => { setMenu(null); await act("quit"); }}>Quit to title (progress is saved)</Btn>
+          <Btn size="lg" variant="danger" onClick={() => setSub("confirm")}>Start over from the beginning</Btn>
+          <Btn size="lg" variant="ghost" onClick={() => setSub(null)}>Back</Btn>
         </div>
       )}
+    </Modal>
+  );
+  return (
+    <Modal title={head.replace(/\.$/, "")} label="Pause menu" onClose={closePause}>
+      <p className="g-sub">{rest.join(" ") || "The clock has stopped."}</p>
+      <div className="g-menu g-pauselist">
+        <Btn size="lg" variant="primary" autoFocus onClick={closePause}>Resume</Btn>
+        <Btn size="lg" onClick={() => setSub("instructions")}>Instructions</Btn>
+        <Btn size="lg" onClick={() => { setMenu(null); setOverlay("map"); }}>Map</Btn>
+        <Btn size="lg" onClick={() => setSub("controls")}>Controls</Btn>
+        <Btn size="lg" onClick={() => setMenu("settings")}>Settings</Btn>
+        <Btn size="lg" onClick={onBehind} title={copy.pause.behind}>Behind the scenes</Btn>
+        <Btn size="lg" onClick={() => setSub("exit")}>Exit</Btn>
+      </div>
     </Modal>
   );
 }

@@ -48,6 +48,7 @@ with sync_playwright() as p:
     # stand at the boat's use point, facing it
     pg.evaluate("""(() => { const w = window.__walk; const B = window.__BOAT; if (B) { w.player.x = B.useX; w.player.z = B.useZ; } return !!B })()""")
     time.sleep(8); shot("2-at-boat")
+    check(pg.get_by_text("Start the boat", exact=False).count() > 0, "boat prompt says Start the boat")
     pg.mouse.click(640, 400); pg.keyboard.press("KeyE"); time.sleep(3)
     g = game(); check(g["status"] == "won", f"boat -> won ({g['status']})")
     for i, t in enumerate((4, 9, 15)):

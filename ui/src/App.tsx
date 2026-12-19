@@ -11,7 +11,7 @@ import { HowTo, Intro, PauseMenu, Title, Won } from "./game/screens";
 import { Hud, MapOverlay, Toasts } from "./game/Hud";
 import { ClueCard } from "./game/clues";
 import { Onboarding } from "./game/Onboarding";
-import { installAudio } from "./game/audio";
+import { installAudio, setMusicWanted } from "./game/audio";
 import { Btn, Tabs } from "./game/ui/kit";
 import { useCopy } from "./game/copy";
 import { useMenuNav } from "./game/nav";
@@ -119,6 +119,9 @@ function Hood() {
 function Shell() {
   const { status, menu, setMenu, hood, finale, openHood, access } = useGame();
   const playing = status === "playing" || status === "paused";
+  // menu music: onboarding, title, intro slides and the pause menu only
+  const wantMusic = access === "need" || status === "title" || status === "intro" || (playing && menu !== null) || status === "paused";
+  useEffect(() => { setMusicWanted(wantMusic); }, [wantMusic]);
   if (access === "need") return <Onboarding />;
   return (
     <div className="stage">

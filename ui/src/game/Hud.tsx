@@ -10,7 +10,8 @@ import { anchor, boat, bounds, coast, focusOn, roads } from "./island";
 import { useCopy } from "./copy";
 import { useGame } from "./state";
 import { Btn, KeyIcon, Modal } from "./ui/kit";
-import { CLUE_BY_KEY, useClues } from "./clues";
+import { clueKeyN, useClues } from "./clues";
+import { earnedCount } from "./keys";
 import "./hud.css";
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -25,7 +26,7 @@ export function currentKey(game: J | null): J | null {
 export function objectivePlace(game: J | null): string | null {
   if (!game) return null;
   if (game.objective_place) return String(game.objective_place);
-  if ((game.keys_earned ?? 0) >= 5) return game.boat?.place ?? game.projector?.place ?? "theatre";
+  if (earnedCount(game) >= 5) return game.boat?.place ?? game.projector?.place ?? "theatre";
   const ck = currentKey(game);
   if (ck?.place) return ck.place;
   const text = fold(String(game.objective ?? ""));
@@ -49,14 +50,14 @@ function Dial({ frac }: { frac: number }) {
   );
 }
 
-const KSTATE: Record<string, string> = { earned: "Earned", in_progress: "You are working on it", current: "Your next key", locked: "Not yet. Finish the keys before it first." };
+const KSTATE: Record<string, string> = {  earned: "Earned", in_progress: "You are working on it", current: "Your next key", locked: "Not yet. Finish the keys before it first." };
 
 export function TopBar() {
   const { game, clock, openPause, name, warned } = useGame();
   const c = clock();
   const keys: J[] = game?.keys?.length ? game.keys : Array.from({ length: 5 }, (_, n) => ({ id: String(n), n: n + 1, name: "A key", place_name: "", status: n === 0 ? "current" : "locked" }));
   const frac = Math.min(1, Math.max(0, (c.hour - 6) / 12));
-  const earned = game?.keys_earned ?? 0;
+  const earned = earnedCount(game);
   const soon = warned || c.hour >= 16;
   return (
     <>
@@ -107,7 +108,7 @@ export function Objective() {
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [target]);
-  const text = game?.objective;
+  const text: string | undefined = game?.objective;
   if (!text) return null;
   const show = () => {
     const p = ck?.holder ? L.npc.get(ck.holder) : null;
@@ -129,8 +130,9 @@ function MapCanvas({ size, big, label }: { size: number; big?: boolean; label?: 
   const { game } = useGame();
   const clues = useClues();
   const ref = useRef<HTMLCanvasElement>(null);
-  const live = useRef({ game, target: objectivePlace(game), clues });
-  live.current = { game, target: objectivePlace(game), clues };
+  const { seenClues } = useGame();
+  const live = useRef({ game, target: objectivePlace(game), clues, seen: seenClues });
+  live.current = { game, target: objectivePlace(game), clues, seen: seenClues };
   useEffect(() => {
     const cv = ref.current!, ctx = cv.getContext("2d")!;
     const SZ = size, dpr = Math.min(2, window.devicePixelRatio || 1), k = big ? SZ / 208 : 1;
@@ -165,10 +167,15 @@ function MapCanvas({ size, big, label }: { size: number; big?: boolean; label?: 
         if (st === "earned") { ctx.fillStyle = "#52d68a"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, R * .92, 0, 7); ctx.fill(); ctx.stroke(); }
         else if (st) { ctx.fillStyle = st === "locked" ? "#9bb0b6" : st === "in_progress" ? "#fff0a8" : "#ffc938"; ctx.strokeStyle = "#5a3b00"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, R, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#5a3b00"; ctx.beginPath(); ctx.arc(sx, sy, R * .32, 0, 7); ctx.fill(); }
       }
-      // clue pins: the "!" for the current key's clue
+      // clue pins: the "!" for each clue of the current key that is not read yet
       if (ck) {
-        const cid = CLUE_BY_KEY[ck.id], c = cl.find((x) => x.id === cid), a = c && anchor(c.place);
-        if (a) { const [sx, sy] = S(a.x + (c.offset?.[0] ?? 0), a.z + (c.offset?.[1] ?? 0)); ctx.fillStyle = "#34d6c0"; ctx.strokeStyle = "#04312b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, 6.5 * k, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#04312b"; ctx.fillText("!", sx, sy + 4 * k); }
+        const ckn = ck.n as number;
+        for (const c of cl) {
+          if (clueKeyN(c, g?.keys) !== ckn || live.current.seen.includes(c.id)) continue;
+          const an = anchor(c.place), pos = c.at ? { x: c.at[0], z: c.at[1] } : an ? { x: an.x + (c.offset?.[0] ?? 0), z: an.z + (c.offset?.[1] ?? 0) } : null;
+          if (!pos) continue;
+          const [sx, sy] = S(pos.x, pos.z); ctx.fillStyle = "#34d6c0"; ctx.strokeStyle = "#04312b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, 6.5 * k, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#04312b"; ctx.fillText("!", sx, sy + 4 * k);
+        }
       }
       { const bt = boat(), [sx, sy] = S(bt.x, bt.z); ctx.save(); ctx.translate(sx, sy); ctx.scale(k, k); ctx.fillStyle = "#fff3d4"; ctx.strokeStyle = "#08202b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-7, -1); ctx.lineTo(7, -1); ctx.lineTo(4, 5); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -1); ctx.lineTo(0, -9); ctx.lineTo(5, -3); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
       if (target) {
@@ -237,15 +244,33 @@ export function MapOverlay() {
   );
 }
 
-/* ---------- guided first key ---------- */
+/* ---------- guided first key (manual: every text waits for the player's Next) ---------- */
+/** Enter anywhere outside a text field or button runs `fn` while `on` (S is a walking key in the game, so only Enter here) */
+function useEnter(on: boolean, fn: () => void) {
+  const ref = useRef(fn); ref.current = fn;
+  useEffect(() => {
+    if (!on) return;
+    const h = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.repeat || e.defaultPrevented) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable || t.tagName === "BUTTON")) return;
+      e.preventDefault(); ref.current();
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [on]);
+}
+
 export function Guide() {
-  const { game, guide, seenClues, clock } = useGame();
+  const { game, guide, seenClues } = useGame();
   const [, tick] = useState(0);
   const ck = currentKey(game);
   const start = useRef<{ x: number; z: number; earned: number } | null>(null);
+  const reach = useRef(0);
   const [done, setDone] = useState(false);
-  const earned = game?.keys_earned ?? 0;
-  useEffect(() => { if (guide.on && !start.current) { start.current = { x: L.player.x, z: L.player.z, earned }; setDone(false); } if (!guide.on) start.current = null; }, [guide.on, earned]);
+  const earned = earnedCount(game);
+  const clueList = useClues();
+  useEffect(() => { if (guide.on && !start.current) { start.current = { x: L.player.x, z: L.player.z, earned }; setDone(false); } if (!guide.on) start.current = null; }, [guide.on, earned]); // eslint-disable-line react-hooks/exhaustive-deps
   const stepRef = useRef(guide.step); stepRef.current = guide.step;
   useEffect(() => {
     if (!guide.on) return;
@@ -256,19 +281,21 @@ export function Guide() {
       const moved = Math.hypot(L.player.x - s0.x, L.player.z - s0.z) > 4;
       const near = !!p && Math.hypot(L.player.x - p.x, L.player.z - p.z) < 9;
       if (n === 0 && moved) n = 1;
-      if (n <= 1 && near) n = 2;
-      if (n <= 2 && CH.npc === holder) n = 3;
-      if (n <= 3 && (CH.said.get(holder) ?? 0) >= 1) n = 4;
-      if (n <= 4 && seenClues.includes(CLUE_BY_KEY[ck.id] ?? "")) n = 5;
-      if (n !== stepRef.current) guide.setStep(n);
+      if (n === 1 && near) n = 2;
+      if (n === 2 && CH.npc === holder) n = 3;
+      if (n === 3 && (CH.said.get(holder) ?? 0) >= 1) n = 4;
+      if (n === 4 && clueList.some((c) => clueKeyN(c, game?.keys) === ck.n && seenClues.includes(c.id))) n = 5;
+      reach.current = n;
       tick((x) => x + 1);
     }, 300);
     return () => window.clearInterval(id);
-  }, [guide, ck, seenClues]);
-  // key earned while the guide runs: show the closing card, then finish
-  const finished = guide.on && start.current && earned > start.current.earned;
-  useEffect(() => { if (!finished) return; setDone(true); const t = window.setTimeout(() => guide.skip(), 8000); return () => window.clearTimeout(t); }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
-  void clock;
+  }, [guide, ck, seenClues, clueList, game?.keys]);
+  // key earned while the guide runs: a closing card that stays until the player closes it
+  const finished = guide.on && !!start.current && earned > start.current.earned;
+  useEffect(() => { if (finished) setDone(true); }, [finished]);
+  const sh = Math.min(5, guide.step);
+  const next = () => { if (sh < 5) guide.setStep(sh + 1); };
+  useEnter(guide.on && !!ck, () => { if (done) guide.skip(); else next(); });
   if (!guide.on || !ck) return null;
   const nextK = ((game?.keys ?? []) as J[]).find((k) => k.status !== "earned");
   const holder = String(ck.holder_name ?? "the holder").split(" ")[0], place = ck.place_name ?? "";
@@ -277,19 +304,22 @@ export function Guide() {
     [`${holder} at the ${place} holds Key ${ck.n}`, "Follow the arrow and the golden light over their head."],
     [`Talk to ${holder}`, "Stand close and press Space, or click on them."],
     ["Ask a question", "Tap one of the suggested questions, or type your own and press Enter."],
-    ["Find the clue", `${holder} mentioned something to look for. Find the glowing ! at the ${place}, stand next to it and press Space.`],
+    ["Find the clue", `${holder} mentioned something to look for. Look for a glowing ! near the ${place} (and around the island), stand next to it and press E.`],
     [`Tell ${holder} what you found`, "Go back, talk to them, and say what the clue told you."],
   ];
-  const s = Math.min(5, guide.step);
-  const [h, b] = done ? [`Key ${earned} earned!`, nextK ? `Next is Key ${nextK.n}: ${String(nextK.holder_name ?? "").split(" ")[0]} at the ${nextK.place_name}. You can do this one on your own.` : "That is all five keys."] : steps[s];
+  const ready = reach.current > sh;
+  const [h, b] = done ? [`Key ${earned} earned!`, nextK ? `Next is Key ${nextK.n}: ${String(nextK.holder_name ?? "").split(" ")[0]} at the ${nextK.place_name}. You can do this one on your own. At sunset everyone forgets your conversations, but your keys and notebook stay.` : "That is all five keys."] : steps[sh];
   const holderPos = ck.holder ? L.npc.get(ck.holder) : null;
   return (
     <div className="g-guide g-panel" role="region" aria-label="Guided first key">
-      <span className="g-label">{done ? "Well done" : `Guide ${s + 1} of ${steps.length}`}</span>
+      <span className="g-label">{done ? "Well done" : `Guide ${sh + 1} of ${steps.length}`}</span>
       <h3 className="g-display">{h}</h3>
       <p>{b}</p>
+      {!done && !ready && sh < 5 && <p className="g-guide-wait">Do this, then press Next. Or press Next to read on.</p>}
+      {!done && ready && <p className="g-guide-wait ok">Done. Press Next when you have read this.</p>}
       <div className="g-actions">
-        {!done && s >= 1 && <Btn size="sm" onClick={() => { const a = holderPos ?? (ck.place ? anchor(ck.place) : null); if (a) focusOn(a.x, a.z, 2600); }}>Show me</Btn>}
+        {!done && sh >= 1 && <Btn size="sm" onClick={() => { const a = holderPos ?? (ck.place ? anchor(ck.place) : null); if (a) focusOn(a.x, a.z, 2600); }}>Show me</Btn>}
+        {!done && sh < 5 && <Btn size="sm" variant={ready ? "gold" : "primary"} onClick={next}>Next <kbd className="g-kbd">Enter</kbd></Btn>}
         <Btn size="sm" variant="ghost" onClick={guide.skip}>{done ? "Close" : "Skip guide"}</Btn>
       </div>
     </div>
@@ -298,13 +328,18 @@ export function Guide() {
 
 /* ---------- sunset / day reset cards ---------- */
 export function ResetCard() {
-  const { resetCard } = useGame();
+  const { resetCard, dismissReset } = useGame();
+  useEnter(!!resetCard, dismissReset);
+  useEffect(() => { if (resetCard) (document.activeElement as HTMLElement | null)?.blur?.(); }, [resetCard]);
   if (!resetCard) return null;
+  const { keys } = resetCard;
   return (
-    <div className="g-reset" role="status" aria-live="assertive">
+    <div className="g-reset" role="alertdialog" aria-label="The sun sets" onClick={dismissReset}>
       <div className="g-reset-card">
         <h2 className="g-display">The sun sets…</h2>
-        <p>You wake at the Motel. The day starts again. Keys you have earned are still yours.</p>
+        <p>The sun set. Everyone forgot your conversations. You still have your {keys} key{keys === 1 ? "" : "s"} and your notebook.</p>
+        <p>You wake at the Motel. The day starts again.</p>
+        <Btn variant="gold" onClick={dismissReset} autoFocus>Continue <kbd className="g-kbd">Enter</kbd></Btn>
       </div>
     </div>
   );
@@ -337,7 +372,6 @@ export function Tips() {
     if (cur.current) { if (!queue.current.includes(id) && cur.current !== id) queue.current.push(id); return; }
     seen.current.add(id); try { localStorage.setItem(SEEN, JSON.stringify([...seen.current])); } catch { /* ignore */ }
     cur.current = id; setTip({ id, text });
-    window.setTimeout(() => { if (cur.current === id) next(); }, 9000);
   };
   const showRef = useRef(show); showRef.current = show;
   useEffect(() => on(EV.tip, (d) => d?.id && showRef.current(String(d.id))), []);
@@ -351,11 +385,13 @@ export function Tips() {
     if (earned >= 5 && p.earned < 5) showRef.current("all_keys");
     else if (prog > p.prog) showRef.current("key_started");
   }, [game, status]);
+  useEnter(!!tip, next);
   if (!tip) return null;
   return (
     <div className="g-tip g-panel" role="status">
       <span className="g-label">Tip</span><p>{tip.text}</p>
       <button className="g-x" onClick={next} aria-label="Dismiss tip"><X size={16} strokeWidth={2.5} aria-hidden="true" /></button>
+      <Btn size="sm" className="g-tip-ok" onClick={next}>Got it <kbd className="g-kbd">Enter</kbd></Btn>
     </div>
   );
 }
@@ -364,7 +400,8 @@ export function Tips() {
 export function KeyMoment() {
   const { moment, dismissMoment } = useGame();
   const copy = useCopy();
-  useEffect(() => { if (!moment) return; const t = window.setTimeout(dismissMoment, 4200); return () => window.clearTimeout(t); }, [moment, dismissMoment]);
+  useEnter(!!moment, dismissMoment);
+  useEffect(() => { if (moment) (document.activeElement as HTMLElement | null)?.blur?.(); }, [moment?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!moment) return null;
   const first = moment.n === 1;
   return (
@@ -376,6 +413,7 @@ export function KeyMoment() {
         <h2 className="g-display">{moment.name}</h2>
         <div className="g-pips" aria-label={`${moment.n} of ${moment.total} keys`}>{Array.from({ length: moment.total }, (_, i) => <KeyIcon key={i} state={i < moment.n ? "earned" : "locked"} size="1.7rem" />)}</div>
         <p>{moment.n >= 5 ? "That is all five. Go to the boat at the Harbour." : first ? copy.tips.key_earned : `${moment.total - moment.n} to go.`}</p>
+        <Btn variant="gold" onClick={(e) => { e.stopPropagation(); dismissMoment(); }}>Next <kbd className="g-kbd">Enter</kbd></Btn>
       </div>
     </div>
   );

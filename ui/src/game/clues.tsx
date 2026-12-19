@@ -1,11 +1,19 @@
 /** Clues: the big readable card (event `game-clue` {id}) and the Clues notebook in the pause menu. */
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import { placeName } from "../names";
 import type { J } from "../api";
 import { Btn, Modal } from "./ui/kit";
 import { useGame } from "./state";
 
-export interface Clue { id: string; key: string; place: string; offset?: [number, number]; kind: string; title: string; text: string; hint?: string }
-const KIND: Record<string, string> = { number: "Number clue", word: "Word clue", sequence: "Sequence clue", cipher: "Cipher clue" };
+export interface Clue { id: string; key: string; place: string; at?: [number, number] | null; offset?: [number, number]; kind: string; title: string; text: string; hint?: string }
+const KIND: Record<string, string> = { number: "Number clue", word: "Word clue", sequence: "Sequence clue", cipher: "Cipher clue", board: "Board", note: "Note", carving: "Carving", sticky: "Sticky note", chalk: "Chalk sign", rocks: "Painted rocks", chart: "Chart", scratch: "Scratched message" };
+const KEY_IDS = ["reel", "deposit", "printed", "witness", "confession"];
+/** the key number (1 to 5) a clue belongs to; `key` is an id like "reel" or a number */
+export const clueKeyN = (c: { key: string | number }, keys?: J[]): number => {
+  const k = String(c.key), f = keys?.find((x) => x.id === k || String(x.n) === k);
+  if (f) return f.n;
+  const i = KEY_IDS.indexOf(k); return i >= 0 ? i + 1 : Number(k) || 0;
+};
 /** shown only until the server's content/escape.json clues arrive */
 export const FALLBACK_CLUES: Clue[] = [
   { id: "clue_reg", key: "reel", place: "library", kind: "number", title: "The ferry notice", text: "Last ferry: Reg. R-87-14\nYear 87, sailed 14 June.", hint: "That code is the registration number Grace is waiting for." },
@@ -20,9 +28,10 @@ export function useClues(): Clue[] {
   const { content, game } = useGame();
   return useMemo(() => {
     const srv: J[] = (Array.isArray(game?.clue_defs) && game!.clue_defs) || (Array.isArray(content.clues) && content.clues) || [];
-    const by = new Map<string, Clue>(FALLBACK_CLUES.map((c) => [c.id, c]));
-    for (const c of srv) if (c?.id) by.set(c.id, { ...by.get(c.id), ...c, hint: c.solution_hint ?? c.hint ?? by.get(c.id)?.hint } as Clue);
-    return [...by.values()];
+    const old = new Map<string, Clue>(FALLBACK_CLUES.map((c) => [c.id, c]));
+    if (!srv.length) return [...old.values()];
+    // the server's list is the truth (phase 5 has boards and scattered clues); the built-in ones only fill in a missing hint
+    return srv.filter((c) => c?.id).map((c) => ({ ...old.get(c.id), ...c, hint: c.solution_hint ?? c.hint ?? old.get(c.id)?.hint } as Clue));
   }, [content, game]);
 }
 
@@ -54,18 +63,38 @@ export function ClueCard() {
 }
 
 export function Notebook({ onBack }: { onBack: () => void }) {
-  const { seenClues } = useGame();
+  const { seenClues, game } = useGame();
   const clues = useClues();
-  const have = clues.filter((c) => seenClues.includes(c.id));
   const [open, setOpen] = useState<string | null>(null);
   const cur = clues.find((c) => c.id === open);
-  const ref = useRef<HTMLDivElement>(null);
+  const keys: J[] = game?.keys ?? [];
+  const groups = [1, 2, 3, 4, 5].map((n) => {
+    const k = keys.find((x) => x.n === n);
+    const list = clues.filter((c) => clueKeyN(c, keys) === n).sort((a, b) => (a.kind === "board" ? -1 : 0) - (b.kind === "board" ? -1 : 0));
+    return { n, k, list };
+  }).filter((g) => g.list.length);
+  const anyRead = clues.some((c) => seenClues.includes(c.id));
   return (
     <Modal wide label="Clues" title="Clues" className="g-clue" onClose={cur ? () => setOpen(null) : onBack}>
-      <div ref={ref} className="g-notebook">
-        {cur ? <Body c={cur} /> : have.length === 0
-          ? <p className="g-note">No clues yet. Look for a glowing <b>!</b> on a wall, a board or a note, and press Space next to it.</p>
-          : <div className="g-menu">{have.map((c) => <Btn key={c.id} onClick={() => setOpen(c.id)}>{c.title}</Btn>)}</div>}
+      <div className="g-notebook">
+        {cur ? <Body c={cur} /> : (
+          <>
+            {!anyRead && <p className="g-note">No clues yet. Look for a glowing <b>!</b> on a board, a note, a sign or a tree, and press E next to it. Your notebook keeps every clue, even after the island forgets.</p>}
+            {groups.map(({ n, k, list }) => {
+              const read = list.filter((c) => seenClues.includes(c.id)).length;
+              return (
+                <section key={n} className="g-nb-group" aria-label={`Key ${n}`}>
+                  <h3 className="g-nb-h"><span className="g-display">Key {n}</span>{k && k.status !== "locked" ? <small>{k.holder_name ? `${String(k.holder_name).split(" ")[0]}, ` : ""}{k.place_name}</small> : <small>not met yet</small>}<em>{read} of {list.length} found</em></h3>
+                  <div className="g-nb-list">
+                    {list.map((c) => seenClues.includes(c.id)
+                      ? <Btn key={c.id} size="sm" className="g-nb-read" onClick={() => setOpen(c.id)}><i aria-hidden="true">✓</i>{c.title}<small>{KIND[c.kind] ?? "Clue"}</small></Btn>
+                      : <span key={c.id} className="g-nb-unread" title="You have not found this one yet"><i aria-hidden="true">?</i>{c.kind === "board" ? `Board at the ${placeName(c.place)}` : "Not found yet"}</span>)}
+                  </div>
+                </section>
+              );
+            })}
+          </>
+        )}
       </div>
       <div className="g-actions"><Btn onClick={cur ? () => setOpen(null) : onBack}>Back</Btn></div>
     </Modal>

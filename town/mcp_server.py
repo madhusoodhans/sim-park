@@ -64,7 +64,7 @@ def move_to(place: str) -> str:
 def say(to: str, text: str) -> str:
     """Speak to an npc id, a visitor name, or 'all here'. Keep it short."""
     s = W.state(me())
-    text = text.strip()[:500]
+    text = re.sub(r"\b([a-z]+(?:_[a-z]+)+)(\(\))?", lambda m: m.group(1).replace("_", " "), text.strip()[:500])   # never show tool names like read_book
     t = (to or "").strip().lower()
     nm = name_of(me())
     if t in ("all here", "all", "everyone", "here"):

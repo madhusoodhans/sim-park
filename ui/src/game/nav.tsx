@@ -1,7 +1,7 @@
 /** Keyboard navigation for menus and overlays: arrows move focus (wrap), S or Enter select, A or Esc go back. The top-most registered menu wins. */
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
-import { back as backSound, click } from "./audio";
+import { back as backSound, click, tick } from "./audio";
 
 const stack: symbol[] = [];
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select, textarea, [role=radio], [tabindex]:not([tabindex="-1"])';
@@ -24,7 +24,7 @@ export function useMenuNav(root: RefObject<HTMLElement | null>, onBack?: () => v
       if (k === "a" && !e.shiftKey) { if (back.current) { eat(); backSound(); back.current(); } return; }
       const list = items(); if (!list.length) return;
       const i = list.indexOf(document.activeElement as HTMLElement);
-      const go = (n: number) => { eat(); list[(n + list.length) % list.length].focus(); };
+      const go = (n: number) => { eat(); list[(n + list.length) % list.length].focus(); tick(); };
       const onRange = t instanceof HTMLInputElement && t.type === "range";
       const inSeg = !!t.closest?.(".g-seg");
       if (e.key === "ArrowDown") go(i + 1);
@@ -32,7 +32,7 @@ export function useMenuNav(root: RefObject<HTMLElement | null>, onBack?: () => v
       else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         if (onRange) return;                                   // sliders keep left/right for their value
         const d = e.key === "ArrowRight" ? 1 : -1;
-        if (inSeg) { const seg = Array.from(t.closest(".g-seg")!.querySelectorAll<HTMLElement>("button")); const j = seg.indexOf(t); eat(); seg[(j + d + seg.length) % seg.length].focus(); }
+        if (inSeg) { const seg = Array.from(t.closest(".g-seg")!.querySelectorAll<HTMLElement>("button")); const j = seg.indexOf(t); eat(); seg[(j + d + seg.length) % seg.length].focus(); tick(); }
         else go(i + d);
       } else if (k === "s" || e.key === "Enter") {
         if (t instanceof HTMLButtonElement || t.getAttribute("role") === "radio" || t instanceof HTMLAnchorElement || t.tagName === "SUMMARY") { eat(); click(); t.click(); }

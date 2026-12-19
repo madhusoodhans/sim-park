@@ -437,6 +437,8 @@ function feature(c: Ctx, E: number, doorCol: string) {
       for (let u = -w / 2 + 0.6; u <= w / 2 - 0.55; u += 1.6) c.fbox("f", "paint", u - 0.04, 3.5, 0, u + 0.04, 5.3, 0.12, "#2c3a44");
       for (let u = -w / 2; u <= w / 2; u += 0.35) c.fbox("f", "darkWood", u, 3.1, 0.1, u + 0.12, 5.7, 0.35, "#a98a64");
       c.fbox("f", "paint", -2, 0, 0, 2, 0.1, 2.2, "#c9c2b4");
+      c.fbox("f", "paint", -0.62, 0.1, 0.06, 0.62, 2.2, 0.14, "#3a4a58");   // the entrance door (a clue sticky note goes here)
+      c.fbox("f", "glass", -0.46, 1.2, 0.14, 0.46, 2.05, 0.16); c.fbox("f", "iron", 0.4, 0.95, 0.14, 0.5, 1.15, 0.22, "#b49a58");
       signBoard(c, "f", 0, E - 0.45, 3.4, "TECH OFFICE", "#f2e6c8", "#1c2a34", 0.5, 0.35);
       break;
     }

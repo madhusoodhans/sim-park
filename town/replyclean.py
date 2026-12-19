@@ -22,18 +22,25 @@ META = re.compile(
     r"the (traveller|traveler|visitor|user|player) (has|have|had|is|was|remembered|remembers|calls|called|brought|brings|offered|offers|seems|did|didn't|hasn't|wants|wanted|mentioned|knows|thanked|apologi[sz]ed|hasn't)|"
     r"they(?:'re| are) (just )?(asking|sorry|being|trying)|they(?:'ve| have)( not)? (been|proven|asked|mentioned)|they haven't (been|asked|mentioned|proven)|"
     r"(respond|reply|answer) as \w+|this is the trigger|i(?:'ll| will) tell them|i can'?t tell them|my instructions|(stay|staying|remain) (calm|jumpy)|(keep|reveal) the secret|the secret (for now|yet))\b", re.I)
+# Persona / tool text read out as speech (the prompt's own first line echoed back): "You are at Tech Office. You keep the Tech Office. Your price sheet ..."
+DUMP = re.compile(r"^\W*(you are at\b|you keep\b|your price sheet|in stock:|sold out today|facts:|quote prices|quest:|the visitor's name is|a visitor \(someone from outside)", re.I)
 QUOTES = '"“”'
 STAMP = re.compile(r"^(\[((day|Day) \d+[^\]]*|\d{1,2}:\d{2})\]\s*)+")
 
 
 def is_meta(sentence):
-    return bool(META.search(sentence))
+    return bool(META.search(sentence)) or is_dump(sentence)
+
+
+def is_dump(sentence):
+    return bool(DUMP.search(sentence))
 
 
 class ReplyCleaner:
     def __init__(self):
         self.buf, self.leading, self.out, self.qtail = "", True, "", ""
         self.dropped, self.last_dropped, self.started, self.lead_q = 0, "", False, 0
+        self.dumped = 0                       # sentences dropped because they were persona/tool text, not speech
         self.pend = ""
 
     # -- internal
@@ -74,7 +81,9 @@ class ReplyCleaner:
             else:
                 sent, rest = self.buf[:m.end()], self.buf[m.end():]
             if is_meta(sent) or (self.dropped and SUSPECT.match(sent) and re.search(r"\b(i should|i need to|the secret|in character|respond)\b", sent, re.I)):
-                self.dropped += 1; self.last_dropped = sent; self.buf = rest; self.pend = ""
+                self.dropped += 1; self.buf = rest; self.pend = ""
+                if is_dump(sent): self.dumped += 1
+                else: self.last_dropped = sent
                 if not m: self.buf = ""; return ""
                 continue
             if not self.dropped:

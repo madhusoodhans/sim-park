@@ -7,6 +7,7 @@ import { EV, G, emit, on } from "./bus";
 import * as snd from "./audio";
 import { setPlayerName } from "../names";
 import { respawn } from "./island";
+import { earnedCount } from "./keys";
 import type { GameStatus } from "./bus";
 
 export type Menu = null | "pause" | "settings" | "howto";
@@ -14,7 +15,7 @@ export type Overlay = null | "map" | "clues";
 export type Access = "checking" | "need" | "ok";
 export interface Toast { id: number; text: string; tone: "good" | "bad" | "info"; title?: string }
 /** the big "key earned" moment */
-export interface Moment { id: number; n: number; name: string; total: number }
+export interface Moment { id: number; n: number; name: string; total: number; next?: number }
 export type FinalePhase = "none" | "running" | "done";
 
 export const FALLBACK_CONTENT: J = {
@@ -57,7 +58,8 @@ interface Ctx {
   /** true from game-arrival until game-arrival-done: the HUD stays hidden */
   arriving: boolean;
   /** "The sun sets..." card after loop_reset */
-  resetCard: boolean;
+  resetCard: { keys: number } | null;
+  dismissReset: () => void;
   /** day_warning (16:00) has fired */
   warned: boolean;
   /** guided first key */
@@ -89,7 +91,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [clueCard, setClueCard] = useState<string | null>(null);
   const [seenClues, setSeenClues] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("escape.clues") ?? "[]"); } catch { return []; } });
   const [arriving, setArriving] = useState(false);
-  const [resetCard, setResetCard] = useState(false);
+  const [resetCard, setResetCard] = useState<{ keys: number } | null>(null);
+  const nameFetched = useRef(false);
   const [warned, setWarned] = useState(false);
   const [tutOn, setTutOn] = useState(false);
   const [tutStep, setTutStepS] = useState(0);
@@ -108,9 +111,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const openClueRef = useRef<(id: string | null) => void>(() => {});
   const arriveT = useRef<number | undefined>(undefined);
   const resetT = useRef<number | undefined>(undefined);
-  const doReset = useCallback(() => {
-    warnedRef.current = false; setWarned(false); setResetCard(true);
-    window.clearTimeout(resetT.current); resetT.current = window.setTimeout(() => setResetCard(false), 5200);
+  const doReset = useCallback((keys = 0) => {
+    warnedRef.current = false; setWarned(false); setResetCard({ keys });
+    window.clearTimeout(resetT.current);
+    emit("game-forget");   // the island forgets every conversation: Chat clears its logs
     respawn();
   }, []);
   menuRef.current = menu; overlayRef.current = overlay;
@@ -118,8 +122,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((text: string, tone: Toast["tone"] = "info", title?: string) => {
     const id = toastId.current++;
     setToasts((t) => [...t.slice(-3), { id, text, tone, title }]);
-    window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 6000);
+    window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 9000);
   }, []);
+  const dismissReset = useCallback(() => setResetCard(null), []);
+  const dismissMoment = useCallback(() => setMoment(null), []);
   const dismissToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
   const apply = useCallback((g: J) => {
@@ -128,6 +134,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     gameRef.current = g; at.current = performance.now();
     setGame(g); setStarting(false); setAccess("ok");
     if (g.name) setPlayerName(String(g.name));
+    else if (!nameFetched.current) { nameFetched.current = true; void fetch("/w/api/access/me").then((r) => r.json()).then((j) => { if (j?.name) setPlayerName(String(j.name)); }).catch(() => undefined); }
     if (Array.isArray(g.clues_seen)) setSeenClues((s) => { const n = [...new Set([...s, ...g.clues_seen])]; return n.length === s.length ? s : n; });
     // a fresh game (intro): clues and the tutorial start over
     if (g.status === "intro" && prev && prev.status !== "intro") { setSeenClues([]); try { localStorage.removeItem("escape.clues"); } catch { /* ignore */ } }
@@ -142,19 +149,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (seen.current.has(e.id)) continue;
       seen.current.add(e.id);
       if (e.kind === "key_earned") {
-        const n = (g.keys_earned as number) ?? 1;
-        const k = (g.keys as J[] | undefined)?.find((x) => x.status === "earned" && !(prev?.keys as J[] | undefined)?.some((y) => y.id === x.id && y.status === "earned"));
-        setMoment({ id: e.id, n, name: k?.name ?? "A key", total: 5 });
-        if (e.text) toast(e.text, "good", `Key ${n} of 5`);
+        const n = earnedCount(g);
+        const had = (x: J) => ((prev?.keys as J[] | undefined) ?? []).some((y) => y.id === x.id && y.status === "earned");
+        const k = (g.keys as J[] | undefined)?.find((x) => x.status === "earned" && !had(x));
+        setMoment({ id: e.id, n: Math.max(1, n), name: k?.name ?? "A key", total: 5 });
+        if (e.text) toast(e.text, "good", `Key ${Math.max(1, n)} of 5`);
         snd.chime();
       } else if (e.kind === "key_started") { if (e.text) toast(e.text, "info", "New lead"); }
-      else if (e.kind === "day_warning") { warnedRef.current = true; setWarned(true); snd.warn(); toast(e.text || "The sun is getting low. Two hours until sunset.", "bad", "Sunset soon"); }
-      else if (e.kind === "loop_reset") { doReset(); }
+      else if (e.kind === "day_warning") { warnedRef.current = true; setWarned(true); snd.warn(); toast(e.text || "The sun is getting low. At sunset everyone forgets your conversations.", "bad", "Sunset soon"); }
+      else if (e.kind === "loop_reset") doReset(earnedCount(prev));
       else if (e.kind === "clue_seen") { /* the card already opened locally */ }
       else if (e.kind === "won") { /* the finale and the win screen say it */ }
       else if (e.text) toast(e.text, "info");
     }
-    if (jumped && !evs.some((e) => e.kind === "loop_reset" && !seen.current?.has(e.id))) doReset();
+    if (jumped && !evs.some((e) => e.kind === "loop_reset" && !seen.current?.has(e.id))) doReset(earnedCount(prev));
     if (prev && prev.status === "intro" && g.status === "playing") { setArriving(true); emit("game-arrival"); window.clearTimeout(arriveT.current); arriveT.current = window.setTimeout(() => setArriving(false), 16000); }
     if (g.status === "won" && prev && prev.status !== "won") {   // won in this session: play the finale first, then the win screen
       setFinale("running"); emit(EV.finale);
@@ -163,7 +171,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (first.current) { first.current = false; if (g.status === "paused") setMenuS("pause"); }
     else if (g.status === "paused" && prev?.status === "playing" && menuRef.current === null) setMenuS("pause");   // the server paused it (idle): show the menu
     if (g.status !== "paused" && g.status !== "playing" && menuRef.current === "pause") setMenuS(null);
-    if (!prev || prev.status !== g.status || prev.keys_earned !== g.keys_earned || prev.resets !== g.resets || prev.objective !== g.objective) emit(EV.state);
+    if (!prev || prev.status !== g.status || prev.keys_earned !== g.keys_earned || JSON.stringify((prev.keys ?? []).map((k: J) => k.status)) !== JSON.stringify((g.keys ?? []).map((k: J) => k.status)) || prev.resets !== g.resets || prev.objective !== g.objective) emit(EV.state);
   }, [toast]);
 
   // polling
@@ -225,7 +233,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const tutServerDone = g0?.tutorial ? !!g0.tutorial.done : tutDone.current;
   useEffect(() => {
     if (!g0 || status !== "playing") return;
-    if (!tutForced.current && !tutOn && !tutServerDone && !arriving && (g0.keys_earned ?? 0) === 0) { setTutOn(true); setTutStepS(Math.max(0, Math.min(5, g0.tutorial?.step ?? 0))); }
+    if (!tutForced.current && !tutOn && !tutServerDone && !arriving && earnedCount(g0) === 0) { setTutOn(true); setTutStepS(Math.max(0, Math.min(5, g0.tutorial?.step ?? 0))); }
   }, [g0, status, tutOn, tutServerDone, arriving]);
   const guide = useMemo(() => ({
     on: tutOn && !arriving,
@@ -260,7 +268,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [act]);
 
   // bus: G and game-pause
-  const overlayUp = status !== "playing" || menu !== null || hood !== null || overlay !== null || clueCard !== null || arriving;
+  const overlayUp = status !== "playing" || menu !== null || hood !== null || overlay !== null || clueCard !== null || arriving || moment !== null || resetCard !== null;
   useEffect(() => {
     G.status = status; G.game = game; G.paused = overlayUp;
     G.hour = game && (status === "playing" || status === "paused") ? (game.clock?.hour ?? null) : status === "title" || status === "intro" ? 8.5 : status === "won" ? 18.3 : null;   // won: late sun over the sea for the boat finale   // title and cold open: a bright morning
@@ -284,7 +292,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (status !== "playing") { setTick((t) => t + 1); return; }
     const id = window.setInterval(() => {
       const c = clock(); G.hour = c.hour; setTick((t) => t + 1);
-      if (c.hour >= 16 && c.hour < 18 && !warnedRef.current) { warnedRef.current = true; setWarned(true); snd.warn(); toast("The sun is getting low. Two hours until sunset.", "bad", "Sunset soon"); }   // the server event does the same; whichever comes first
+      if (c.hour >= 16 && c.hour < 18 && !warnedRef.current) { warnedRef.current = true; setWarned(true); snd.warn(); toast("The sun is getting low. At sunset everyone forgets your conversations.", "bad", "Sunset soon"); }   // the server event does the same; whichever comes first
       else if (c.hour < 15.9 && warnedRef.current) { warnedRef.current = false; setWarned(false); }
     }, 250);
     return () => window.clearInterval(id);
@@ -302,8 +310,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       on(EV.projector, async () => {
         if (gameRef.current?.status !== "playing") return;
         try {
-          let r: J;
-          try { r = await postJSON("/w/api/game/boat", {}); } catch { r = await postJSON("/w/api/game/projector", {}); }   // until the boat endpoint ships
+          const r = await postJSON("/w/api/game/boat", {});
           if (r?.ok === false) {
             if (r.game) apply(r.game);
             toast(r.text || r.error || "The boat needs all five keys.", "bad", "Not yet");
@@ -362,8 +369,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     game, starting, content, status, menu, setMenu: setMenuS, hood,
     openHood: (tab = "town") => { setHood(tab); history.replaceState(null, "", `#${tab}`); },
     closeHood: () => { setHood(null); history.replaceState(null, "", location.pathname + location.search); },
-    toasts, toast, dismissToast, moment, dismissMoment: () => setMoment(null), finale, act, openPause, closePause, clock, tick, busy,
-    access, accessInfo, recheck: () => kick.current(), name: (game as J | null)?.name || playerNameFallback(), overlay, setOverlay, clueCard, openClue, seenClues, arriving, resetCard, warned, guide,
+    toasts, toast, dismissToast, moment, dismissMoment, finale, act, openPause, closePause, clock, tick, busy,
+    access, accessInfo, recheck: () => kick.current(), name: (game as J | null)?.name || playerNameFallback(), overlay, setOverlay, clueCard, openClue, seenClues, arriving, resetCard, dismissReset, warned, guide,
   }), [access, accessInfo, overlay, setOverlay, clueCard, openClue, seenClues, arriving, resetCard, warned, guide, game, starting, content, status, menu, hood, toasts, toast, dismissToast, moment, finale, act, openPause, closePause, clock, tick, busy]);
   return <C.Provider value={v}>{children}</C.Provider>;
 }

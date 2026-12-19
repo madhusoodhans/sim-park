@@ -2,33 +2,99 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { W, getJSON } from "../../api";
-import { G, emit } from "../../game/bus";
-import { SPECS } from "./layout";
+
+import { SPECS, terrainH } from "./layout";
 import type { Spec } from "./layout";
 import { DOORS } from "../world";
-import { terrainH } from "./layout";
-import { CLUE_SPOTS, FALLBACK_CLUES } from "./clues";
+import { FALLBACK_CLUES } from "./clues";
 import type { ClueDef } from "./clues";
+import { COLS, PAL, Parts, fit, frameMat, glowTex, keyCurrent, markTex, mkCanvas, toTex, useSpot, wrap } from "./clueKit";
+import { ScatteredClue } from "./ClueProps";
 
-/* Physical, readable clue boards: a framed board on posts with the real text on a canvas texture, a row of coloured buoys for the sequence clue.
-   While its key is current: a soft glow and a floating "!" . E / Space is handled in Walk.tsx (event game-clue {id}). */
+/* Physical, readable clue boards: one per place (Library shelf list, Bank ledger, Tech Office printer screen, Hospital notice, Police case board)
+   plus the pinned cipher note. Real text on a canvas texture. While its key is current: a soft glow and a floating "!".
+   E / Space is handled in Walk.tsx (event game-clue {id}). The scattered clues (notes, carvings, chalk, rocks, ...) live in ClueProps.tsx. */
 
-const PAL = { wood: "#6a4a2c", wood2: "#8a6a44", brass: "#b08a3c", cork: "#b98a5a", paper: "#f6efdc", ink: "#2a2118" };
-const COLS: Record<string, string> = { red: "#d63a2e", white: "#f4f0e6", blue: "#2f6aa8", green: "#3a9a5a", yellow: "#f2c230", orange: "#ec8a2a", black: "#26292b" };
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
-  const out: string[] = [];
-  for (const para of text.split("\n")) {
-    let line = "";
-    for (const w of para.split(/\s+/)) { const t = line ? line + " " + w : w; if (ctx.measureText(t.replace(/[[\]]/g, "")).width > maxW && line) { out.push(line); line = w; } else line = t; }
-    out.push(line);
-  }
-  return out;
+const BOARD_KINDS: string[] = ["board", "number", "word", "sequence", "cipher"];
+/** the cipher note pinned at the Police Station is a "note" with place police: drawn with the old cipher look */
+const norm = (c: ClueDef): ClueDef => (c.kind === "note" && c.place === "police" ? { ...c, kind: "cipher" } : c);
+const isBoard = (c: ClueDef) => BOARD_KINDS.includes(norm(c).kind);
+const BSIZE: Record<string, [number, number]> = { library: [2.5, 1.85], bank: [2.1, 1.55], office: [2.1, 1.4], hospital: [2.1, 1.4], police: [2.7, 1.7] };
+const LSIZE: Record<string, [number, number]> = { number: [1.7, 1.05], word: [1.6, 1.1], sequence: [1.7, 1.08], cipher: [1.7, 1.08] };
+const sizeOf = (c: ClueDef): [number, number] => (c.kind === "board" ? BSIZE[c.place] ?? [1.7, 1.1] : LSIZE[c.kind] ?? [1.7, 1.08]);
+const HAND = '"Segoe Script","Bradley Hand","Comic Sans MS","Comic Neue",cursive';
+
+/* ---------- canvas drawings (logical 640 wide, drawn at 1024) ---------- */
+function drawLibrary(x: CanvasRenderingContext2D, W2: number, H: number, c: ClueDef) {
+  x.fillStyle = "#efe6cc"; x.fillRect(0, 0, W2, H);
+  x.fillStyle = "#3f6b63"; x.fillRect(0, 0, W2, 62);
+  x.textBaseline = "middle"; x.fillStyle = "#fff"; x.font = "bold 28px Georgia, serif"; x.fillText(c.title.toUpperCase(), 20, 33);
+  const lines = c.text.split("\n").map((l) => l.trim()).filter(Boolean), top = 72, bot = H - 12, n = Math.max(lines.length, 9), rh = Math.min(48, (bot - top) / n);
+  lines.forEach((l, i) => {
+    const y = top + i * rh, out = /\bout\b/i.test(l);
+    const m = l.match(/^\s*((?:shelf|book)?\s*\w{1,3})\s*[:.)]\s*(.*)$/i);
+    const left = m ? m[1].replace(/^\w/, (q) => q.toUpperCase()) : "", rest = (m ? m[2] : l).replace(/[\s\-–—(]*\bout\b\)?\s*$/i, "");
+    x.fillStyle = out ? "#f8c9c0" : i % 2 ? "rgba(63,107,99,.10)" : "rgba(0,0,0,0)"; x.fillRect(8, y, W2 - 16, rh);
+    x.strokeStyle = "rgba(60,50,30,.25)"; x.lineWidth = 1; x.beginPath(); x.moveTo(8, y + rh); x.lineTo(W2 - 8, y + rh); x.stroke();
+    const fs = Math.min(27, Math.floor(rh * 0.6)); x.font = `bold ${fs}px Georgia, serif`; x.fillStyle = out ? "#8a1d14" : "#3f6b63"; x.fillText(left, 20, y + rh / 2 + 1);
+    x.font = `${out ? "italic " : ""}${fs}px Georgia, serif`; x.fillStyle = out ? "#8a1d14" : PAL.ink;
+    let t = rest; while (x.measureText(t).width > W2 - 250 && t.length > 6) t = t.slice(0, -2);
+    x.fillText(t, 138, y + rh / 2 + 1);
+    if (out) { x.save(); x.translate(W2 - 66, y + rh / 2); x.rotate(-0.12); x.strokeStyle = "#c0261a"; x.lineWidth = 3; x.strokeRect(-38, -15, 76, 30); x.fillStyle = "#c0261a"; x.font = "bold 24px Arial, sans-serif"; x.textAlign = "center"; x.fillText("OUT", 0, 1); x.restore(); x.textAlign = "left"; }
+  });
 }
-function drawCard(c: ClueDef, W2: number, H: number): THREE.CanvasTexture {
-  const cv = document.createElement("canvas"); cv.width = W2; cv.height = H;
-  const x = cv.getContext("2d")!;
-  const cork = c.kind === "word" || c.kind === "cipher";
+function drawLedger(x: CanvasRenderingContext2D, W2: number, H: number, c: ClueDef) {
+  x.fillStyle = "#ebdfb8"; x.fillRect(0, 0, W2, H);
+  x.strokeStyle = "rgba(60,90,140,.28)"; x.lineWidth = 1.5; for (let y = 120; y < H; y += 38) { x.beginPath(); x.moveTo(0, y); x.lineTo(W2, y); x.stroke(); }
+  x.strokeStyle = "rgba(190,50,40,.55)"; x.lineWidth = 2; for (const vx of [26, 30, W2 - 150]) { x.beginPath(); x.moveTo(vx, 0); x.lineTo(vx, H); x.stroke(); }
+  x.fillStyle = "#4a2e14"; x.textBaseline = "middle"; x.textAlign = "center"; x.font = "bold 32px Georgia, serif";
+  const tl = wrap(x, c.title.toUpperCase(), W2 - 80); tl.slice(0, 2).forEach((l, i) => x.fillText(l, W2 / 2, 36 + i * 36));
+  x.strokeStyle = "#4a2e14"; x.lineWidth = 3; x.beginPath(); x.moveTo(40, 94); x.lineTo(W2 - 40, 94); x.moveTo(40, 100); x.lineTo(W2 - 40, 100); x.stroke(); x.textAlign = "left";
+  const lines = c.text.split("\n").map((l) => l.trim()).filter(Boolean), rh = Math.min(38, (H - 126) / Math.max(lines.length, 6));
+  lines.forEach((l, i) => {
+    const y = 120 + i * 38 + 19, bad = /\?|blur|smudg|smear/i.test(l), m = l.match(/^(.*\S)\s+([$£€]?[\d?][\d?,.]*\s?\w{0,3})$/), fs = Math.min(27, Math.floor(rh * 0.78));
+    x.save(); if (bad) x.filter = "blur(2.2px)"; x.fillStyle = "#1d2a4a"; x.font = `italic ${fs}px ${HAND}`;
+    if (m) { x.fillText(m[1], 40, y); x.textAlign = "right"; x.fillText(m[2], W2 - 28, y); x.textAlign = "left"; } else x.fillText(l, 40, y);
+    x.restore();
+    if (bad) { x.fillStyle = "rgba(70,45,20,.18)"; x.beginPath(); x.ellipse(W2 - 150 + (i % 2) * 60, y, 70, 14, 0.1, 0, 7); x.fill(); }
+  });
+  x.strokeStyle = "rgba(110,70,30,.35)"; x.lineWidth = 6; x.beginPath(); x.arc(W2 - 78, H - 60, 30, 0, 6.1); x.stroke();   // a coffee ring
+}
+function drawScreen(x: CanvasRenderingContext2D, W2: number, H: number, c: ClueDef) {
+  x.fillStyle = "#06120d"; x.fillRect(0, 0, W2, H);
+  x.fillStyle = "#12382a"; x.fillRect(0, 0, W2, 48); x.fillStyle = "#7dffb0"; x.textBaseline = "middle"; x.font = "bold 24px monospace"; x.fillText("> " + c.title.toUpperCase(), 18, 25);
+  const lines = c.text.split("\n").map((l) => l.trim()).filter(Boolean), rh = Math.min(62, (H - 110) / Math.max(lines.length, 4));
+  lines.forEach((l, i) => {
+    const err = /^units error/i.test(l) || /error/i.test(l), y = 78 + i * rh + rh / 2, fs = Math.min(38, Math.floor(rh * 0.62));
+    if (err) { x.fillStyle = "#6a1410"; x.fillRect(10, y - rh / 2 + 3, W2 - 20, rh - 6); }
+    x.font = `bold ${fs}px monospace`; x.fillStyle = err ? "#ffb4a8" : "#7dffb0"; let t = l; while (x.measureText(t).width > W2 - 36 && t.length > 5) t = t.slice(0, -1); x.fillText(t, 20, y);
+  });
+  x.fillStyle = "#7dffb0"; x.fillRect(20, H - 34, 16, 6);
+  x.fillStyle = "rgba(0,0,0,.18)"; for (let y = 0; y < H; y += 4) x.fillRect(0, y, W2, 1.5);
+}
+function drawCases(x: CanvasRenderingContext2D, W2: number, H: number, c: ClueDef) {
+  x.fillStyle = PAL.cork; x.fillRect(0, 0, W2, H);
+  for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(${60 + (i * 37) % 50},40,20,.08)`; x.fillRect((i * 97) % W2, (i * 53) % H, 3, 3); }
+  x.fillStyle = "#f2ead2"; x.fillRect(W2 / 2 - 150, 12, 300, 44); x.strokeStyle = "#2c4a78"; x.lineWidth = 3; x.strokeRect(W2 / 2 - 146, 16, 292, 36);
+  x.fillStyle = "#1f3a6a"; x.textBaseline = "middle"; x.textAlign = "center"; x.font = "bold 24px Georgia, serif"; x.fillText(c.title.toUpperCase(), W2 / 2, 35);
+  const lines = c.text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 6), cw = 190, ch = 138, pts: [number, number][] = [];
+  lines.forEach((l, i) => {
+    const row = i < 3 ? 0 : 1, cnt = row ? lines.length - 3 : Math.min(3, lines.length), col = row ? i - 3 : i;
+    const px = W2 / 2 - (cnt * cw + (cnt - 1) * 14) / 2 + col * (cw + 14), py = 76 + row * (ch + 22) + ((i * 7) % 5) - 2;
+    x.save(); x.translate(px + cw / 2, py + ch / 2); x.rotate(((i * 5) % 7 - 3) * 0.012); x.translate(-cw / 2, -ch / 2);
+    x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(5, 6, cw, ch); x.fillStyle = "#f6f0dc"; x.fillRect(0, 0, cw, ch);
+    x.fillStyle = "#c43c30"; x.fillRect(0, 0, cw, 5);
+    const m = l.match(/^\s*([\w-]{2,6})\s*[:.\-–]\s*(.*)$/), code = m ? m[1].toUpperCase() : "CASE", body = m ? m[2] : l;
+    x.fillStyle = "#1f3a6a"; x.textAlign = "left"; x.font = "bold 26px Georgia, serif"; x.fillText(code, 12, 26);
+    x.fillStyle = PAL.ink; const f = fit(x, body, cw - 24, ch - 58, 24, 14, "Georgia, serif"); x.font = `${f.fs}px Georgia, serif`; f.lines.forEach((t, k) => x.fillText(t, 12, 56 + k * f.lh));
+    x.fillStyle = "#b52b20"; x.beginPath(); x.arc(cw / 2, 4, 7, 0, 7); x.fill(); x.restore();
+    pts.push([px + cw / 2, py + 4]);
+  });
+  x.strokeStyle = "rgba(190,30,24,.8)"; x.lineWidth = 2.5; x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.stroke(); x.textAlign = "left";
+}
+/** the older look: framed paper, or paper pinned on cork (hospital notice, cipher note); a decoder strip under a cipher */
+function drawCard(x: CanvasRenderingContext2D, W2: number, H: number, c: ClueDef, cork: boolean) {
   x.fillStyle = cork ? PAL.cork : PAL.paper; x.fillRect(0, 0, W2, H);
   const paper = cork ? { x: 28, y: 24, w: W2 - 56, h: H - 48 } : { x: 0, y: 0, w: W2, h: H };
   if (cork) { x.fillStyle = "rgba(0,0,0,.18)"; x.fillRect(paper.x + 6, paper.y + 8, paper.w, paper.h); x.fillStyle = PAL.paper; x.fillRect(paper.x, paper.y, paper.w, paper.h); x.fillStyle = "#c43c30"; x.beginPath(); x.arc(W2 / 2, paper.y + 14, 9, 0, 7); x.fill(); }
@@ -49,57 +115,41 @@ function drawCard(c: ClueDef, W2: number, H: number): THREE.CanvasTexture {
     }
     y += lh;
   }
-  if (c.kind === "cipher" && y < paper.y + paper.h - 90) {   // a decoder strip: the code letter over the plain letter, shifted back by one
+  if (c.kind === "cipher" && y < paper.y + paper.h - 90) {
     const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", sw = (paper.w - 60) / 26, yy = paper.y + paper.h - 96;
     x.font = "bold 18px monospace"; x.textAlign = "center";
     for (let i = 0; i < 26; i++) { const cx = paper.x + 30 + sw * (i + 0.5); x.fillStyle = "#e9dcb4"; x.fillRect(cx - sw / 2 + 1, yy, sw - 2, 62); x.fillStyle = "#7a2e24"; x.fillText(A[i], cx, yy + 6); x.fillStyle = PAL.ink; x.fillText(A[(i + 25) % 26], cx, yy + 36); }
     x.textAlign = "left";
   }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-function glowTex(): THREE.CanvasTexture {
-  const cv = document.createElement("canvas"); cv.width = cv.height = 64; const x = cv.getContext("2d")!;
-  const g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, "rgba(255,220,110,.85)"); g.addColorStop(0.5, "rgba(255,200,80,.3)"); g.addColorStop(1, "rgba(255,200,80,0)");
-  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv);
-}
-function markTex(): THREE.CanvasTexture {
-  const cv = document.createElement("canvas"); cv.width = cv.height = 128; const x = cv.getContext("2d")!;
-  x.fillStyle = "#ffd23c"; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.strokeStyle = "#7a4a0a"; x.lineWidth = 6; x.stroke();
-  x.fillStyle = "#4a2a00"; x.font = "bold 92px Georgia, serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("!", 64, 70);
-  return new THREE.CanvasTexture(cv);
+function drawBoardTex(c: ClueDef, bw: number, bh: number): THREE.CanvasTexture {
+  const LW = 640, LH = Math.round((LW * bh) / bw), k = 1.6, [cv, x] = mkCanvas(LW * k, LH * k);
+  x.scale(k, k);
+  if (c.kind === "board" && c.place === "library") drawLibrary(x, LW, LH, c);
+  else if (c.kind === "board" && c.place === "bank") drawLedger(x, LW, LH, c);
+  else if (c.kind === "board" && c.place === "office") drawScreen(x, LW, LH, c);
+  else if (c.kind === "board" && c.place === "police") drawCases(x, LW, LH, c);
+  else drawCard(x, LW, LH, c, c.kind === "word" || c.kind === "cipher" || (c.kind === "board" && c.place === "hospital"));
+  return toTex(cv);
 }
 
-/** merges boxes into one vertex-coloured geometry */
-class Parts {
-  g: THREE.BufferGeometry[] = [];
-  box(w: number, h: number, d: number, x: number, y: number, z: number, col: string) {
-    const b = new THREE.BoxGeometry(w, h, d); b.translate(x, y, z);
-    const c = new THREE.Color(col), n = b.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
-    b.setAttribute("color", new THREE.BufferAttribute(a, 3)); this.g.push(b.toNonIndexed());
-  }
-  add(b0: THREE.BufferGeometry, col: string) {
-    const b = b0.index ? b0.toNonIndexed() : b0, c = new THREE.Color(col), n = b.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
-    b.setAttribute("color", new THREE.BufferAttribute(a, 3)); b.deleteAttribute("uv"); this.g.push(b);
-  }
-  build(): THREE.BufferGeometry {
-    const gs = this.g.map((g) => { const c = g.clone(); c.deleteAttribute("uv"); return c; });
-    let n = 0; for (const g of gs) n += g.attributes.position.count;
-    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3); let o = 0;
-    for (const g of gs) { pos.set(g.attributes.position.array as Float32Array, o * 3); nor.set(g.attributes.normal.array as Float32Array, o * 3); col.set(g.attributes.color.array as Float32Array, o * 3); o += g.attributes.position.count; }
-    const out = new THREE.BufferGeometry(); out.setAttribute("position", new THREE.BufferAttribute(pos, 3)); out.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); out.setAttribute("color", new THREE.BufferAttribute(col, 3)); return out;
-  }
-}
-const frameMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
-
-/* local frame: +z faces the viewer, y up, origin on the ground at the board's foot */
-const SIZE = { number: [1.7, 1.05], word: [1.6, 1.1], sequence: [1.7, 1.08], cipher: [1.7, 1.08] } as const;
+/* ---------- geometry ---------- */
 function boardParts(c: ClueDef): THREE.BufferGeometry {
-  const [bw, bh] = SIZE[c.kind], p = new Parts(), by = 1.0 + bh / 2 + 0.1;
-  const post = c.kind === "number" ? PAL.wood : "#7a5a38";
+  const [bw, bh] = sizeOf(c), p = new Parts(), by = 1.1 + bh / 2;
+  if (c.kind === "board" && c.place === "office") {   // a desk with a monochrome monitor and the printer beside it
+    p.box(1.7, 0.06, 0.8, 0, 0.8, 0.1, "#9a9a92");
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.box(0.06, 0.78, 0.06, sx * 0.78, 0.39, 0.1 + sz * 0.34, "#4a4f55");
+    p.box(0.5, 0.03, 0.3, 0, 0.845, 0, "#23272b"); p.box(0.16, 0.3, 0.08, 0, 0.99, -0.05, "#23272b");
+    p.box(bw + 0.16, bh + 0.16, 0.12, 0, by, -0.06, "#2b3036"); p.box(bw + 0.16, 0.05, 0.14, 0, by - bh / 2 - 0.07, -0.05, "#1d2125");
+    p.box(0.62, 0.24, 0.42, 1.05 - 0.28 - 0.0, 0.95, 0.15, "#d9d9d2"); p.box(0.5, 0.02, 0.2, 0.77, 1.08, 0.0, "#f4f4ee", [-0.5, 0, 0]);
+    p.box(0.7, 0.03, 0.22, 0, 0.84, 0.36, "#c8c8c0");
+    return p.build();
+  }
+  const post = c.kind === "number" || c.kind === "board" ? PAL.wood : "#7a5a38";
   for (const sx of [-1, 1]) p.box(0.09, by + bh / 2 + 0.12, 0.09, sx * (bw / 2 + 0.05), (by + bh / 2 + 0.12) / 2, -0.06, post);
-  const fr = c.kind === "number" && c.place === "bank" ? PAL.brass : PAL.wood2;
-  p.box(bw + 0.16, bh + 0.16, 0.07, 0, by, -0.03, fr);   // frame, the panel plane sits just in front of it
-  p.box(bw + 0.3, 0.07, 0.2, 0, by + bh / 2 + 0.14, -0.04, "#5a3e24");   // little roof
+  const fr = c.kind === "board" && c.place === "bank" ? PAL.brass : c.kind === "board" && c.place === "library" ? "#3f6b63" : c.kind === "board" && c.place === "police" ? "#2c4a78" : PAL.wood2;
+  p.box(bw + 0.16, bh + 0.16, 0.07, 0, by, -0.03, fr);
+  p.box(bw + 0.3, 0.07, 0.2, 0, by + bh / 2 + 0.14, -0.04, "#5a3e24");
   p.box(0.5, 0.05, 0.25, 0, 0.9, 0.05, "#5a3e24");
   return p.build();
 }
@@ -119,12 +169,11 @@ function buoyParts(cols: string[]): THREE.BufferGeometry {
 interface Placed { c: ClueDef; x: number; z: number; ry: number; y: number; buoy?: { x: number; z: number; cols: string[] } }
 const R = (s: Spec) => ({ rx: Math.cos(s.ry), rz: -Math.sin(s.ry), nx: Math.sin(s.ry), nz: Math.cos(s.ry) });
 const LATERAL: Record<string, number> = { library: 3.4, bank: -3.2, office: 3.6, hospital: 3.4, police: 3.2 };
-function place(c: ClueDef): Placed | null {
-  const s = SPECS.find((q) => q.id === c.place), d = DOORS[c.place]; if (!s || !d) return null;
+function place(c0: ClueDef, flip: boolean): Placed | null {
+  const c = norm(c0), s = SPECS.find((q) => q.id === c.place), d = DOORS[c.place]; if (!s || !d) return null;
   const { rx, rz, nx, nz } = R(s);
-  let x: number, z: number;
-  const u = LATERAL[c.place] ?? 3.2, o = c.offset ?? [0, 0];   // the offset (world metres) nudges the default spot beside the door
-  x = d.x + rx * u + nx * 0.55 + o[0]; z = d.z + rz * u + nz * 0.55 + o[1];
+  const u = (LATERAL[c.place] ?? 3.2) * (flip ? -1 : 1), o = c.offset ?? [0, 0];   // the offset (world metres) nudges the default spot beside the door
+  const x = d.x + rx * u + nx * 0.55 + o[0], z = d.z + rz * u + nz * 0.55 + o[1];
   const out: Placed = { c, x, z, ry: s.ry, y: terrainH(x, z) };
   if (c.kind === "sequence") {
     const cols = [...c.text.toLowerCase().matchAll(/red|white|blue|green|yellow|orange|black/g)].map((m) => m[0]).slice(-3);
@@ -133,39 +182,27 @@ function place(c: ClueDef): Placed | null {
   return out;
 }
 
-function keyCurrent(c: ClueDef): boolean {
-  const ks: { id: string; status: string }[] = G.game?.keys ?? [];
-  if (!ks.length) return false;
-  const k = ks.find((q, i) => q.id === c.key || i + 1 === c.key || String(i + 1) === String(c.key));
-  if (!k) return false;
-  if (ks.some((q) => q.status === "current")) return k.status === "current" || k.status === "in_progress";
-  const first = ks.find((q) => q.status !== "earned");   // until the server marks one "current": the lowest key not yet earned
-  return !!first && first.id === k.id;
-}
-
-function Board({ p, onEnter }: { p: Placed; onEnter: () => void }) {
-  void onEnter;
-  const { c } = p, [bw, bh] = SIZE[c.kind];
-  const tex = useMemo(() => drawCard(c, 640, Math.round(640 * bh / bw)), [c, bh, bw]);
+function Board({ p }: { p: Placed }) {
+  const { c } = p, [bw, bh] = sizeOf(c);
+  const tex = useMemo(() => drawBoardTex(c, bw, bh), [c, bh, bw]);
   const geo = useMemo(() => boardParts(c), [c]);
   const buoy = useMemo(() => (p.buoy ? buoyParts(p.buoy.cols) : null), [p.buoy]);
   const gt = useMemo(glowTex, []), mt = useMemo(markTex, []);
-  const glow = useRef<THREE.Mesh>(null), mark = useRef<THREE.Sprite>(null), grp = useRef<THREE.Group>(null);
+  const glow = useRef<THREE.Mesh>(null), mark = useRef<THREE.Sprite>(null);
   const cur = useRef(false), tick = useRef(0);
-  const by = 1.1 + bh / 2;
+  const by = 1.1 + bh / 2, screen = c.kind === "board" && c.place === "office";
   useFrame(({ clock }, dt) => {
     tick.current -= dt; if (tick.current <= 0) { tick.current = 0.3; cur.current = keyCurrent(c); }
     const t = clock.elapsedTime, k = cur.current ? 1 : 0;
     if (glow.current) { glow.current.visible = !!k; (glow.current.material as THREE.MeshBasicMaterial).opacity = 0.55 + Math.sin(t * 2.4) * 0.2; }
     if (mark.current) { mark.current.visible = !!k; mark.current.position.y = by + bh / 2 + 0.75 + Math.sin(t * 3) * 0.09; }
-    void grp;
   });
-  useEffect(() => { CLUE_SPOTS.push({ id: c.id, x: p.x + Math.sin(p.ry) * 1.1, z: p.z + Math.cos(p.ry) * 1.1, title: c.title }); return () => { const i = CLUE_SPOTS.findIndex((q) => q.id === c.id); if (i >= 0) CLUE_SPOTS.splice(i, 1); }; }, [c, p]);
+  useSpot(c, p.x + Math.sin(p.ry) * 1.1, p.z + Math.cos(p.ry) * 1.1);
   return (
     <>
       <group position={[p.x, p.y, p.z]} rotation={[0, p.ry, 0]}>
         <mesh geometry={geo} material={frameMat} />
-        <mesh position={[0, by, 0.012]}><planeGeometry args={[bw, bh]} /><meshBasicMaterial map={tex} color="#e6e2d8" toneMapped={false} /></mesh>
+        <mesh position={[0, by, screen ? 0.006 : 0.012]}><planeGeometry args={[bw, bh]} /><meshBasicMaterial map={tex} color="#ffffff" toneMapped={false} /></mesh>
         <mesh ref={glow} position={[0, by, -0.1]} visible={false}><planeGeometry args={[bw + 1.6, bh + 1.6]} /><meshBasicMaterial map={gt} transparent depthWrite={false} blending={THREE.AdditiveBlending} fog={false} toneMapped={false} /></mesh>
         <sprite ref={mark} scale={[0.55, 0.55, 1]} position={[0, by + bh / 2 + 0.75, 0]} visible={false}><spriteMaterial map={mt} depthWrite={false} fog={false} toneMapped={false} /></sprite>
       </group>
@@ -183,9 +220,12 @@ export function Clues() {
       catch { if (!stop && n++ < 6) window.setTimeout(go, 5000); }
     };
     go();
-    (window as unknown as Record<string, unknown>).__clues = () => defs.map((d) => place(d)).filter(Boolean).map((q) => ({ id: q!.c.id, x: +q!.x.toFixed(1), z: +q!.z.toFixed(1), ry: q!.ry }));
     return () => { stop = true; };
-  }, [defs]);
-  const placed = useMemo(() => defs.map(place).filter((q): q is Placed => !!q), [defs]);
-  return <>{placed.map((p) => <Board key={p.c.id} p={p} onEnter={() => emit("game-clue", { id: p.c.id })} />)}</>;
+  }, []);
+  const boards = useMemo(() => defs.filter(isBoard).map((c) => place(c, norm(c).kind === "cipher" && defs.some((d) => d.kind === "board" && d.place === c.place))).filter((q): q is Placed => !!q), [defs]);
+  useEffect(() => {
+    (window as unknown as Record<string, unknown>).__clues = () => boards.map((q) => ({ id: q.c.id, x: +q.x.toFixed(1), z: +q.z.toFixed(1), ry: q.ry }));
+  }, [boards]);
+  const scattered = useMemo(() => defs.filter((c) => !isBoard(c)), [defs]);
+  return <>{boards.map((p) => <Board key={p.c.id} p={p} />)}{scattered.map((c) => <ScatteredClue key={c.id} c={c} />)}</>;
 }
