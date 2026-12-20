@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 /* Small procedural accessories attached to bones of the Rocketbox skeleton (bone x = up, y = forward, z = left; units: the bone chain is scaled 0.01,
    so accessories are built in metres in a frame (X left, Y up, Z forward) and scaled x100). */
@@ -57,9 +58,32 @@ export function addAccessories(root: THREE.Object3D, list: string[], hair: strin
       for (const sx of [-1, 1]) { const l = mesh(geo("lan", () => new THREE.BoxGeometry(0.008, 0.2, 0.004)), m, sx * 0.03, 0.03, 0.148); l.rotation.z = sx * 0.2; f.add(l); }
       f.add(mesh(geo("stamp", () => new THREE.BoxGeometry(0.05, 0.05, 0.03)), mat("#6b3a24", 0.6), 0, -0.1, 0.16));
     } else if (name === "backpack" && s2) {
-      const f = frame(s2, "acc"), m = mat(col, 0.85);
-      f.add(mesh(geo("bp", () => new THREE.BoxGeometry(0.3, 0.4, 0.16)), m, 0, -0.04, -0.15), mesh(geo("bpTop", () => new THREE.BoxGeometry(0.3, 0.06, 0.17)), mat(new THREE.Color(col).multiplyScalar(0.7).getStyle(), 0.85), 0, 0.17, -0.15), mesh(geo("bpPocket", () => new THREE.BoxGeometry(0.2, 0.15, 0.05)), mat(new THREE.Color(col).multiplyScalar(0.85).getStyle(), 0.85), 0, -0.1, -0.25));
-      for (const sx of [-1, 1]) f.add(mesh(geo("strapB", () => new THREE.BoxGeometry(0.04, 0.38, 0.012)), mat("#2a2a2e", 0.9), sx * 0.09, 0.0, 0.105));
+      // a canvas rucksack: rounded tapered body, drooping lid with two buckle straps, zipped front pocket, side bottle pockets,
+      // top grab loop and padded straps that curve over the shoulders (frame: X left, Y up, Z forward; the pack hangs behind, -Z)
+      const f = frame(s2, "acc"), c = new THREE.Color(col);
+      const cloth = mat(col, 0.97), dark = mat(c.clone().multiplyScalar(0.62).getStyle(), 0.97), trim = mat("#2b2724", 0.9), metal = mat("#b9b3a6", 0.45);
+      const body = mesh(geo("bpBody2", () => { const g = new RoundedBoxGeometry(0.3, 0.42, 0.15, 4, 0.055); const v = g.attributes.position as THREE.BufferAttribute;
+        for (let i = 0; i < v.count; i++) { const y = v.getY(i), k = 1 + (0.21 - y) * 0.22; v.setX(i, v.getX(i) * k); v.setZ(i, v.getZ(i) * (1 + (0.21 - y) * 0.35) - (y < -0.15 ? (y + 0.15) * 0.15 : 0)); }
+        g.computeVertexNormals(); return g; }), cloth, 0, -0.05, -0.16);
+      const lid = mesh(geo("bpLid", () => new RoundedBoxGeometry(0.29, 0.07, 0.17, 3, 0.03)), dark, 0, 0.165, -0.165); lid.rotation.x = -0.1;
+      const pocket = mesh(geo("bpPocket2", () => new RoundedBoxGeometry(0.21, 0.16, 0.05, 3, 0.022)), dark, 0, -0.12, -0.255);
+      const zip = mesh(geo("bpZip", () => new THREE.BoxGeometry(0.17, 0.006, 0.004)), trim, 0, -0.06, -0.281);
+      const pull = mesh(geo("bpPull", () => new THREE.BoxGeometry(0.012, 0.03, 0.004)), metal, 0.06, -0.075, -0.283);
+      f.add(body, lid, pocket, zip, pull);
+      for (const sx of [-1, 1]) {
+        // lid straps with buckles
+        const ls = mesh(geo("bpLidStrap", () => new THREE.BoxGeometry(0.025, 0.2, 0.006)), trim, sx * 0.07, 0.07, -0.246); ls.rotation.x = 0.12; f.add(ls);
+        f.add(mesh(geo("bpBuckle", () => new THREE.BoxGeometry(0.034, 0.024, 0.01)), metal, sx * 0.07, 0.03, -0.252));
+        // side bottle pocket
+        const bot = mesh(geo("bpSide", () => new THREE.CylinderGeometry(0.038, 0.034, 0.13, 10)), dark, sx * 0.165, -0.17, -0.16); f.add(bot);
+        // padded shoulder strap: from the top of the pack, over the shoulder, down the chest
+        const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.075, 0.13, -0.09), new THREE.Vector3(sx * 0.085, 0.2, -0.04), new THREE.Vector3(sx * 0.09, 0.2, 0.05),
+          new THREE.Vector3(sx * 0.095, 0.1, 0.112), new THREE.Vector3(sx * 0.1, -0.06, 0.112), new THREE.Vector3(sx * 0.11, -0.16, 0.085)]);
+        const st = mesh(new THREE.TubeGeometry(curve, 24, 0.016, 6, false), trim); f.add(st);
+      }
+      // sternum strap and top grab loop
+      f.add(mesh(geo("bpSternum", () => new THREE.BoxGeometry(0.2, 0.016, 0.006)), trim, 0, 0.02, 0.118));
+      const loop = mesh(geo("bpLoop", () => new THREE.TorusGeometry(0.028, 0.007, 5, 10, Math.PI)), trim, 0, 0.205, -0.15); f.add(loop);
     } else if (name === "guitar" && s1) {
       const f = frame(s1, "acc"), m = mat("#9a5a2b", 0.55);
       const body = mesh(geo("gBody", () => new THREE.CylinderGeometry(0.15, 0.15, 0.07, 18)), m, 0, -0.2, -0.17); body.rotation.x = Math.PI / 2; body.scale.set(1, 1, 1.15);
