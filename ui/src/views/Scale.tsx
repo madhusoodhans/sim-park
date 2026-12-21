@@ -34,13 +34,13 @@ export function Scale() {
   return (
     <Panel title="Scale the town" sub="Change how many agents are awake and watch what the one GPU does"
       right={<SegmentedControl label="Number of live NPCs" value={cur} onValueChange={(v) => void setScale(Number(v))} options={[{ value: "8", label: "8 agents" }, { value: "16", label: "16 agents" }, { value: "32", label: "32 agents" }]} />}>
-      <p className="small muted scale-note">More agents means more total throughput, while each agent still gets at least 50 tokens a second. The dashed lines mark the moments you changed the scale. Thirty-two is the most this setup holds at that speed, and it returns to 16 after ten idle minutes.</p>
+      <p className="small muted scale-note">More agents means more output throughput; the goal is that each request still gets at least 50 tokens a second (TPOT ≤ 20 ms). Throughput, speed and TTFT are measured over a rolling 60 s window, so they settle about a minute after a change. The dashed lines mark the moments you changed the scale.</p>
       <div className="scale-grid">
         <Mini title="Awake agents" unit="" data={hist} keyName="awake" marks={scaleMarks} color="var(--series-4)" />
-        <Mini title="Total output" unit="tok/s" data={hist} keyName="gen" marks={scaleMarks} color="var(--series-1)" />
-        <Mini title="Per agent while generating" unit="tok/s" data={hist} keyName="decode" rule={50} ruleLabel="50" marks={scaleMarks} color="var(--series-2)" />
-        <Mini title="First token, p95" unit="s" data={hist} keyName="ttft" rule={3} ruleLabel="3 s" marks={scaleMarks} color="var(--series-3)" />
-        <Mini title="GPU busy" unit="%" data={hist} keyName="gpu" marks={scaleMarks} color="var(--series-4)" />
+        <Mini title="Output throughput, this game (60 s)" unit="tok/s" data={hist} keyName="gen" marks={scaleMarks} color="var(--series-1)" />
+        <Mini title="Output speed per NPC (1/TPOT median)" unit="tok/s" data={hist} keyName="decode" rule={50} ruleLabel="50" marks={scaleMarks} color="var(--series-2)" />
+        <Mini title="TTFT p95 (60 s)" unit="s" data={hist} keyName="ttft" rule={3} ruleLabel="3 s" marks={scaleMarks} color="var(--series-3)" />
+        <Mini title="GPU use (whole GPU)" unit="%" data={hist} keyName="gpu" marks={scaleMarks} color="var(--series-4)" />
       </div>
     </Panel>
   );

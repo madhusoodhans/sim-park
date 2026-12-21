@@ -96,6 +96,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // pooled per-request stats over the last 60 s
   const kpi = useMemo(() => {
+    // the telemetry's serving summary is the single source: one 60 s window, TPOT and TTFT as defined in docs/METRICS.md
+    const sv = ov?.serving;
+    if (sv?.tpot_ms) return { decodeMed: sv.speed_per_request_tps?.p50 ?? null, ttftP95: sv.ttft_s?.p95 ?? null, sampleN: sv.tpot_ms.n ?? 0, fromRequests: true };
     const cut = now / 1000 - 60;
     const recent = reqs.filter((r) => r.ts >= cut && r.status === 200);
     const dec = recent.map((r) => r.decode_tps).filter((v: number | null) => v != null && v > 0);
@@ -107,7 +110,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ttftP95: pctile(a.map((x) => x.ttft_p95_s).filter((v: number | null) => v != null), 95),
       sampleN: a.length, fromRequests: false,
     };
-  }, [reqs, agents.data, now]);
+  }, [reqs, agents.data, now, ov]);
 
   const refreshWorld = useCallback(() => setWTick((x) => x + 1), []);
   const [hist, setHist] = useState<HistPoint[]>([]);
@@ -118,7 +121,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const t = setInterval(() => {
       const { ov: o, kpi: k, world: w } = latest.current;
       if (!o || !w) return;
-      setHist((h) => [...h, { t: Date.now() / 1000, awake: w.n_active, gen: o.totals?.tokens?.gen_tps ?? o.servers?.qwen4?.gen_tps ?? null, decode: k.decodeMed, ttft: k.ttftP95, gpu: o.gpu?.busy_pct ?? null, generating: o.live?.generating ?? null }].slice(-200));
+      setHist((h) => [...h, { t: Date.now() / 1000, awake: w.n_active, gen: o.serving?.output_tps ?? null, decode: k.decodeMed, ttft: k.ttftP95, gpu: o.gpu?.busy_pct_60s ?? o.gpu?.busy_pct ?? null, generating: o.live?.generating ?? null }].slice(-200));
     }, 3000);
     return () => clearInterval(t);
   }, []);

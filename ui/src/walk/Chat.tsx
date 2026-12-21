@@ -68,7 +68,7 @@ function MetaCard({ m }: { m: J }) {
   const tools = Array.isArray(m.tools) ? m.tools.map((t: J) => (typeof t === "string" ? t : t.name ?? t.tool)).filter(Boolean) : [];
   rows.push(["Tools used", tools.length ? tools.join(", ") : "none"]);
   if (m.ttft_s != null) rows.push(["First token", `${Number(m.ttft_s).toFixed(2)} s`]);
-  if (m.decode_tps != null) rows.push(["Speed", `${Math.round(m.decode_tps)} tok/s`]);
+  if (m.decode_tps != null) rows.push(["Speed (1/TPOT)", `${Math.round(m.decode_tps)} tok/s`]);
   if (m.prompt_tokens != null) rows.push(["Context read", `${Number(m.prompt_tokens).toLocaleString("en-US")} tokens`]);
   if (m.total_s != null) rows.push(["Total", `${Number(m.total_s).toFixed(1)} s`]);
   return (

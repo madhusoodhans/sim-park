@@ -6,6 +6,11 @@ All notable changes, summarised from the git history of branch `escape-v1`. Date
 - The game and its island village are now called **Questopia** (was Escape Sim Park, village Sim Park): title screen, sign-up form, intro, islanders' personas and lore, town sign, map, browser tab, README and docs. The original NPC town stays Sim Park v0.1 on its own branch.
 - The access key field on the sign-up form shows dots instead of the key.
 - Code now lives at github.com/semantic-router/questopia.
+## Unreleased: serving metrics
+- Every LLM serving number now follows the vLLM `bench serve` / NVIDIA GenAI-Perf definitions and one 60 s window. See docs/METRICS.md.
+- Meter proxy: TTFT runs to the first chunk that carries a generated token; TPOT = (E2E − TTFT) / (output tokens − 1); also records the number of chunks, the max inter-chunk gap and the time to first byte. Non-streamed requests no longer get a made-up speed.
+- Telemetry: `/api/serving` (and `serving` in the overview) gives throughput (requests, output, input, total), prefix cache hit, prefill computed, TTFT/TPOT/E2E percentiles, output speed per request and per user, mean concurrency, goodput and tokens per chunk. vLLM server metrics are now also given over 60 s (TPOT, time per decode step, MTP acceptance, prompt tokens cached). GPU use and power are 60 s means.
+- UI: the header, the Machine tab (new "Serving metrics" table with definitions), the Scale charts and the per-NPC cards all use these numbers, and each value states its scope (this game or the whole shared GPU server). The Capacity tab notes that its older sweeps used the earlier definition.
 
 ## v0.9.1 (2026-12-21)
 - Fix: a blue screen (sky only) at the start of the first game. The loading screen now stays up until the island is really on screen, not just until the downloads report 100%. A prop model that fails to download is left out instead of blocking the island, and each villager loads on its own.

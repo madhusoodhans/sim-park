@@ -242,7 +242,7 @@ export function PersonCard({ id, docked, onClose, bare }: { id: string; docked?:
             <div className="npcp-stats">
               <div><span className="muted small">Memory used</span><b className="num">{a ? `${fmt(a.ctx_fill_pct, 1)}%` : "-"}</b><Bar pct={a?.ctx_fill_pct} label="Context fill" /></div>
               <div><span className="muted small">First token</span><b className="num">{a?.ttft_p50_s != null ? `${fmt(a.ttft_p50_s, 2)} s` : "-"}</b></div>
-              <div><span className="muted small">Decode</span><b className="num">{a?.decode_tps_p50 != null ? `${fmt(a.decode_tps_p50, 0)} tok/s` : "-"}</b></div>
+              <div><span className="muted small">Speed (1/TPOT p50)</span><b className="num">{a?.decode_tps_p50 != null ? `${fmt(a.decode_tps_p50, 0)} tok/s` : "-"}</b></div>
               <div><span className="muted small">Cache hit</span><b className="num">{a?.cached_pct != null ? `${fmt(a.cached_pct, 0)}%` : "-"}</b></div>
             </div>
             <div className="small muted">Route mix, last minute</div>

@@ -53,28 +53,28 @@ function Kpi({ label, value, unit, state, sub, info }: { label: string; value: s
 }
 
 function Header() {
-  const { overview: o, world, kpi, tUp, wUp } = useStore();
-  const q = o?.servers?.qwen4;
-  const tk = o?.totals?.tokens;
-  const w = world.data;
-  const dec = kpi.decodeMed, tt = kpi.ttftP95;
-  const awake = w?.n_active ?? 0;
-  const gen: number | null = o?.live?.generating ?? (q ? Math.round(q.running) : null);
-  const genTps = tk?.gen_tps ?? q?.gen_tps;
-  const cachedPct = tk?.prompt_cached_pct ?? q?.prefix_hit_pct;
-  const promptTps = tk?.prompt_tps ?? q?.prompt_tps;
+  const { overview: o, world, tUp, wUp } = useStore();
+  const sv = o?.serving;   // this game's requests, one 60 s window (telemetry serving_summary; definitions in docs/METRICS.md)
+  const srv = o?.servers?.qwen4?.w60;   // the whole vLLM server over the same 60 s (shared with every other client of the GPU)
+  const awake = world.data?.n_active ?? 0;
+  const conc = sv?.concurrency_generating as number | undefined, spd = sv?.speed_per_user_tps as number | undefined;
+  const tpot50 = sv?.tpot_ms?.p50 as number | undefined, ttft95 = sv?.ttft_s?.p95 as number | undefined;
+  const W = `${fmt(sv?.window_s ?? 60, 0)} s`;
   return (
     <header className="hdr">
       <div className="kpis">
-        <Kpi label="Generating now" value={gen == null ? "-" : String(gen)} unit={` of ${awake || 16}`} sub={`${awake} awake, others between steps`}
-          info={<>Each NPC is an agent loop: look around, think, call a tool (move, say, trade), wait for the result, repeat. At any instant only some of them are generating tokens on the GPU. The rest are waiting on tools or pausing.</>} />
-        <Kpi label="Output tokens" value={fmt(genTps, 0)} unit=" tok/s" sub="all agents combined"
-          info={<>{gen ?? "?"} NPCs generating × {fmt(dec, 0)} tok/s each ≈ {fmt((gen ?? 0) * (dec ?? 0), 0)} tok/s. The other NPCs are between steps, so they add nothing at this moment.</>} />
-        <Kpi label="Decode per NPC" value={fmt(dec, 0)} unit=" tok/s" state={dec == null ? undefined : dec >= 50 ? "ok" : "bad"} sub="median, goal 50 or more" />
-        <Kpi label="First token p95" value={fmt(tt, 2)} unit=" s" state={tt == null ? undefined : tt <= 3 ? "ok" : "bad"} sub="goal 3 s or less" />
-        <Kpi label="GPU busy" value={fmt(o?.gpu?.busy_pct, 0)} unit="%" sub={o ? `${fmt(o.gpu?.power_w, 0)} W, ${fmt(o.gpu?.vram_used_gb, 0)} GB VRAM` : undefined} />
-        <Kpi label="Context read" value={fmt((promptTps ?? 0) / 1000, 0)} unit="k tok/s" sub={cachedPct != null ? `${fmt(cachedPct, 0)}% served from cache` : undefined}
-          info={<>Every turn re-sends the NPC's whole memory (about 20,000 tokens). The GPU reads that at {fmt((promptTps ?? 0) / 1000, 0)}k tok/s, but {fmt(cachedPct, 0)}% comes from the prefix cache, so only {fmt((tk?.prompt_computed_tps ?? 0) / 1000, 1)}k tok/s is actually computed.</>} />
+        <Kpi label="NPCs generating" value={fmt(conc, 2)} unit={` of ${awake}`} sub={`mean over ${W} · now ${o?.live?.generating ?? 0}`}
+          info={<>Mean number of this game's requests in their generation phase (first token to last), averaged over the last {W}: the sum of each request's (end-to-end latency − TTFT), divided by {W} (Little's law). The rest of the time an NPC is reading a tool result, walking or pausing.</>} />
+        <Kpi label="Output throughput" value={fmt(sv?.output_tps, 0)} unit=" tok/s" sub={`this game, ${W} · GPU server ${fmt(srv?.output_tps, 0)}`}
+          info={<>Output tokens of this game's requests that finished in the last {W}, divided by {W} (the output token throughput of vLLM bench serve and GenAI-Perf). It averages over idle gaps, so it can be lower than one request's speed: {fmt(conc, 2)} NPCs generating on average × {fmt(spd, 0)} tok/s each ≈ {fmt((conc ?? 0) * (spd ?? 0), 0)} tok/s. The GPU server figure counts every client of the shared vLLM server, not only this game.</>} />
+        <Kpi label="Output speed per NPC" value={fmt(sv?.speed_per_request_tps?.p50, 0)} unit=" tok/s" state={tpot50 == null ? undefined : tpot50 <= 20 ? "ok" : "bad"} sub={`1/TPOT median · TPOT p50 ${fmt(tpot50, 1)} ms, p99 ${fmt(sv?.tpot_ms?.p99, 1)} ms`}
+          info={<>TPOT (time per output token) = (end-to-end latency − TTFT) / (output tokens − 1), per streamed request, first token excluded (vLLM bench serve). Shown as 1/TPOT at the median request over {W}. Goal: TPOT ≤ 20 ms (50 tok/s). Qwen4 uses MTP speculative decoding, so each step can emit several tokens ({fmt(srv?.spec_acceptance_len, 2)} on average).</>} />
+        <Kpi label="TTFT p95" value={fmt(ttft95, 2)} unit=" s" state={ttft95 == null ? undefined : ttft95 <= 3 ? "ok" : "bad"} sub={`p50 ${fmt(sv?.ttft_s?.p50, 2)} s · goal ≤ 3 s · n ${sv?.ttft_s?.n ?? 0}`}
+          info={<>Time to first token: from the request leaving the metering proxy to the first streamed chunk that carries a generated token (content, reasoning or a tool call). Includes the router, queueing and prefill. 95th percentile over the last {W}.</>} />
+        <Kpi label="GPU use" value={fmt(o?.gpu?.busy_pct_60s ?? o?.gpu?.busy_pct, 0)} unit="%" sub={o ? `whole GPU, mean ${W} · ${fmt(o.gpu?.power_w_60s ?? o.gpu?.power_w, 0)} W · ${fmt(o.gpu?.vram_used_gb, 0)} GB` : undefined}
+          info={<>rocm-smi "GPU use (%)", sampled every second and averaged over {W}: the share of time the GPU was running any kernel, for every app on it. It is not a measure of how much of its compute is used.</>} />
+        <Kpi label="Prefill computed" value={fmt(sv?.prefill_computed_tps, 0)} unit=" tok/s" sub={sv?.prompt_cached_pct != null ? `of ${fmt((sv?.input_tps ?? 0) / 1000, 1)}k prompt tok/s · ${fmt(sv.prompt_cached_pct, 0)}% cached` : undefined}
+          info={<>Every turn re-sends the NPC's whole context. Prompt tokens per second for this game over {W}: {fmt(sv?.input_tps, 0)}. Of those, {fmt(sv?.prompt_cached_pct, 1)}% are served from the prefix cache (usage.prompt_tokens_details.cached_tokens), so only {fmt(sv?.prefill_computed_tps, 0)} tok/s had to be computed. This is the prefill work the game asked for, not the GPU's prefill capacity.</>} />
       </div>
       <div className="hdr-r">
         <span className={`live ${tUp && wUp ? "up" : "down"}`} role="status"><i />{tUp && wUp ? "Live" : tUp || wUp ? "Partly live" : "Reconnecting"}</span>

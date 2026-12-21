@@ -32,6 +32,7 @@ tdb.execute("create table if not exists samples_1m(ts real, metric text, value r
 
 STATE = {"gpu": {}, "gpu_ts": 0, "ctr": {}, "overview": {}, "router": {}, "cpu": {}, "ram": {}, "srv": {}}
 HIST = {k: deque(maxlen=300) for k in SERVERS}   # (ts, counters) for smoothed rates
+GPU60 = deque()   # (ts, busy %, power W) over the last 60 s
 
 
 # ---------- helpers ----------
@@ -99,6 +100,10 @@ async def gpu_loop():
         t0 = time.time()
         try:
             g = await asyncio.to_thread(_rocm)
+            GPU60.append((now(), g["busy_pct"], g["power_w"]))
+            while GPU60 and GPU60[0][0] < now() - 60: GPU60.popleft()
+            # the dashboard shows 60 s means (the window of every serving metric); the 1 s sample stays in busy_pct / power_w
+            g["busy_pct_60s"] = sum(x[1] for x in GPU60) / len(GPU60); g["power_w_60s"] = sum(x[2] for x in GPU60) / len(GPU60)
             STATE["gpu"], STATE["gpu_ts"] = g, now()
             store(now(), {"gpu." + k: v for k, v in g.items()})
         except Exception as e:
@@ -163,7 +168,9 @@ async def sample_server(sess, key, url, ts):
          "acc": g("spec_decode_num_accepted_tokens_total"), "ttft_s": g("time_to_first_token_seconds_sum"), "ttft_n": g("time_to_first_token_seconds_count"),
          "itl_s": g("inter_token_latency_seconds_sum"), "itl_n": g("inter_token_latency_seconds_count"),
          "off_in": g("kv_offload_total_bytes_total", transfer_type="GPU_to_CPU"), "off_out": g("kv_offload_total_bytes_total", transfer_type="CPU_to_GPU"),
-         "req_done": g("request_success_total")}
+         "req_done": g("request_success_total"),
+         "tpot_s": g("request_time_per_output_token_seconds_sum"), "tpot_n": g("request_time_per_output_token_seconds_count"),
+         "e2e_s": g("e2e_request_latency_seconds_sum"), "e2e_n": g("e2e_request_latency_seconds_count")}
     cfg = m.get("vllm:kv_offload_config_info")
     h = HIST[key]; h.append(c)
 
@@ -186,6 +193,24 @@ async def sample_server(sess, key, url, ts):
 
     s = {"up": True, "running": g("num_requests_running"), "waiting": g("num_requests_waiting"),
          "kv_usage_pct": (g("kv_cache_usage_perc") or 0) * 100, "preemptions_total": c["pre"], "requests_done_total": c["req_done"]}
+    # the 60 s window, the same one every serving metric on the dashboard uses (whole server: every client of this vLLM counts)
+    ref = next((x for x in h if ts - x["ts"] <= 60), h[0]) if len(h) > 1 else None
+    if ref is not None and c["ts"] > ref["ts"]:
+        D = lambda k: (c[k] - ref[k]) if c.get(k) is not None and ref.get(k) is not None else None
+        dt = c["ts"] - ref["ts"]; dp, dg, dph, deh = D("prompt"), D("gen"), D("ph"), D("eh")
+        w = {"window_s": round(dt, 1), "output_tps": dg / dt if dg is not None else None, "prompt_tps": dp / dt if dp is not None else None,
+             "prefix_hit_pct": 100 * dph / D("pq") if dph is not None and (D("pq") or 0) > 0 else None,
+             "host_prefix_hit_pct": 100 * deh / D("eq") if deh is not None and (D("eq") or 0) > 0 else None,
+             "prefill_computed_tps": max(0.0, dp - (dph or 0) - (deh or 0)) / dt if dp is not None else None,
+             "prompt_cached_pct": 100 * ((dph or 0) + (deh or 0)) / dp if dp else None,   # GPU + host hits are disjoint (vLLM scheduler)
+             "tpot_ms": 1000 * D("tpot_s") / D("tpot_n") if (D("tpot_n") or 0) > 0 else None,
+             "itl_step_ms": 1000 * D("itl_s") / D("itl_n") if (D("itl_n") or 0) > 0 else None,
+             "ttft_ms": 1000 * D("ttft_s") / D("ttft_n") if (D("ttft_n") or 0) > 0 else None,
+             "e2e_s": D("e2e_s") / D("e2e_n") if (D("e2e_n") or 0) > 0 else None,
+             "requests_per_s": D("req_done") / dt if D("req_done") is not None else None}
+        if c["drafts"] is not None and (D("dtok") or 0) > 0 and (D("drafts") or 0) > 0:
+            w["spec_acceptance_pct"] = 100 * D("acc") / D("dtok"); w["spec_acceptance_len"] = 1 + D("acc") / D("drafts")
+        s["w60"] = {k: (round(v, 3) if isinstance(v, float) else v) for k, v in w.items()}
     out = {}  # stored 1 s metrics (raw deltas) vs overview (5 s smoothed)
     for tag, secs in (("raw", 1.5), ("ov", 5.0)):
         d = {"prompt_tps": rate("prompt", secs), "gen_tps": rate("gen", secs),
@@ -277,7 +302,8 @@ def build_overview(ts):
                      "prompt_computed_tps": round(tot["prompt_tps"] * (1 - (hit or 0) / 100), 1)}
     ram = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in STATE["ram"].items()}
     return {"ts": ts, "gpu": g, "cpu": STATE["cpu"], "ram": ram, "servers": srv, "router": STATE["router"], "totals": tot, "d3": STATE.get("d3", {}),
-            "live": {"generating": len(STATE.get("live", {})), "agents": STATE.get("live", {})}}
+            "live": {"generating": sum(1 for v in STATE.get("live", {}).values() if v["phase"] == "decoding"), "in_flight": len(STATE.get("live", {})), "agents": STATE.get("live", {})},
+            "serving": STATE.get("serving")}
 
 
 def d3_stats(w=60.0):
@@ -305,6 +331,8 @@ async def sampler(sess):
             sample_host(ts)
             await asyncio.gather(*(sample_server(sess, k, u, ts) for k, (u, _) in SERVERS.items()))
             STATE["d3"] = await asyncio.to_thread(d3_stats)
+            if ts - STATE.get("serving_ts", 0) >= 2:
+                STATE["serving"] = await asyncio.to_thread(serving_summary, 60.0); STATE["serving_ts"] = ts
             STATE["overview"] = build_overview(ts)
             if ts - last_ret > 600:
                 last_ret = ts; await asyncio.to_thread(retention)
@@ -359,7 +387,7 @@ def agents_summary(window):
         fills = [100 * r["prompt_tokens"] / CTX.get(r["model"], 131072) for r in pt]
         prom = sum(r["prompt_tokens"] for r in pt); cac = sum(r["cached_tokens"] or 0 for r in pt)
         ttfts = [r["ttft_s"] for r in rs if r["stream"] and r["ttft_s"] is not None]
-        dtps = [r["decode_tps"] for r in rs if (r["completion_tokens"] or 0) > 8 and r["decode_tps"]]
+        dtps = [1 / r["tpot_s"] for r in rs if r.get("tpot_s")] or [r["decode_tps"] for r in rs if (r["completion_tokens"] or 0) > 8 and r["decode_tps"]]
         dm = {}
         for r in d["dec"]: dm[r["model"]] = dm.get(r["model"], 0) + 1
         o = {"agent": a, "requests": len(d["req"]), "errors": len(d["req"]) - len(rs),
@@ -368,7 +396,7 @@ def agents_summary(window):
              "last_model": last["model"] if last else None,
              "cached_pct": round(100 * cac / prom, 1) if prom else None,
              "ttft_p50_s": pct(ttfts, 50), "ttft_p95_s": pct(ttfts, 95),
-             "decode_tps_p50": pct(dtps, 50), "decode_tps_p05": pct(dtps, 5),
+             "decode_tps_p50": pct(dtps, 50), "decode_tps_p05": pct(dtps, 5),   # output speed per request = 1 / TPOT
              "completion_tokens": sum(r["completion_tokens"] or 0 for r in rs), "prompt_tokens": prom,
              "route_decisions": _count(d["req"], "decision"), "route_models": _count(d["req"], "model"),
              "judge_calls": dm.get("town/judge", 0), "guard_calls": dm.get("town/guard", 0), "dec_calls": len(d["dec"]),
@@ -380,6 +408,57 @@ def agents_summary(window):
             o["town"] = {k: town[a].get(k) for k in ("place", "activity", "mood", "active", "updated_ts")}
         out.append(o)
     return out
+
+
+SLO = {"ttft_s": 3.0, "tpot_s": 0.020}   # the game's goals: first token within 3 s, at least 50 tok/s per request (TPOT <= 20 ms)
+
+
+def _q(vals, p):
+    """percentile with linear interpolation (numpy's default), not rounded: TPOT is a few milliseconds"""
+    v = sorted(vals)
+    if not v: return None
+    k = (len(v) - 1) * p / 100.0; lo, hi = math.floor(k), math.ceil(k)
+    return v[lo] + (v[hi] - v[lo]) * (k - lo)
+
+
+def serving_summary(window=60.0):
+    """Serving metrics for THIS game's requests (the metering proxy sees only them), over one window, with the definitions of
+    vLLM `bench serve` and NVIDIA GenAI-Perf. See docs/METRICS.md. A request counts in the window it finished in."""
+    t1 = now(); t0 = t1 - window
+    c = mconn()
+    rows = [dict(r) for r in c.execute("select * from req where ts + total_s >= ? and ts + total_s < ?", (t0, t1))]
+    first = c.execute("select min(ts) from req").fetchone()[0]
+    c.close()
+    W = min(window, t1 - first) if first else window          # a fresh server has seen less than a full window
+    ok = [r for r in rows if r["status"] == 200]
+    st = [r for r in ok if r["stream"] and r["ttft_s"] is not None]
+    out_tok = sum(r["completion_tokens"] or 0 for r in ok); in_tok = sum(r["prompt_tokens"] or 0 for r in ok)
+    cached = sum(r["cached_tokens"] or 0 for r in ok)
+    tp = [r for r in st if (r["completion_tokens"] or 0) > 1 and r["total_s"] > r["ttft_s"]]
+    tpots = [r.get("tpot_s") or (r["total_s"] - r["ttft_s"]) / (r["completion_tokens"] - 1) for r in tp]
+    gen_time = sum(r["total_s"] - r["ttft_s"] for r in tp)
+    ttfts = [r["ttft_s"] for r in st]; e2e = [r["total_s"] for r in ok]
+    good = [r for r in tp if r["ttft_s"] <= SLO["ttft_s"] and (r.get("tpot_s") or (r["total_s"] - r["ttft_s"]) / (r["completion_tokens"] - 1)) <= SLO["tpot_s"]]
+    pre = [((r["prompt_tokens"] or 0) - (r["cached_tokens"] or 0)) / r["ttft_s"] for r in st if r["prompt_tokens"] and r["ttft_s"] > 0]
+    stat = lambda v, k=1.0: None if not v else {"mean": round(k * sum(v) / len(v), 3), "p50": round(k * _q(v, 50), 3), "p90": round(k * _q(v, 90), 3), "p95": round(k * _q(v, 95), 3), "p99": round(k * _q(v, 99), 3), "n": len(v)}
+    r3 = lambda v: None if v is None else round(v, 3)
+    return {
+        "window_s": round(W, 1), "ts": t1, "scope": "this game (all its NPCs), measured at the metering proxy",
+        "requests": len(rows), "completed": len(ok), "errors": len(rows) - len(ok), "streamed": len(st),
+        "request_tps": r3(len(ok) / W) if W > 0 else None,
+        "output_tps": r3(out_tok / W) if W > 0 else None, "input_tps": r3(in_tok / W) if W > 0 else None,
+        "total_token_tps": r3((in_tok + out_tok) / W) if W > 0 else None,
+        "prefill_computed_tps": r3((in_tok - cached) / W) if W > 0 else None, "prompt_cached_pct": r3(100 * cached / in_tok) if in_tok else None,
+        "output_tokens": out_tok, "input_tokens": in_tok, "cached_tokens": cached,
+        "ttft_s": stat(ttfts), "tpot_ms": stat(tpots, 1000), "e2e_s": stat(e2e),
+        "speed_per_request_tps": None if not tpots else {"p50": r3(1 / _q(tpots, 50)), "p10": r3(1 / _q(tpots, 90)), "p1": r3(1 / _q(tpots, 99))},
+        "speed_per_user_tps": r3(sum(r["completion_tokens"] - 1 for r in tp) / gen_time) if gen_time > 0 else None,
+        "prefill_tps_per_request": stat(pre),
+        "concurrency_in_flight": r3(sum(e2e) / W) if W > 0 else None, "concurrency_generating": r3(gen_time / W) if W > 0 else None,
+        "slo": SLO, "goodput_pct": r3(100 * len(good) / len(tp)) if tp else None, "goodput_rps": r3(len(good) / W) if W > 0 else None,
+        "chunks_per_request": stat([r["chunks"] for r in tp if r.get("chunks")]),
+        "tokens_per_chunk": r3(sum(r["completion_tokens"] for r in tp if r.get("chunks")) / max(1, sum(r["chunks"] for r in tp if r.get("chunks")))) if any(r.get("chunks") for r in tp) else None,
+    }
 
 
 def _count(rows, k):
@@ -406,6 +485,10 @@ def J(d): return web.json_response(d, dumps=lambda x: json.dumps(x, default=str)
 
 
 async def h_overview(req): return J(STATE["overview"] or build_overview(now()))
+
+
+async def h_serving(req):
+    return J(await asyncio.to_thread(serving_summary, float(parse_window(req.query.get("window")))))
 
 
 async def h_agents(req):
@@ -615,7 +698,7 @@ app = web.Application(middlewares=[cors])
 app.on_startup.append(start); app.on_cleanup.append(stop)
 for p, h in (("/api/overview", h_overview), ("/api/agents", h_agents), ("/api/timeseries", h_ts), ("/api/routing", h_routing),
              ("/api/decisions", h_decisions), ("/api/stream", h_stream), ("/api/health", h_health),
-             ("/api/capacity", h_capacity), ("/api/router_config", h_router_config)):
+             ("/api/capacity", h_capacity), ("/api/router_config", h_router_config), ("/api/serving", h_serving)):
     app.router.add_get(p, h)
 if __name__ == "__main__":
     web.run_app(app, host="127.0.0.1", port=PORT, access_log=None)

@@ -67,6 +67,7 @@ export function Capacity() {
       {c && (
         <>
           <p className="lede">Each sweep ramps the number of awake NPCs and records what every NPC experiences. The speed rules are a median decode of at least {rules.decode_med_min} tok/s and a p95 first-token time of at most {rules.ttft_p95_max} s; the Result column is each sweep's own verdict. N = {chosen} is the operating point.</p>
+          <p className="small muted">These sweeps were recorded on the original Sim Park setup with the earlier meter definition: decode = output tokens / (E2E − time to first byte), and TTFT to the first byte. Sweeps run from v0.9.2 on use TPOT = (E2E − TTFT) / (output tokens − 1) with TTFT to the first generated token, as on the Machine tab. The two are close for long replies but not identical, so compare sweeps only with sweeps.</p>
           <div className="two">
             <Chart title="Decode speed per request" sub="Output tokens per second as each NPC sees it, log scale. Higher is better" ylabel="Decode (tok/s, log)" log lo={30} series={decodeSeries} rule={rules.decode_med_min} ruleLabel={`${rules.decode_med_min} tok/s minimum`} chosen={chosen} sweeps={sweeps} />
             <Chart title="Time to first token, p95" sub="Lower is better. Slow D3 decisions on the CPU delay every turn" ylabel="TTFT p95 (s)" series={ttftSeries} rule={rules.ttft_p95_max} ruleLabel={`${rules.ttft_p95_max} s maximum`} chosen={chosen} sweeps={sweeps} />

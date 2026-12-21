@@ -17,6 +17,10 @@ db.execute("pragma journal_mode=wal")
 db.execute("""create table if not exists req(id integer primary key, ts real, agent text, path text, status int,
   decision text, model text, recipe text, replay_id text, prompt_tokens int, cached_tokens int, completion_tokens int,
   reasoning_tokens int, ttft_s real, total_s real, decode_tps real, stream int, error text)""")
+# per-request serving metrics (vLLM `bench serve` / GenAI-Perf definitions, see docs/METRICS.md); added in v0.9.2
+for _c, _t in (("ttfb_s", "real"), ("tpot_s", "real"), ("chunks", "int"), ("itl_max_s", "real"), ("t_last_s", "real")):
+    try: db.execute(f"alter table req add column {_c} {_t}")
+    except sqlite3.OperationalError: pass
 db.execute("""create table if not exists dec(id integer primary key, ts real, agent text, model text, qids text, qtypes text,
   answers text, routing text, ms real, status int, state text)""")
 DRING, DNEXT = [], [db.execute("select coalesce(max(id),0) from dec").fetchone()[0] + 1]
@@ -66,7 +70,8 @@ async def _handle(req: web.Request, rid):
             open(os.path.join(os.path.dirname(DB), f"last_{agent}.json"), "wb").write(body)
     hdrs = {k: v for k, v in req.headers.items() if k.lower() not in HOP}
     hdrs["x-town-agent"] = agent
-    t0 = time.time(); ttft = None; usage = {}; err = None
+    t0 = time.time(); ttft = None; ttfb = None; usage = {}; err = None
+    tok_t = []   # arrival time of every streamed chunk that carries generated tokens (content, reasoning or tool calls)
     sess: ClientSession = req.app["sess"]
     if is_chat: INFLIGHT[rid] = {"agent": agent, "since": t0, "decision": None, "phase": "prefill"}
     async with sess.request(req.method, f"{UP}/{rest}", data=body, headers=hdrs, params=req.query) as up:
@@ -76,9 +81,8 @@ async def _handle(req: web.Request, rid):
         await out.prepare(req)
         buf = b""
         async for chunk in up.content.iter_any():
-            if ttft is None and is_chat:
-                ttft = time.time() - t0
-                if rid in INFLIGHT and stream: INFLIGHT[rid]["phase"] = "decoding"
+            if ttfb is None and is_chat:
+                ttfb = time.time() - t0
             await out.write(chunk)
             if is_dec:
                 buf += chunk
@@ -88,12 +92,19 @@ async def _handle(req: web.Request, rid):
                     continue
                 *lines, buf = buf.split(b"\n")
                 for ln in lines:
-                    if ln.startswith(b"data: {") and b'"usage"' in ln:
-                        try:
-                            u = json.loads(ln[6:]).get("usage")
-                            if u: usage = u
-                        except Exception:
-                            pass
+                    if not ln.startswith(b"data: {"):
+                        continue
+                    try:
+                        j = json.loads(ln[6:])
+                    except Exception:
+                        continue
+                    if j.get("usage"): usage = j["usage"]
+                    dl = ((j.get("choices") or [{}])[0] or {}).get("delta") or {}
+                    if dl.get("content") or dl.get("reasoning_content") or dl.get("reasoning") or dl.get("tool_calls"):
+                        tok_t.append(time.time())
+                        if ttft is None:
+                            ttft = tok_t[0] - t0   # TTFT: request sent -> first chunk with a generated token
+                            if rid in INFLIGHT: INFLIGHT[rid]["phase"] = "decoding"
         await out.write_eof()
     total = time.time() - t0
     if is_dec:
@@ -115,12 +126,16 @@ async def _handle(req: web.Request, rid):
         if up.status >= 400:
             err = buf[:300].decode(errors="replace")
         ct = usage.get("completion_tokens") or 0
-        dec = (ct / (total - ttft)) if stream and ttft is not None and total - ttft > 0.05 and ct > 1 else (ct / total if total > 0 else 0)
+        # TPOT (vLLM bench serve): (E2E latency - TTFT) / (output tokens - 1); the first token is excluded. Output speed per request = 1 / TPOT.
+        # Only streamed requests have a TTFT; a non-streamed reply has no token timing, so TPOT and speed stay empty.
+        tpot = (total - ttft) / (ct - 1) if stream and ttft is not None and ct > 1 and total > ttft else None
+        gaps = [b - a for a, b in zip(tok_t, tok_t[1:])]
         record(dict(ts=t0, agent=agent, path=rest, status=up.status, decision=h.get("x-vsr-selected-decision"),
                     model=h.get("x-vsr-selected-model"), recipe=h.get("x-vsr-selected-recipe"), replay_id=h.get("x-vsr-replay-id"),
                     prompt_tokens=usage.get("prompt_tokens"), cached_tokens=(usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
                     completion_tokens=ct, reasoning_tokens=(usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
-                    ttft_s=ttft, total_s=total, decode_tps=round(dec, 1), stream=int(stream), error=err))
+                    ttft_s=ttft, total_s=total, decode_tps=round(1 / tpot, 1) if tpot else None, stream=int(stream), error=err,
+                    ttfb_s=ttfb, tpot_s=tpot, chunks=len(tok_t), itl_max_s=max(gaps) if gaps else None, t_last_s=(tok_t[-1] - t0) if tok_t else None))
     return out
 
 

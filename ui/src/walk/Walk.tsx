@@ -727,11 +727,10 @@ function WalkInner() {
     if (!tour || !tourShot) { setCap(null); return; }
     const make = () => {
       const d = tourData.current, sh = tourShot.shot, ov = d.overview ?? {}, w = d.world ?? {};
-      const tokens = ov.totals?.tokens;
       const cutoff = Date.now() / 1000 - 60, calls = (d.reqs ?? []).filter((r: J) => r.ts >= cutoff).length;
       const rate = ov.router?.decisions_per_s ? Object.values<number>(ov.router.decisions_per_s).reduce((a, b) => a + b, 0) * 60 : 0;
       const perMin = calls > 40 ? calls : Math.round(rate);
-      const stats = `${fmt(tokens?.gen_tps ?? ov.servers?.qwen4?.gen_tps, 0)} tok/s output · ${fmt(d.kpi?.decodeMed, 0)} tok/s per agent · ${fmt(d.kpi?.ttftP95, 2)} s to first token · GPU ${fmt(ov.gpu?.busy_pct, 0)}% busy`;
+      const stats = `${fmt(ov.serving?.output_tps, 0)} tok/s output · ${fmt(d.kpi?.decodeMed, 0)} tok/s per NPC (1/TPOT) · TTFT p95 ${fmt(d.kpi?.ttftP95, 2)} s · GPU use ${fmt(ov.gpu?.busy_pct, 0)}%`;
       let head = "", line = stats;
       if (sh.kind === "fly" && tourShot.i === 0) head = `${w.n_active ?? 16} AI agents are living here right now`;
       else if (sh.kind === "fly") { head = `About ${perMin} model calls a minute on one AMD MI300X`; }

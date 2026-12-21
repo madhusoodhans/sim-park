@@ -68,7 +68,7 @@ export function Npcs() {
               <dl className="kv">
                 <div><dt>Requests</dt><dd className="num">{a ? a.requests : "-"}</dd></div>
                 <div><dt>First token</dt><dd className="num">{a?.ttft_p50_s != null ? `${fmt(a.ttft_p50_s, 2)} s` : "-"}</dd></div>
-                <div><dt>Decode</dt><dd className="num">{a?.decode_tps_p50 != null ? `${fmt(a.decode_tps_p50, 0)} tok/s` : "-"}</dd></div>
+                <div><dt>Speed (1/TPOT p50)</dt><dd className="num">{a?.decode_tps_p50 != null ? `${fmt(a.decode_tps_p50, 0)} tok/s` : "-"}</dd></div>
                 <div><dt>Cache hit</dt><dd className="num">{a?.cached_pct != null ? `${fmt(a.cached_pct, 0)}%` : "-"}</dd></div>
               </dl>
               <div className="row-s small"><span className="muted">Route mix</span><span className="num muted">tasks {n.tasks_passed ?? 0} passed, {n.tasks_failed ?? 0} failed</span></div>

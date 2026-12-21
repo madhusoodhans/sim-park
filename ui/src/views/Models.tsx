@@ -67,7 +67,7 @@ export function Models() {
           <header><b>AMD MI300X</b><span className="muted small num">{fmt(gpu.vram_used_gb, 0)} of {fmt(gpu.vram_total_gb, 0)} GB in use</span></header>
           <MemBar total={gpu.vram_total_gb ?? 192} unit="GB" segs={[{ label: "Qwen4 + KV cache", gb: QWEN_GB, color: "var(--series-1)" }, { label: "D3 model", gb: PICO_GB, color: "var(--series-2)" }, { label: "Other", gb: otherGpu, color: "var(--text-muted)" }, { label: "Free", gb: freeGpu, color: "var(--surface-muted)" }]} />
           <div className="cards">
-            <ModelCard icon={<Brain size={20} strokeWidth={1.75} />} name="Qwen4-35B-A3B" role="Writes every line" tone="var(--series-1)" chip={`${fmt(o?.totals?.tokens?.gen_tps ?? q.gen_tps, 0)} tok/s`}
+            <ModelCard icon={<Brain size={20} strokeWidth={1.75} />} name="Qwen4-35B-A3B" role="Writes every line" tone="var(--series-1)" chip={`${fmt(q.w60?.output_tps ?? q.gen_tps, 0)} tok/s out (server, 60 s)`}
               bigs={[["35B · 3B", "total · active"], ["FP8", "weights"], ["133 GB", "VRAM"]]}>
               <ul><li>256 experts, 8 routed plus 1 shared per token.</li><li>FP8 in 128x128 blocks; embeddings stay bf16.</li><li>MTP speculative decoding, 3 draft tokens.</li><li>131,072 token context, up to 64 sequences.</li><li>vLLM ROCm nightly c0e3533, 0.68 of 192 GB plus KV cache.</li></ul>
             </ModelCard>
