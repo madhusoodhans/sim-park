@@ -21,7 +21,8 @@
 @media (prefers-reduced-motion: no-preference) { .g-open-text { animation: g-text-in .6s ease-out; } }
 @keyframes g-text-in { from { opacity: 0; transform: translateY(8px); } }
 .g-open-foot { display: flex; align-items: center; gap: 1.4rem; width: 100%; justify-content: center; position: relative; }
-.g-open-foot .g-btn { position: absolute; right: 0; }
+.g-open-foot .g-open-skip { position: absolute; right: 0; }
+@media (max-width: 900px) { .g-open-foot { flex-wrap: wrap; gap: .8rem 1.4rem; } .g-open-foot .g-open-skip { position: static; } .g-open-hint { display: none; } }
 .g-open-hint { font: 800 .9rem var(--g-ui); color: var(--g-dim); }
 .g-dots { display: inline-flex; gap: .4rem; }
 .g-dots i { width: .6rem; height: .6rem; border-radius: 50%; background: rgba(255, 243, 212, .3); }

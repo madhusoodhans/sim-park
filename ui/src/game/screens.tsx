@@ -191,7 +191,7 @@ export function Intro() {
           <span className="g-dots" aria-hidden="true">{beats.map((_, k) => <i key={k} className={k === i ? "on" : k < i ? "done" : ""} />)}</span>
           <Btn variant="gold" size="sm" onClick={(e) => { e.stopPropagation(); advance(); }}>{i >= beats.length - 1 ? "Continue" : "Next"}</Btn>
           <span className="g-open-hint"><Kbd>Space</Kbd>, <Kbd>S</Kbd> or <Kbd>Enter</Kbd>: next</span>
-          <Btn variant="ghost" size="sm" disabled={busy} onClick={(e) => { e.stopPropagation(); setCard(true); }}>Skip intro</Btn>
+          <Btn className="g-open-skip" variant="ghost" size="sm" disabled={busy} onClick={(e) => { e.stopPropagation(); setCard(true); }}>Skip intro</Btn>
         </div>
       </div>
     </div>

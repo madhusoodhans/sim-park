@@ -382,9 +382,17 @@ function LowMaterials({ low }: { low: boolean }) {
   return null;
 }
 
+/** the world inside the Suspense boundary is on screen: mounts only after every model in it has loaded and React has committed it */
+const worldReady = { v: false, subs: new Set<() => void>() };
+function WorldReady() {
+  useEffect(() => { worldReady.v = true; worldReady.subs.forEach((f) => f()); }, []);
+  return null;
+}
 function Loading() {
   const { active, progress, item, loaded } = useProgress();
   const [gone, setGone] = useState(false);
+  const [ready, setReady] = useState(worldReady.v);
+  useEffect(() => { const f = () => setReady(true); worldReady.subs.add(f); if (worldReady.v) f(); return () => { worldReady.subs.delete(f); }; }, []);
   const [sizes, setSizes] = useState<Record<string, number> | null>(null);
   const seen = useRef(new Set<string>());
   const [bytes, setBytes] = useState(0);
@@ -394,12 +402,13 @@ function Loading() {
     const key = Object.keys(sizes).find((k) => item.endsWith(k));
     if (key && !seen.current.has(key)) { seen.current.add(key); setBytes((b) => b + sizes[key]); }
   }, [item, loaded, sizes]);
-  useEffect(() => { if (!active && progress >= 100) { const t = setTimeout(() => setGone(true), 500); return () => clearTimeout(t); } }, [active, progress]);
+  // hide only when the loader is idle AND the island is really on screen (the loader can report 100% between batches, before React shows the world)
+  useEffect(() => { if (ready && !active && progress >= 100) { const t = setTimeout(() => setGone(true), 500); return () => clearTimeout(t); } }, [ready, active, progress]);
   if (gone) return null;
   const total = sizes ? Object.values(sizes).reduce((a, b) => a + b, 0) : 0;
   const mb = (n: number) => (n / 1048576).toFixed(1);
   const done = total ? Math.min(bytes, total) : 0;
-  const pct = total ? Math.round((done / total) * 100) : Math.round(progress);
+  const pct = Math.min(ready ? 100 : 99, total ? Math.round((done / total) * 100) : Math.round(progress));
   return (
     <div className="w3-loading" role="status">
       <div>
@@ -809,8 +818,9 @@ function WalkInner() {
           <Player chatOpen={chatId != null} onEdge={onEdge} onFrame={() => { L.player.x = S.player.x; L.player.z = S.player.z; L.player.yaw = S.player.yaw; }} />
           {active.map((n) => {
             const t = targets.get(n.id);
-            return t ? <Npc key={n.id} n={n} target={t} ui={{ live: liveAgents[n.id], low: q === "low" }} /> : null;
+            return t ? <Suspense key={n.id} fallback={null}><Npc n={n} target={t} ui={{ live: liveAgents[n.id], low: q === "low" }} /></Suspense> : null;
           })}
+          <WorldReady />
         </Suspense>
         <Post q={q} hour={qHour} cloud={cloud} />
         <LabelProjector root={rootRef} />

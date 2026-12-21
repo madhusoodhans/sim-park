@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
+import { Component } from "react";
+import type { ReactNode } from "react";
 import * as THREE from "three";
 import { COAST, GREEN, LIGHTHOUSE, POND_C, SHORE_Z, SPECS, coastSD, hillH, inFootprint, mulberry, roadDist, terrainH, JETTY_RECT, HILL } from "./layout";
 import { tex } from "./mats";
@@ -63,7 +65,16 @@ function extract(scene: THREE.Object3D): GlbPart[] {
   });
   return out;
 }
-export function Glb({ model, items, cast = true, wind = 0, hmax = 3, yOff = 0, tint }: { model: string; items: Pt[]; cast?: boolean; wind?: number; hmax?: number; yOff?: number; tint?: (i: number) => string }) {
+type GlbProps = { model: string; items: Pt[]; cast?: boolean; wind?: number; hmax?: number; yOff?: number; tint?: (i: number) => string };
+/** a prop model that fails to download is left out (logged) instead of taking the whole island down */
+class Skip extends Component<{ children: ReactNode; what: string }, { bad: boolean }> {
+  state = { bad: false };
+  static getDerivedStateFromError() { return { bad: true }; }
+  componentDidCatch(e: unknown) { console.warn(`island: left out ${this.props.what}:`, e); }
+  render() { return this.state.bad ? null : this.props.children; }
+}
+export function Glb(p: GlbProps) { return <Skip what={p.model}><GlbIn {...p} /></Skip>; }
+function GlbIn({ model, items, cast = true, wind = 0, hmax = 3, yOff = 0, tint }: GlbProps) {
   const { scene } = useGLTF(`${BASE}${model}.glb`);
   const parts = useMemo(() => extract(scene).map((p) => { const m = p.mat.clone(); if (wind) sway(m, wind, hmax); (m as THREE.MeshStandardMaterial).envMapIntensity = 0.7; return { geo: p.geo, mat: m }; }), [scene, wind, hmax]);
   return <>{parts.map((p, i) => <Inst key={i} geo={p.geo} mat={p.mat} items={items} cast={cast} yOff={yOff} color={tint} />)}</>;

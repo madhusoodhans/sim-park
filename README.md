@@ -1,4 +1,4 @@
-# Escape Sim Park v0.9
+# Escape Sim Park v0.9.1
 
 [![Platform: AMD MI300X / ROCm](https://img.shields.io/badge/platform-AMD%20MI300X%20%2F%20ROCm-ED1C24?logo=amd&logoColor=white)](docs/REQUIREMENTS.md)
 [![vLLM](https://img.shields.io/badge/serving-vLLM-30A2FF)](docs/HOSTING.md)
@@ -13,7 +13,7 @@
 
 **Five keys. Five minutes a day. Find the way off the island.**
 
-> Version 0.9. The original NPC town it is built on, Sim Park v0.1, is on the [`v0.1`](https://github.com/madhusoodhans/sim-park/tree/v0.1) branch.
+> Version 0.9.1. The original NPC town it is built on, Sim Park v0.1, is on the [`v0.1`](https://github.com/madhusoodhans/sim-park/tree/v0.1) branch.
 
 You sailed to Sim Park, a small island village, and your engine died at the jetty. Every night at sunset the day starts over, and the only boat that can take you home needs five keys. The islanders hold them. Each one has a problem to solve, and not all of them want you to leave.
 

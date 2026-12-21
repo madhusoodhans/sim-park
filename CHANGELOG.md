@@ -2,6 +2,11 @@
 
 All notable changes, summarised from the git history of branch `escape-v1`. Dates are commit dates (all December 2026).
 
+## v0.9.1 (2026-12-21)
+- Fix: a blue screen (sky only) at the start of the first game. The loading screen now stays up until the island is really on screen, not just until the downloads report 100%. A prop model that fails to download is left out instead of blocking the island, and each villager loads on its own.
+- Fix: place names on the big map sat far from their pins. Each name is now a small label right next to its own pin (with a leader line when it has to move out), at a fixed readable size; the Harbour is named too.
+- Fix: "Skip intro" overlapped the "Next" button on the intro.
+
 ## Phase 6 (2026-12-19)
 - Days and a leaderboard (time on the island shown as `Nd Hh`).
 - Choose a male or female player (new female avatar).

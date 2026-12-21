@@ -170,9 +170,9 @@ function MapCanvas({ size, big, label }: { size: number; big?: boolean; label?: 
         else if (st) { ctx.fillStyle = st === "locked" ? "#9bb0b6" : st === "in_progress" ? "#fff0a8" : "#ffc938"; ctx.strokeStyle = "#5a3b00"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, R, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#5a3b00"; ctx.beginPath(); ctx.arc(sx, sy, R * .32, 0, 7); ctx.fill(); }
       }
       // clue pins: every clue of this player's island (real and decoy alike, whatever the current key): "!" not read yet, a tick once read
+      // small pins, nudged apart where several clues sit close together so each stays visible
+      const pins: { x: number; y: number; read: boolean }[] = [];
       {
-        // small pins, nudged apart where several clues sit close together so each stays visible
-        const pins: { x: number; y: number; read: boolean }[] = [];
         for (const c of cl) {
           const sp = CLUE_SPOTS.find((q) => q.id === c.id), an = anchor(c.place);   // the spot the object registered, else its data position
           const pos = sp ? { x: sp.x, z: sp.z } : c.at ? { x: c.at[0], z: c.at[1] } : an ? { x: an.x + (c.offset?.[0] ?? 0), z: an.z + (c.offset?.[1] ?? 0) } : null;
@@ -205,19 +205,43 @@ function MapCanvas({ size, big, label }: { size: number; big?: boolean; label?: 
         }
       }
       if (label) {
-        ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(0,40,60,.85)"; ctx.lineWidth = 4;
-        // place each name below, above, right or left of its pin, whichever does not overlap a name already drawn
-        const placed: [number, number, number, number][] = [], hit = (r: [number, number, number, number]) => placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
-        for (const id of new Set([...holders.keys(), "theatre"])) {
-          const a = id === "theatre" ? boat() : anchor(id); if (!a) continue;
-          const [sx, sy] = S(a.x, a.z), t = placeName(id), w = ctx.measureText(t).width, h = 16 * k;
-          const tries: [number, number][] = [[0, 24 * k], [0, -16 * k], [w / 2 + 14 * k, 4 * k], [-w / 2 - 14 * k, 4 * k], [0, 40 * k], [0, -32 * k]];
-          let best = tries[0];
-          for (const [ox, oy] of tries) { const r: [number, number, number, number] = [sx + ox - w / 2 - 3, sy + oy - h, sx + ox + w / 2 + 3, sy + oy + 3]; if (!hit(r) && r[0] > 4 && r[2] < SZ - 4) { best = [ox, oy]; break; } }
-          best = [Math.min(Math.max(best[0], w / 2 + 6 - sx), SZ - w / 2 - 6 - sx), best[1]];   // never past the map edge
-          placed.push([sx + best[0] - w / 2 - 3, sy + best[1] - h, sx + best[0] + w / 2 + 3, sy + best[1] + 3]);
-          ctx.strokeText(t, sx + best[0], sy + best[1]); ctx.fillText(t, sx + best[0], sy + best[1]);
+        // each place name sits in a small pill right next to its own pin: try right, left, below, above (then a step further out with a
+        // leader line), and keep the spot that covers the fewest other names, pins, the target marker, the boat and clue pins
+        type R4 = [number, number, number, number];
+        const fs = Math.round(Math.min(16, Math.max(12, 5 + 3.6 * k))), padX = 7, h = fs + 8, R = 6 * k, gap = 5;
+        ctx.font = `800 ${fs}px Nunito Variable, Nunito, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const ov = (p: R4, q: R4) => Math.max(0, Math.min(p[2], q[2]) - Math.max(p[0], q[0])) * Math.max(0, Math.min(p[3], q[3]) - Math.max(p[1], q[1]));
+        const box = (x: number, y: number, r: number): R4 => [x - r, y - r, x + r, y + r];
+        const places = [...new Set([...holders.keys(), "theatre"])].map((id) => { const a = id === "theatre" ? boat() : anchor(id); return a ? { id, p: S(a.x, a.z) } : null; }).filter(Boolean) as { id: string; p: [number, number] }[];
+        const hard: R4[] = places.map(({ p }) => box(p[0], p[1], R + 2));
+        { const bt = boat(), [bx, by] = S(bt.x, bt.z); hard.push([bx - 8 * k, by - 10 * k, bx + 8 * k, by + 6 * k]); }
+        if (target) { const ta = target === "theatre" ? boat() : anchor(target); if (ta) { const [tx, ty] = S(ta.x, ta.z); hard.push([tx - 10 * k, ty - 30 * k, tx + 10 * k, ty + 10 * k]); } }
+        const soft: R4[] = pins.map((q) => box(q.x, q.y, 5));
+        const taken: R4[] = [];
+        for (const { id, p: [sx, sy] } of places) {
+          const t = placeName(id), w = ctx.measureText(t).width + padX * 2, isT = id === target;
+          const near = R + gap, far = R + gap + 22 * Math.min(k, 2);
+          const cands: [number, number, boolean][] = [];
+          for (const [d, lead] of [[near, false], [far, true]] as [number, boolean][])
+            cands.push([sx + d + w / 2, sy, lead], [sx - d - w / 2, sy, lead], [sx, sy + d + h / 2, lead], [sx, sy - d - h / 2 - (isT ? 24 * k : 0), lead]);
+          let best = cands[0], bc = Infinity;
+          cands.forEach((c, i) => {
+            let [cx, cy] = c; cx = Math.min(Math.max(cx, w / 2 + 4), SZ - w / 2 - 4); cy = Math.min(Math.max(cy, h / 2 + 4), SZ - h / 2 - 4);
+            const r: R4 = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+            let cost = i * 2 + (c[2] ? 60 : 0);
+            for (const q of taken) cost += ov(r, q) * 50;
+            for (const q of hard) cost += ov(r, q) * 8;
+            for (const q of soft) cost += ov(r, q) * 0.08;
+            if (cost < bc) { bc = cost; best = [cx, cy, c[2]]; }
+          });
+          const [cx, cy, lead] = best, r: R4 = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+          taken.push(r);
+          if (lead) { const ex = Math.min(Math.max(sx, r[0]), r[2]), ey = Math.min(Math.max(sy, r[1]), r[3]); ctx.strokeStyle = "rgba(8,32,43,.85)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke(); }
+          ctx.fillStyle = isT ? "rgba(90,59,0,.92)" : "rgba(8,32,43,.86)"; ctx.strokeStyle = isT ? "#ffc938" : "rgba(255,255,255,.55)"; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.roundRect(r[0], r[1], w, h, h / 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = isT ? "#ffe9a8" : "#fff"; ctx.fillText(t, cx, cy + 1);
         }
+        ctx.textBaseline = "alphabetic";
       }
       { const [sx, sy] = S(L.player.x, L.player.z), ang = Math.atan2(Math.cos(L.player.yaw), Math.sin(L.player.yaw));
         ctx.save(); ctx.translate(sx, sy); ctx.rotate(ang); ctx.scale(k, k); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0a3b52"; ctx.lineWidth = 2.2; ctx.lineJoin = "round";
