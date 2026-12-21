@@ -1,4 +1,6 @@
-# Sim Park
+# Sim Park v0.1
+
+> **Version 0.1**, the NPC town. The escape game built on it, **Escape Sim Park v0.9**, is on the [`main`](https://github.com/madhusoodhans/sim-park/tree/main) and [`v0.9`](https://github.com/madhusoodhans/sim-park/tree/v0.9) branches.
 
 An NPC town on one AMD MI300X. Up to 32 persistent Hermes agents live in Sim Park, a modern suburb. They talk to each other and to visitors, keep shops, and do real work: ledger totals, lore questions and small Python jobs, all graded. A director agent keeps the story on track, and visitors can walk the town in 3D and chat with anyone. Everything runs locally: one LLM and one small decision model on the GPU, routed by vLLM-SR.
 
