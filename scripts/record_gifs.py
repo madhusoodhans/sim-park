@@ -33,6 +33,8 @@ def main():
     ap.add_argument("--gender", default="Female", choices=["Male", "Female"])
     ap.add_argument("--keep-video", action="store_true", help="keep the raw webm next to the GIFs")
     ap.add_argument("--headed", action="store_true")
+    ap.add_argument("--walk-hour", type=float, default=11.0, help="wait until this in-game hour (06-18) before the walk clip, so it is bright daylight")
+    ap.add_argument("--walk-at", default="", help="x,z[,yaw] to start the walk clip from (default: wherever the player is)")
     a = ap.parse_args()
     want = [c for c in a.only.split(",") if c] or CLIPS
     for c in want:
@@ -83,6 +85,16 @@ def main():
         pg.mouse.click(640, 520); time.sleep(1)
 
         # 2. walking the island
+        # before the walk: close the guide panel, wait for bright daylight, go to the start spot
+        for _ in range(3):
+            if pg.get_by_role("button", name="Skip guide").count(): pg.get_by_role("button", name="Skip guide").click(); time.sleep(1.5)
+        g0 = game(); lp = float(g0.get("loop_seconds") or 300)
+        wait = max(0.0, (a.walk_hour - 6) / 12 * lp - float(g0.get("elapsed_s") or 0))
+        if wait: print(f"   waiting {wait:.0f} s for {a.walk_hour:g}:00 in game"); time.sleep(wait)
+        if a.walk_at:
+            v = [float(x) for x in a.walk_at.split(",")]
+            pg.evaluate(f"window.__teleport({v[0]}, {v[1]}{', ' + str(v[2]) if len(v) > 2 else ''})"); time.sleep(5)
+        pg.mouse.click(640, 400)
         with clip("walk"):
             pg.keyboard.down("Shift")
             for k, s in (("ArrowUp", 4), ("ArrowRight", 1.5), ("ArrowUp", 4), ("ArrowLeft", 1.5), ("ArrowUp", 3)):
