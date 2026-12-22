@@ -17,8 +17,8 @@ Shared mode exists because the development copy runs next to a live demo on the 
 
 ```bash
 # 1. get the code
-git clone https://github.com/madhusoodhans/sim-park.git escape-sim-park
-cd escape-sim-park && git checkout escape-v1
+git clone https://github.com/semantic-router/questopia.git
+cd questopia
 
 # 2. check the host (read-only), then install
 ./install.sh --check

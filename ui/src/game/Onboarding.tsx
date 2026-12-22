@@ -90,7 +90,7 @@ export function Onboarding() {
           <small id="ob-gender" role={gTouched && !gender ? "alert" : undefined}>{gTouched && !gender ? "Choose Male or Female." : "Pick who you will be on the island. You can change it in Settings."}</small>
         </fieldset>
         {row("email", "Email (optional)", { type: "email", autoComplete: "email", placeholder: "you@example.com" }, "")}
-        {row("key", "Access key", { autoComplete: "off", spellCheck: false, placeholder: "Paste your key" }, "Paste the key you were given.")}
+        {row("key", "Access key", { type: "password", autoComplete: "off", spellCheck: false, placeholder: "Paste your key" }, "Paste the key you were given.")}
         {fail && <p className="g-onb-fail" role="alert">{fail}</p>}
         <Btn variant="primary" size="lg" type="submit" disabled={busy}>{busy ? "Checking…" : "Start"}</Btn>
         <p className="g-legend" aria-hidden="true">↑↓ move between fields · Enter to submit</p>

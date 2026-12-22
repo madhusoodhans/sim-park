@@ -106,8 +106,7 @@ Everything binds to 127.0.0.1 except the router listener.
 ### Steps
 
 ```bash
-git clone https://github.com/madhusoodhans/sim-park.git escape-sim-park && cd escape-sim-park
-git checkout escape-v1
+git clone https://github.com/semantic-router/questopia.git && cd questopia
 
 ./install.sh --check                    # read-only: report what is missing and how to fix it
 export MODELS_DIR=/data/models          # optional, default ~/.cache/huggingface
