@@ -11,9 +11,9 @@ This page keeps the original dev README (written when the project was a working 
 | Rebuild the served UI | `cd ui && npm run build` (writes `web/`, which is committed; `ui/serve.py` serves it, so reload the page. There is no Vite dev proxy: the `/w` and `/t` APIs come from `ui/serve.py`) |
 | Type-check only | `cd ui && npx tsc --noEmit` |
 | Python compile check | `make check` |
-| Tests | `make test` (fast ones), `make test ARGS="-m slow"` (10-minute leak test, systemd test; nightly in CI). `ESCAPE_SOAK_SECONDS=75` shortens the leak test |
+| Tests | `make test` (fast ones), `make test ARGS="-m slow"` (10-minute leak test, systemd test). `ESCAPE_SOAK_SECONDS=75` shortens the leak test |
 | Shell scripts and tracked secrets | `make lint` (fails on ShellCheck warnings). Once per clone: `git config core.hooksPath .githooks` refuses commits with keys, databases or router state |
-| Change a Python dependency | edit `requirements*.txt`, then `make lock`; `install.sh` and CI install only from the `.lock` files |
+| Change a Python dependency | edit `requirements*.txt`, then `make lock`; `install.sh` installs only from the `.lock` files |
 | Change a Docker image | edit `deploy/images.lock` (tag and digest) and, for vLLM, `deploy/serve_qwen4.sh` |
 | Change the database layout so that older code would be wrong on it | raise the number in `town/schema.py` |
 | End-to-end browser test | `.venv/bin/python scripts/ui_flow.py /tmp/shots` (Playwright, see below) |

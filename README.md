@@ -163,7 +163,7 @@ On the development machine this copy runs next to another live demo and uses **i
 .venv/bin/python scripts/win_flow.py             # browser flow through the boat finale
 ```
 
-CI (`.github/workflows/ci.yml`) compiles the Python and type-checks and builds the UI; it needs no GPU. `make dist` builds a release tarball. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the developer notes and the original dev README.
+`make test` runs the Python tests (no GPU needed). `make dist` builds a release tarball. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the developer notes and the original dev README.
 
 ## Docs
 
