@@ -525,6 +525,50 @@ def agents_summary(window):
     return out
 
 
+def busy_throughput(rows, t0, t1):
+    """Output tokens per second counted only over the seconds in [t0, t1) in which at least one request was generating (the union of
+    their first-token to last-token spans), so quiet time between requests is left out. Each request's tokens count in proportion to
+    the part of its span inside the window. Returns (tok/s or None, busy seconds)."""
+    spans, tok = [], 0.0
+    for r in rows:
+        if not rtpot(r): continue
+        a, b = r["ts"] + r["ttft_s"], r["ts"] + r["t_last_s"]
+        lo, hi = max(a, t0), min(b, t1)
+        if hi <= lo: continue
+        spans.append((lo, hi)); tok += (r["completion_tokens"] - 1) * (hi - lo) / (b - a)
+    busy, end = 0.0, None
+    for lo, hi in sorted(spans):
+        if end is None or lo > end: busy += hi - lo; end = hi
+        elif hi > end: busy += hi - end; end = hi
+    return (r3(tok / busy) if busy > 0 else None), busy
+
+
+_CAP = {"key": None, "val": None}
+
+
+def bench_capacity():
+    """Output tok/s this device can serve with game-shaped requests while every request still meets both targets (TTFT and TPOT): the
+    best 'Output throughput' among the rows of the newest results/bench file's 'game' table where 'Met both targets (%)' is 100.
+    Read again only when the file changes. None without a benchmark."""
+    files = sorted(f for f in os.listdir(BENCH) if f.endswith(".json")) if os.path.isdir(BENCH) else []
+    if not files: return None
+    f = os.path.join(BENCH, files[-1]); key = (f, os.path.getmtime(f))
+    if _CAP["key"] != key:
+        val = None
+        try:
+            b = json.load(open(f)); t = next(t for t in b["tables"] if t["id"] == "game"); c = t["columns"]
+            met, out, conc = c.index("Met both targets (%)"), c.index("Output throughput (tok/s)"), c.index("Simultaneous requests")
+            ok = [r for r in t["rows"] if r[met] >= 100]
+            if ok:
+                best = max(ok, key=lambda r: r[out])
+                peak = next((max(r[1] for r in t2["rows"]) for t2 in b["tables"] if t2["id"] == "decode"), None)
+                val = {"output_tps": best[out], "simultaneous": best[conc], "date": b.get("date"), "decode_peak_tps": peak,
+                       "basis": "game-shaped requests, all meeting TTFT <= 3 s and TPOT <= 20 ms (results/bench)"}
+        except (OSError, ValueError, KeyError, StopIteration, TypeError): val = None
+        _CAP.update(key=key, val=val)
+    return _CAP["val"]
+
+
 SLO = {"ttft_s": 3.0, "tpot_s": 0.020}   # the game's goals: first token within 3 s, at least 50 tok/s per request (TPOT <= 20 ms)
 
 
@@ -561,13 +605,17 @@ def serving_summary(window=60.0):
         elif rout(r) != "client_gone" or late: miss += 1
     speed = lambda p: (lambda q: r3(1 / q) if q else None)(_q(tpots, p))
     ch = [r for r in st if r["chunks"] and r["completion_tokens"]]
+    busy_tps, busy_s = busy_throughput(tp, t0, t1)
+    cap = bench_capacity(); out_tps = per(out_tok)
     return {
         "window_s": round(W, 1), "ts": t1, "scope": "this game (villagers, director and player chats), measured at the metering proxy", "kind": "live load, not capacity",
         "requests": len(rows), "completed": len(ok), "errors": errors, "client_gone": outcomes["client_gone"], "outcomes": outcomes, "streamed": len(st),
         "error_pct": r3(100 * errors / len(rows)) if rows else None, "usage_missing": sum(r["completion_tokens"] is None for r in ok),
         "legacy_rows": len(legacy), "legacy_untimed": sum(1 for r in legacy if r["stream"] and r.get("t_last_s") is None),
         "percentiles": "linear interpolation between the closest ranks", "percentile_min_n": {f"p{k}": v for k, v in MIN_N.items()},
-        "request_tps": per(len(ok)), "output_tps": per(out_tok), "input_tps": per(in_tok), "total_token_tps": per(in_tok + out_tok),
+        "request_tps": per(len(ok)), "output_tps": out_tps,
+        "busy_output_tps": busy_tps, "busy_s": r3(busy_s), "busy_pct": r3(100 * busy_s / W) if W > 0 else None,
+        "capacity": cap, "load_pct": r3(100 * out_tps / cap["output_tps"]) if cap and out_tps is not None else None, "input_tps": per(in_tok), "total_token_tps": per(in_tok + out_tok),
         "prefill_computed_tps": per(in_tok - cached), "prompt_cached_pct": r3(100 * cached / in_tok) if in_tok else None,
         "output_tokens": out_tok, "input_tokens": in_tok, "cached_tokens": cached,
         "ttft_s": stat(ttfts), "tpot_ms": stat(tpots, 1000), "e2e_s": stat(e2e),

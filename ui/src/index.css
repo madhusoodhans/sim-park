@@ -20,6 +20,8 @@ button { font: inherit; color: inherit; }
 .kpi b, .stat b { font-family: var(--font-display); font-weight: 500; font-size: var(--text-3xl); letter-spacing: var(--tracking-display); line-height: 1.15; white-space: nowrap; }
 .kpi b small, .stat b small, .big-stats b small, .spark-top b small { font-family: var(--font-body); font-size: var(--text-xs); color: var(--text-secondary); font-weight: 400; letter-spacing: 0; }
 .kpi b.ok { color: var(--success); } .kpi b.bad { color: var(--danger); }
+.kpi-bar { display: block; height: 4px; margin: 2px 0 3px; border-radius: 2px; background: var(--border-subtle); overflow: hidden; }
+.kpi-bar i { display: block; height: 100%; background: var(--series-1, var(--accent)); border-radius: 2px; }
 .hdr-r { display: flex; align-items: center; gap: 8px; }
 .live { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--text-secondary); }
 .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }

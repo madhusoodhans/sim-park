@@ -59,6 +59,8 @@ A request belongs to the window in which it **finished** (`ts + total_s`). W is 
 |---|---|
 | Request rate | complete requests / W |
 | Output, input and total tokens per second | Σ tokens of complete requests / W. Input includes cached tokens |
+| Output throughput, while generating (`busy_output_tps`) | Σ output tokens / busy seconds. Busy seconds are the union of all first-token to last-token spans inside the window, so quiet time is left out. A span that crosses the window edge counts only its share of tokens. `busy_pct` = busy seconds / W |
+| Load vs capacity (`load_pct`) | output tokens per second over W / `capacity.output_tps`. The capacity is the highest game-shaped output in the newest `results/bench` file at which every request met TTFT ≤ 3 s and TPOT ≤ 20 ms. This share has to include quiet time: it says how much of the device was used |
 | Prefix cache hit | Σ cached / Σ prompt tokens |
 | New prompt tokens to compute | Σ (prompt − cached) / W. The work asked for, **not** a prefill speed |
 | TTFT, TPOT, E2E | mean, p50, p90, p95, p99 and n over the complete requests |
@@ -71,7 +73,7 @@ A request belongs to the window in which it **finished** (`ts + total_s`). W is 
 
 **Percentiles** use linear interpolation between the closest ranks (numpy's default), over the requests of the window. A percentile is shown only with enough samples: p90 from 10, p95 from 20, p99 from 100. Otherwise it is empty. n is always given. A p95 from 20 samples is still rough.
 
-**Why the output rate can be far below one request's speed.** The rate averages over idle time; the speed does not. Output rate ≈ mean concurrency generating × token-weighted speed, plus first tokens and replies that are not streamed. The Machine tab shows this check.
+**Why the output rate can be far below one request's speed.** The rate averages over idle time; the speed does not. The header shows the throughput while generating instead, and the rate only against capacity. Output rate ≈ mean concurrency generating × token-weighted speed, plus first tokens and replies that are not streamed. The Machine tab shows this check.
 
 ### Older rows
 

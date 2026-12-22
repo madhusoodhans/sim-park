@@ -42,11 +42,12 @@ function Info({ children, label }: { children: React.ReactNode; label: string })
   );
 }
 
-function Kpi({ label, value, unit, state, sub, info }: { label: string; value: string; unit?: string; state?: "ok" | "bad"; sub?: string; info?: React.ReactNode }) {
+function Kpi({ label, value, unit, state, sub, info, bar }: { label: string; value: string; unit?: string; state?: "ok" | "bad"; sub?: string; info?: React.ReactNode; bar?: number | null }) {
   return (
     <div className="kpi">
       <span className="muted small kpi-l">{label}{info && <Info label={`About ${label}`}>{info}</Info>}</span>
       <b className={`num ${state ?? ""}`}>{value}{unit && <small>{unit}</small>}</b>
+      {bar != null && <span className="kpi-bar" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar)}><i style={{ width: `${Math.min(100, Math.max(bar > 0 ? 1 : 0, bar))}%` }} /></span>}
       <span className="muted small">{sub ?? " "}</span>
     </div>
   );
@@ -61,13 +62,17 @@ function Header() {
   const conc = sv?.concurrency_generating as number | undefined, spd = sv?.speed_per_user_tps as number | undefined;
   const tpot50 = sv?.tpot_ms?.p50 as number | undefined, ttft95 = sv?.ttft_s?.p95 as number | undefined;
   const W = `${fmt(sv?.window_s ?? 60, 0)} s`;
+  const busyTps = sv?.busy_output_tps as number | undefined, busyPct = sv?.busy_pct as number | undefined;
+  const cap = sv?.capacity as { output_tps: number; simultaneous: number; date?: string; decode_peak_tps?: number } | null | undefined;
+  const loadPct = sv?.load_pct as number | null | undefined;
   return (
     <header className="hdr">
       <div className="kpis">
-        <Kpi label="Requests generating" value={fmt(conc, 2)} sub={`mean over ${W} · now ${o?.live?.generating ?? 0} · ${awake} villagers awake`}
-          info={<>Mean number of this game's requests in their generation phase (first token to last), averaged over the last {W}: the sum of each request's (last token time − first token time), divided by {W} (Little's law). Villagers, the director and player chats all count. The rest of the time an NPC is reading a tool result, walking or pausing.</>} />
-        <Kpi label="Output now (live load)" value={fmt(sv?.output_tps, 0)} unit=" tok/s" sub={`this game, ${W} · GPU server ${fmt(srv?.output_tps, 0)}`}
-          info={<>Output tokens of this game's requests that finished in the last {W}, divided by {W}. This is the load that arrived, not what the GPU can do: the measured capacity is in the Capacity tab. It averages over idle gaps, so it can be lower than one request's speed: {fmt(conc, 2)} requests generating on average × {fmt(spd, 0)} tok/s each ≈ {fmt((conc ?? 0) * (spd ?? 0), 0)} tok/s. The GPU server figure counts every client of the shared vLLM server, not only this game.</>} />
+        <Kpi label="Output throughput" value={fmt(busyTps, 0)} unit=" tok/s" sub={busyTps == null ? `nothing generated in the last ${W}` : `while generating · busy ${fmt(busyPct, 0)}% of ${W} · now ${o?.live?.generating ?? 0} generating`}
+          info={<>Output tokens per second of this game's requests, counted only over the seconds in the last {W} in which at least one request was generating (from its first token to its last). Quiet time between requests is left out. Requests overlap, so this can be higher than one request's speed. Something was generating in {fmt(busyPct, 0)}% of the window, with {fmt(conc, 2)} requests generating on average.</>} />
+        <Kpi label="Load vs capacity" value={cap ? `${fmt(sv?.output_tps, 0)} / ${fmt(cap.output_tps, 0)}` : fmt(sv?.output_tps, 0)} unit=" tok/s" bar={loadPct}
+          sub={cap ? `${fmt(loadPct, loadPct != null && loadPct < 10 ? 1 : 0)}% of capacity · ${W} · ${awake} villagers awake` : `no benchmark in results/bench · ${awake} villagers awake`}
+          info={<>Left: output tokens of this game's requests that finished in the last {W}, divided by {W}. This one has to include quiet time, because it asks how much of the device's time and capacity was used. Right: what this MI300X served in the benchmark of {cap?.date ?? "-"} with requests shaped like the game, while every request still met both targets (first token within 3 s, at least 50 tok/s): {fmt(cap?.output_tps, 0)} tok/s at {cap?.simultaneous ?? "-"} requests at once. Without those targets it reaches more (decode alone peaked at {fmt(cap?.decode_peak_tps, 0)} tok/s), but replies get slow. Details in the Capacity tab. The whole shared GPU server put out {fmt(srv?.output_tps, 0)} tok/s over the same {W}.</>} />
         <Kpi label="Speed per request" value={fmt(sv?.speed_per_request_tps?.p50, 0)} unit=" tok/s" state={tpot50 == null ? undefined : tpot50 <= 20 ? "ok" : "bad"} sub={`1/TPOT median · TPOT p50 ${fmt(tpot50, 1)} ms · n ${sv?.tpot_ms?.n ?? 0}`}
           info={<>TPOT (time per output token) = (last token time − first token time) / (output tokens − 1), per streamed request (vLLM bench serve). Shown as 1/TPOT at the median request over {W}. Goal: TPOT ≤ 20 ms (50 tok/s). Qwen4 uses MTP speculative decoding, so each step can emit several tokens ({fmt(srv?.spec_acceptance_len, 2)} on average).</>} />
         <Kpi label="Model TTFT p95" value={fmt(ttft95, 2)} unit=" s" state={ttft95 == null ? undefined : ttft95 <= 3 ? "ok" : "bad"} sub={ttft95 == null && sv?.ttft_s ? `p50 ${fmt(sv.ttft_s.p50, 2)} s · p95 needs 20 requests, n ${sv.ttft_s.n}` : `p50 ${fmt(sv?.ttft_s?.p50, 2)} s · goal ≤ 3 s · n ${sv?.ttft_s?.n ?? 0}`}

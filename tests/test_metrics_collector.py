@@ -162,3 +162,30 @@ def test_minute_means_are_not_overwritten(tmp_path, monkeypatch):
     for s in (31, 61):
         monkeypatch.setattr(t, "now", lambda s=s: base + s + t.RAW_KEEP_S); t.retention()
     assert c.execute("select ts, value from samples_1m").fetchall() == [(base, 50)]
+
+
+def _gen(ts, ttft, last, n):
+    return {"ts": ts, "ttft_s": ttft, "t_last_s": last, "completion_tokens": n}
+
+
+def test_busy_throughput_leaves_out_quiet_time():
+    # one request generating 101 tokens over 1 s in a 60 s window: 100 tok/s while busy, not 100/60
+    tps, busy = t.busy_throughput([_gen(10, 0.0, 1.0, 101)], 0, 60)
+    assert tps == 100 and busy == 1.0
+    # two overlapping requests: busy time is the union (1.5 s), tokens add up
+    tps, busy = t.busy_throughput([_gen(10, 0.0, 1.0, 101), _gen(10.5, 0.0, 1.0, 101)], 0, 60)
+    assert busy == 1.5 and tps == round(200 / 1.5, 3)
+    # a span that began before the window counts only its part inside it
+    tps, busy = t.busy_throughput([_gen(-1, 0.0, 2.0, 201)], 0, 60)
+    assert busy == 1.0 and tps == 100
+    assert t.busy_throughput([], 0, 60) == (None, 0.0)
+    assert t.busy_throughput([_gen(10, 0.5, None, 50)], 0, 60) == (None, 0.0), "no last-token time: not counted"
+
+
+def test_capacity_is_the_best_load_that_meets_both_targets():
+    cap = t.bench_capacity()
+    b = json.load(open(os.path.join(t.BENCH, sorted(f for f in os.listdir(t.BENCH) if f.endswith(".json"))[-1])))
+    g = next(x for x in b["tables"] if x["id"] == "game"); c = g["columns"]
+    ok = [r for r in g["rows"] if r[c.index("Met both targets (%)")] >= 100]
+    assert cap["output_tps"] == max(r[c.index("Output throughput (tok/s)")] for r in ok)
+    assert cap["decode_peak_tps"] >= cap["output_tps"]

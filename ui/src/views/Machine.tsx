@@ -40,6 +40,8 @@ function ServingTable({ sv, w }: { sv: any; w: any }) {
   const rows: [string, string, string][] = [
     ["Requests finished", `${sv.requests}: ${sv.completed} complete, ${sv.errors} failed, ${sv.client_gone} left`, `Failed: ${oc.upstream_error ?? 0} refused or HTTP error, ${oc.stream_error ?? 0} broken off, ${oc.timeout ?? 0} timed out. "Left" means the caller hung up before the reply was complete, which is not a failure.`],
     ["Request rate", `${d(sv.request_tps, 2)} req/s`, "Complete requests / window."],
+    ["Output throughput, while generating", sv.busy_output_tps != null ? `${d(sv.busy_output_tps, 0)} tok/s over ${d(sv.busy_s, 1)} s busy (${d(sv.busy_pct, 0)}%)` : "-", "Σ output tokens / seconds in which at least one request was generating (union of first-token to last-token spans). Quiet time is left out."],
+    ["Load vs capacity", sv.capacity ? `${d(sv.output_tps, 1)} / ${d(sv.capacity.output_tps, 0)} tok/s = ${d(sv.load_pct, 1)}%` : "-", "Output tokens per second over the whole window / the benchmark's best game-shaped output with every request meeting both targets (results/bench)."],
     ["Output tokens", `${d(sv.output_tps, 1)} tok/s`, "Σ output tokens of complete requests / window. Idle time counts, so this is demand, not speed."],
     ["Input tokens", `${d(sv.input_tps, 0)} tok/s`, "Σ prompt tokens / window. Cached tokens are included."],
     ["Prefix cache hit", `${d(sv.prompt_cached_pct, 1)}%`, "Σ cached prompt tokens / Σ prompt tokens (usage.prompt_tokens_details.cached_tokens)."],
