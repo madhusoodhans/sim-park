@@ -1,0 +1,11 @@
+# Docker images this project was tested with: tag, then digest (read with `docker image inspect`). scripts/pull_images.sh pulls the digest and
+# gives it the tag, so the vllm-sr CLI and the code sandbox, which ask for tags, get exactly these. deploy/serve_qwen4.sh uses the digest itself.
+# name:tag  digest  group (router = needed by router/up.sh, sandbox = town/grading.py, model = the GPU server)
+vllm/vllm-openai-rocm:nightly-c0e35334b8c4c904f45bd41eea3035a6634377d4 sha256:46ec9cdee83e7dc01e7557d38f3e1923e149c93bd968446f8d3abf0c1de002c1 model
+ghcr.io/vllm-project/semantic-router/vllm-sr:v0.5.0 sha256:ec2ff450838e5caefbf97e1834319e12e740765f99296cda70a1f17b7fd07c28 router
+ghcr.io/vllm-project/semantic-router/dashboard:v0.5.0 sha256:ea61ccd7ab38b9361bd7153b2321f449937176084992cc5f1e41639788e3d301 router
+redis:7-alpine sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499 router
+prom/prometheus:v2.53.0 sha256:075b1ba2c4ebb04bc3a6ab86c06ec8d8099f8fda1c96ef6d104d9bb1def1d8bc router
+grafana/grafana:11.5.1 sha256:5781759b3d27734d4d548fcbaf60b1180dbf4290e708f01f292faa6ae764c5e6 router
+jaegertracing/all-in-one:1.76.0 sha256:ab6f1a1f0fb49ea08bcd19f6b84f6081d0d44b364b6de148e1798eb5816bacac router
+python:3.12-slim sha256:4840d514c583a4d3d8cad3940e68dee6f0f6f3635c12fcd0a3d74c21a5b93a54 sandbox

@@ -10,16 +10,22 @@ One request runs at a time (a lock); the questions of one request are answered i
   GET  /v1/decisions/models, POST /v1/decisions   the vLLM-SR decision deployment form (batch + single vllm-sr/5.0)
 Copied from Scene Search's deploy/vela3 (without its grounding endpoint) so the two demos run on their own.
 """
+import asyncio
 import json
 import logging
 import os
+import sys
 import threading
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # limits.py sits next to this file
+
 import torch
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel
 from transformers import AutoModel
+
+from limits import Busy, Gate, Gone, TooBig, check, check_batch   # input limits + bounded queue (same folder)
 
 log = logging.getLogger("uvicorn.error")
 PICO = os.environ.get("PICO_PATH")   # a vela3.1-pico package dir: one small encoder, loaded through its own runtime
@@ -51,8 +57,21 @@ else:
         model.system_one(state=_st, questions={"a": {"type": "noul", "instructions": "Is the story stalling?"},
                                                "b": {"type": "choice", "instructions": "Which?", "criteria": {"x": None, "y": None}}})
 LOAD_S = round(time.time() - t0, 1)
-LOCK = threading.Lock()
+LOCK = threading.Lock()        # the model itself is not thread-safe; GATE already serialises callers
+GATE = Gate()                  # one call at a time, bounded queue (429), drop work whose caller has gone
 app = FastAPI(title="fleet-vela3")
+
+
+async def run(request, fn, *a):
+    """Admission + one-at-a-time + "is anyone still waiting?", then the blocking model call in a worker thread."""
+    try:
+        async with GATE.enter(request.is_disconnected if request is not None else None):
+            return await asyncio.to_thread(fn, *a)
+    except Gone:
+        # Nothing is computed and nothing is returned: the client has already gone.
+        raise HTTPException(499, {"error": {"code": "client_gone", "message": "caller gone"}})
+    except (Busy, TooBig) as e:
+        raise HTTPException(e.status, {"error": {"code": "too_many_requests" if e.status == 429 else "too_large", "message": str(e)}})
 
 
 class Ask(BaseModel):
@@ -62,7 +81,8 @@ class Ask(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "model": MODEL_ID, "revision": REVISION, "device": "cuda:0",
+    return {"ok": True, "model": MODEL_ID, "busy": GATE.busy, "waiting": GATE.waiting,
+            "rejected": GATE.rejected, "dropped": GATE.dropped, "revision": REVISION, "device": "cuda:0",
             "gpu": torch.cuda.get_device_name(0), "load_s": LOAD_S,
             "gpu_mem_gb": round(torch.cuda.memory_allocated() / 1e9, 1)}
 
@@ -111,9 +131,7 @@ def _one(state, questions, roles=None):
     return {"model": MODEL_ID, "answers": answers, "usage": r.get("usage") or {}}
 
 
-@app.post("/v1/decisions")
-def decisions(req: Batch):
-    t = time.perf_counter()
+def _decisions(req, t):
     with LOCK:
         try:
             if req.states is None:   # single form
@@ -130,8 +148,20 @@ def decisions(req: Batch):
     return {"model": MODEL_ID, "states": out, "ms": round((time.perf_counter() - t) * 1000, 1)}
 
 
-@app.post("/v1/systemone")
-def systemone(req: Ask):
+@app.post("/v1/decisions")
+async def decisions(req: Batch, request: Request = None):
+    t = time.perf_counter()
+    try:                      # size is checked before the queue and before any tokenisation
+        if req.states is None:
+            check(req.state if req.state is not None else "", req.questions or {})
+        else:
+            check_batch(req.states)
+    except TooBig as e:
+        raise HTTPException(e.status, {"error": {"code": "too_large", "message": str(e)}})
+    return await run(request, _decisions, req, t)
+
+
+def _systemone(req):
     with LOCK:
         t = time.perf_counter()
         try:
@@ -140,3 +170,12 @@ def systemone(req: Ask):
             raise HTTPException(422, f"{type(e).__name__}: {e}")
         ms = (time.perf_counter() - t) * 1000
     return {"model": MODEL_ID, "answers": r["answers"], "ms": round(ms, 1)}
+
+
+@app.post("/v1/systemone")
+async def systemone(req: Ask, request: Request = None):
+    try:
+        check(req.state, req.questions)
+    except TooBig as e:
+        raise HTTPException(e.status, {"error": {"code": "too_large", "message": str(e)}})
+    return await run(request, _systemone, req)

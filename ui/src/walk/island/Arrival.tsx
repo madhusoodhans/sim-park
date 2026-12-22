@@ -1,3 +1,4 @@
+import { hook, rt } from "../hooks";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -11,7 +12,7 @@ import { finaleState } from "./finale";
 /* The arrival: Old Pete's fishing boat brings the player to the jetty, the player steps ashore, Pete waves and leaves. ~13 s.
    Space / Enter / click skips. Trigger: window event "game-arrival" (U), dev: window.__arrival(t0?). Ends with "game-arrival-done". */
 type Walk = { player: { x: number; z: number; yaw: number; vx: number; vz: number }; cam: { yaw: number; pitch: number; dist: number; orbitAt: number }; edge: number; snap: boolean };
-const W = () => (window as unknown as { __walk: Walk }).__walk;
+const W = () => rt.walk as unknown as Walk;
 const sm = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const OPT = { len: 5.0, beam: 1.9, top: "#d9d3c1", band: "#3f5f4a", low: undefined as string | undefined };
@@ -70,9 +71,9 @@ export function Arrival() {
       if (root.current) root.current.visible = true;
     };
     const off = on("game-arrival", start);
-    const hook = (t0?: number) => { start(); if (t0) r.t = t0; };
-    (window as unknown as Record<string, unknown>).__arrival = hook;
-    (window as unknown as Record<string, unknown>).__arrivalT = (t?: number) => { if (t != null) r.t = t; return r.t; };
+    const replay = (t0?: number) => { start(); if (t0) r.t = t0; };
+    hook("__arrival", replay);
+    hook("__arrivalT", (t?: number) => { if (t != null) r.t = t; return r.t; });
     const born = performance.now();
     const skip = (e: Event) => {
       if (!r.on || performance.now() - born < 0 || r.t < 0.8) return;

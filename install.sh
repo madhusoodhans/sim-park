@@ -13,6 +13,10 @@
 #   MODELS_DIR   where the models go (default: $HF_HOME or ~/.cache/huggingface). The deploy scripts mount it read-only
 #                into the GPU containers, so run them with the same HF_HOME=$MODELS_DIR.
 #   SKIP_DOCKER=1   skip the Docker/ROCm checks and image steps (UI + town only, e.g. to develop against remote models)
+#   PYTHON       the Python for the venvs (default python3; 3.11 or newer)
+#   HERMES_TOOLS=1  give the villagers their tools (look around, trade, read books, ...): installs Hermes with its `mcp` extra. Default 0: the
+#                game was tuned and measured without tools; with them villagers act more and use more GPU time. Give it on every run of
+#                install.sh (a run without it removes the extra again), then restart the town: RESTART_GATEWAY=1 town/up.sh
 #   HF_TOKEN     optional, only if Hugging Face rate-limits you (all repos are public)
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -31,10 +35,11 @@ done
 
 MODELS_DIR="${MODELS_DIR:-${HF_HOME:-$HOME/.cache/huggingface}}"
 SKIP_DOCKER="${SKIP_DOCKER:-0}"
+PYTHON="${PYTHON:-python3}"
+HERMES_EXTRA=(); [ "${HERMES_TOOLS:-0}" = 1 ] && HERMES_EXTRA=(--extra mcp)
 # pinned revisions: identical to deploy/serve_*.sh and scripts/download_models.sh
 QWEN_REPO=Qwen/Qwen4-35B-A3B-FP8;      QWEN_REV=aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c
 PICO_REPO=vllm-sr/vela3.1-pico-150m;   PICO_REV=8d64b784777d2cf7d5527a0edab769bc323c84c1
-VLLM_IMAGE=vllm/vllm-openai-rocm:nightly-c0e35334b8c4c904f45bd41eea3035a6634377d4
 HERMES_TAG=v1.0.0
 MIN_DISK_GB=200     # ~58 models + ~81 Docker images + ~7 router models + venvs/Hermes/UI, with headroom for layer extraction
 
@@ -59,10 +64,10 @@ if [ -r /etc/os-release ]; then
   esac
 fi
 if have git; then ok "git $(git --version | awk '{print $3}')"; else bad "git missing" "sudo apt-get install -y git"; fi
-if have python3; then
-  PYV=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
-  if ver_ge "$PYV" 3.10; then ok "python3 $PYV (3.12 tested; the code needs 3.10+)"; else bad "python3 $PYV is too old" "sudo apt-get install -y python3.12 python3.12-venv (or use Ubuntu 24.04)"; fi
-  python3 -c 'import venv, ensurepip' 2>/dev/null || bad "python3-venv missing" "sudo apt-get install -y python3-venv"
+if have "$PYTHON"; then
+  PYV=$("$PYTHON" -c 'import sys; print("%d.%d" % sys.version_info[:2])')
+  if ver_ge "$PYV" 3.11; then ok "python3 $PYV (3.12 and 3.14 tested; the locked packages need 3.11+)"; else bad "python3 $PYV is too old" "sudo apt-get install -y python3.12 python3.12-venv (or use Ubuntu 24.04), then run PYTHON=python3.12 ./install.sh"; fi
+  "$PYTHON" -c 'import venv, ensurepip' 2>/dev/null || bad "python3-venv missing" "sudo apt-get install -y python3-venv"
 else bad "python3 missing" "sudo apt-get install -y python3 python3-venv python3-pip"; fi
 if have node && have npm; then
   NV=$(node -p 'process.versions.node')
@@ -92,7 +97,7 @@ if [ "$MODELS" = 1 ]; then
 fi
 RAM=$(awk '/MemTotal/{printf "%d", $2/1024/1024}' /proc/meminfo)
 [ "$RAM" -ge 100 ] && ok "RAM ${RAM} GB" || warn "RAM ${RAM} GB: 128 GB+ is recommended (Qwen4 keeps 64 GB of KV cache in CPU RAM; set KV_OFFLOAD_GB=0 to turn that off)"
-CORES=$(nproc); [ "$CORES" -ge 20 ] && ok "$CORES CPU cores" || warn "$CORES CPU cores: router/up.sh pins the router to cores 4-19; edit the 'docker update --cpuset-cpus' line for fewer cores"
+CORES=$(nproc); [ "$CORES" -ge 20 ] && ok "$CORES CPU cores" || warn "$CORES CPU cores: router/up.sh pins the router to cores 4-19; here it gets 4-$((CORES - 1)); ROUTER_CPUS changes that"
 
 if [ "$FAILS" -gt 0 ]; then
   echo; echo "$FAILS prerequisite(s) failed. Fix them (see the 'fix:' lines) and run ./install.sh again."
@@ -108,13 +113,13 @@ step "Python environments"
 if [ "$CHECK" = 1 ]; then
   state "main venv" .venv/bin/python; state "vLLM-SR CLI venv" .venv-sr/bin/vllm-sr
 else
-  [ -d .venv ] || python3 -m venv .venv
+  [ -d .venv ] || "$PYTHON" -m venv .venv
   .venv/bin/pip install -q --upgrade pip
-  .venv/bin/pip install -q -r requirements.txt
-  ok "main venv: requirements.txt installed"
-  [ -d .venv-sr ] || python3 -m venv .venv-sr          # the vLLM-SR CLI keeps its own venv (its pins clash with ours)
+  .venv/bin/pip install -q --require-hashes -r requirements.lock      # exact versions of the live game; `make lock` updates them
+  ok "main venv: requirements.lock installed"
+  [ -d .venv-sr ] || "$PYTHON" -m venv .venv-sr          # the vLLM-SR CLI keeps its own venv (its pins clash with ours)
   .venv-sr/bin/pip install -q --upgrade pip
-  .venv-sr/bin/pip install -q "vllm-sr==0.5.0"
+  .venv-sr/bin/pip install -q --require-hashes -r requirements-sr.lock
   ok "vLLM-SR CLI 0.5.0 in .venv-sr"
 fi
 
@@ -123,13 +128,13 @@ PATCH=$ROOT/patches/hermes-v1.0.0-compress-workers.patch
 if [ "$CHECK" = 1 ]; then
   state "Hermes checkout" hermes/hermes-agent/.git; state "Hermes venv" hermes/venv/bin/hermes; state "NPC profiles" hermes/home
 else
-  mkdir -p hermes data logs
+  mkdir -p hermes data logs; chmod 700 data logs
   [ -d hermes/hermes-agent ] || git clone -q --branch "$HERMES_TAG" --depth 1 https://github.com/NousResearch/hermes-agent hermes/hermes-agent
   (cd hermes/hermes-agent && { git apply --reverse --check "$PATCH" 2>/dev/null || git apply "$PATCH"; })
   ok "Hermes checked out and patched (compression worker count from HERMES_COMPRESS_WORKERS)"
   UV=uv; have uv || { .venv/bin/pip install -q uv; UV=$ROOT/.venv/bin/uv; }
-  (cd hermes/hermes-agent && UV_PROJECT_ENVIRONMENT=../venv "$UV" sync --frozen --python 3.14 -q)   # uv fetches Python 3.14 itself
-  ok "Hermes venv built (Python 3.14 via uv)"
+  (cd hermes/hermes-agent && UV_PROJECT_ENVIRONMENT=../venv "$UV" sync --frozen --python 3.14 -q "${HERMES_EXTRA[@]}")   # uv fetches Python 3.14 itself
+  ok "Hermes venv built (Python 3.14 via uv), villager tools: $([ "${HERMES_TOOLS:-0}" = 1 ] && echo on || echo "off (HERMES_TOOLS=1 turns them on)")"
   .venv/bin/python -m town.hermes_home
   .venv/bin/python -m town.profiles --jobs 6 | tail -1     # one Hermes profile per resident (~10 min the first time)
   ok "Hermes home and NPC profiles"
@@ -154,18 +159,14 @@ fi
 if [ "$SKIP_DOCKER" != 1 ]; then
   step "Docker images"
   if [ "$IMAGES" = 1 ] || [ "$CHECK" = 1 ]; then
-    for img in fleet-vela3:latest "$VLLM_IMAGE"; do
-      if docker image inspect "$img" >/dev/null 2>&1; then ok "image $img present"
-      elif [ "$CHECK" = 1 ]; then echo "  todo  image $img (install with ./install.sh --images)"
-      else
-        case "$img" in
-          fleet-vela3:latest)
-            docker image inspect fc-vela3 >/dev/null 2>&1 || docker build -q -t fc-vela3 deploy/vela3
-            docker build -q -t fleet-vela3 -f deploy/vela3/Dockerfile.fleet deploy/vela3 >/dev/null; ok "built fleet-vela3" ;;
-          *) docker pull "$img" >/dev/null; ok "pulled $img" ;;
-        esac
-      fi
-    done
+    if [ "$CHECK" = 1 ]; then scripts/pull_images.sh --check | sed 's/^/  /' || true
+    else scripts/pull_images.sh || bad "some images differ from deploy/images.lock or could not be pulled (see above)" "docker pull them again, or keep yours knowingly"; fi
+    if docker image inspect fleet-vela3:latest >/dev/null 2>&1; then ok "image fleet-vela3:latest present"
+    elif [ "$CHECK" = 1 ]; then echo "  todo  image fleet-vela3:latest (build with ./install.sh --images)"
+    else
+      docker image inspect fc-vela3 >/dev/null 2>&1 || docker build -q -t fc-vela3 deploy/vela3
+      docker build -q -t fleet-vela3 -f deploy/vela3/Dockerfile.fleet deploy/vela3 >/dev/null; ok "built fleet-vela3"
+    fi
   else
     echo "  skipped (add --images to build the pico image and pull the vLLM image; the router pulls its own images on first start)"
   fi
@@ -195,7 +196,6 @@ Install finished ($WARNS warning(s)).
 Next:
   export HF_HOME="$MODELS_DIR"        # same models dir for the containers
   export ESCAPE_I_OWN_THE_GPU=1       # standalone host: start our own Qwen4 + pico (leave unset to share existing ones)
-  export TOWN_MAX_ACTIVE=32           # villagers awake at most (the dev default is 8)
   ./up.sh                             # first start 10-15 min
 Then open http://127.0.0.1:8690 and enter the key from ui/.access-key (docs/HOSTING.md has the details).
 MSG

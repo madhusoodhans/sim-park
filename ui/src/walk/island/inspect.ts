@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { HOOKS } from "../hooks";
 
 /* Inspect view: pressing E at a clue flies the camera to a straight-on close framing of the object (Walk.tsx drives the camera, game/Inspect.tsx the hint and the exit keys).
    Each clue object registers a pose: the point to look at, the direction the camera sits in (from the point, unit-ish), and the size of the readable face, so the distance fits any screen. */
@@ -26,7 +27,7 @@ export function inspectDist(p: InspectPose, fov: number, aspect: number): number
   const t = Math.tan((fov * Math.PI) / 360);
   return Math.max(0.45, Math.max(p.h / 2 / t, p.w / 2 / (t * Math.max(0.5, aspect))) * 1.12);
 }
-if (typeof window !== "undefined") {
+if (HOOKS && typeof window !== "undefined") {
   const w = window as unknown as Record<string, unknown>;
   Object.defineProperty(w, "__inspecting", { get: () => inspectState.id, configurable: true });   // test hook: the clue id while inspecting, else null
   w.__inspectK = () => inspectState.k;

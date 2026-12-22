@@ -1,4 +1,5 @@
 /* Questopia island, in metres: x is east, z is south. Collision, routing and crowd spots for the walk. The look lives in ./island/**. */
+import { hook } from "./hooks";
 import { COAST, GREEN, HILL, JETTY_ARM, JETTY_POS, JETTY_RECT, LIGHTHOUSE, MARKET, POND_C, ROADS, SPECS, BOAT_POS, SHORE_Z, streetZ, coastSD, hillH, inPoly, polyDist, terrainH, SEA_LEVEL } from "./island/layout";
 import type { Spec, V2 } from "./island/layout";
 
@@ -13,7 +14,7 @@ export function standY(x: number, z: number): number {
   for (const d of DECKS) if (x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1 && d.y > y) y = d.y;
   return y;
 }
-(window as unknown as { __standY: unknown; __decks: unknown }).__standY = standY; (window as unknown as { __decks: unknown }).__decks = DECKS;   // dev hooks
+hook("__standY", standY); hook("__decks", DECKS);   // dev hooks
 
 /* ---------- legacy shapes (the 2D town art and the radar still read these) ---------- */
 export interface Box { id: string; x: number; z: number; w: number; d: number; h: number; wall: string; roof: string; kind: string; rot?: number }
@@ -37,7 +38,7 @@ export const JETTY = { x: JETTY_POS.x, z: JETTY_POS.z };
 export const SPAWN = { x: JETTY.x, z: JETTY.z, yaw: Math.PI };   // on the land end of the jetty, looking up the lane to the village
 /** the escape boat, moored on the east side of the jetty near its end; the player stands on the deck beside it */
 export const BOAT = { x: BOAT_POS.x, z: BOAT_POS.z, ry: BOAT_POS.ry, useX: JETTY_RECT.x + 0.2, useZ: BOAT_POS.z, reach: 4.6 };
-(window as unknown as { __BOAT: unknown }).__BOAT = BOAT;   // dev hook for scripts/win_flow.py
+hook("__BOAT", BOAT);   // dev hook for scripts/win_flow.py
 export const PROJECTOR = BOAT;
 export const EDGE = { x: 120, zN: -100, zS: 120 };
 

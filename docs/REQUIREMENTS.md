@@ -26,13 +26,13 @@ One server runs everything: the language model, the router, the game engine and 
 | GPU | **1x AMD Instinct MI300X, 192 GB** | Qwen4 takes 68% of GPU memory (`UTIL=0.68`, about 130 GB with its KV cache) and the pico model under 1 GB. Other 192 GB MI300-class parts should work but are untested. |
 | GPU stack | ROCm with the `amdgpu` driver, `/dev/kfd` and `/dev/dri` | Dev host: Ubuntu 24.04, kernel 6.8, amdgpu driver 6.19.14, one MI300X virtual function (205.8 GB VRAM reported). The GPU containers bring their own ROCm userland, so the host needs the driver and `amd-smi` or `rocm-smi`, not a matching full ROCm install. |
 | Docker | Docker Engine with access for your user | 29.7.2 on the dev host. |
-| OS | Ubuntu 22.04 or 24.04 | Tested on 24.04. 22.04 should work (system Python 3.10 is enough for the code, but `vllm-sr==0.5.0` on 3.10 is untested). |
+| OS | Ubuntu 22.04 or 24.04 | Tested on 24.04. On 22.04 install Python 3.11 or newer first (its own 3.10 is too old for the locked packages) and run `PYTHON=python3.11 ./install.sh`. |
 | RAM | 128 GB or more | 235 GB on the dev host. Qwen4 keeps a 64 GB KV-cache tier in CPU RAM (`KV_OFFLOAD_GB=64`); set `KV_OFFLOAD_GB=0` to drop that and run with less. |
-| CPU | 16-20 cores | `router/up.sh` pins the router to cores 4-19 (the CPU Vela guard model runs there). With fewer cores edit the `--cpuset-cpus` line. 20 cores on the dev host. |
+| CPU | 16-20 cores | `router/up.sh` pins the router to cores 4-19 (the CPU Vela guard model runs there). With fewer cores it takes what is there from core 4 on (`ROUTER_CPUS` changes that). 20 cores on the dev host. |
 | Disk | **about 200 GB free** | Models 58 GB (Qwen4 FP8 57 GB + pico 0.8 GB, *measured*). Docker images about 81 GB (vLLM ROCm image 38.8 GB, pico image 37.8 GB, router and monitoring images about 4.7 GB, *measured* from `docker images`). Router guard model cache 7.2 GB (`router/models`). Repository, venvs, Hermes install and profiles, UI build and `node_modules`: about 10 GB. Image layers need extra room while extracting. |
-| Software | git, curl, Python 3.10+ (3.12 tested), Node 18+ (20 LTS recommended; 18.19 builds it), Docker | `uv` is installed into `.venv` by `install.sh` if missing; it fetches Python 3.14 for Hermes. |
+| Software | git, curl, Python 3.11+ (3.12 and 3.14 tested), Node 18+ (20 LTS recommended; 18.19 builds it), Docker | `uv` is installed into `.venv` by `install.sh` if missing; it fetches Python 3.14 for Hermes. |
 | Internet | First setup only | GitHub (Hermes), Hugging Face (models), Docker Hub and ghcr.io (images), PyPI, npm. After setup the game runs offline, except for a public tunnel if you want one. |
-| Ports | 8690 (UI) is the only one players use | Everything else binds to 127.0.0.1, except the router listener (:15899). See the port table in the README. |
+| Ports | 8690 (UI) is the only one players use | Everything else binds to 127.0.0.1. See the port table in the README. |
 
 Validate your host without changing anything: `./install.sh --check`.
 

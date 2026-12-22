@@ -1,0 +1,325 @@
+{
+ "date": "2026-12-22",
+ "kind": "benchmark capacity, not live load",
+ "hardware": "1 x AMD Instinct MI300X (750 W, SPX / NPS1), 20 vCPUs of an Intel Xeon Platinum 8568Y+, 235 GB RAM",
+ "model": "Qwen/Qwen4-35B-A3B-FP8, revision aeea6b31, text only, MTP speculative decoding with 3 draft tokens",
+ "server": "vLLM 0.35.0rc1.dev342+gc0e35334b, ROCm 10.1, max-num-seqs 64, max_num_batched_tokens 16384, gpu-memory-utilization 0.68, 131,072 token context",
+ "method": "vLLM's own bench serve client on the same host, straight to vLLM (no router, safety check or agent). Closed loop: a fixed number of simultaneous requests. Fixed output length, greedy sampling, up to 4 warm-up requests per run. All other traffic was paused. Median of 3 runs per level (128 requests: 1 run). No failed request in 120 runs.",
+ "targets": {
+  "ttft_s": 3.0,
+  "tpot_s": 0.02
+ },
+ "summary": [
+  {
+   "label": "Game-shaped load that meets both targets",
+   "value": "16",
+   "unit": "simultaneous requests",
+   "note": "At 32, only 48% of requests meet TTFT ≤ 3 s and TPOT ≤ 20 ms. Levels in between were not tested."
+  },
+  {
+   "label": "Goodput at that load",
+   "value": "7.7",
+   "unit": "requests/s",
+   "note": "About 5.9K tokens in (74% cached), 128 out."
+  },
+  {
+   "label": "Decode throughput, 64 generating",
+   "value": "5,890",
+   "unit": "tok/s",
+   "note": "92 tok/s each. Every prompt already cached, about 4.4K tokens."
+  },
+  {
+   "label": "Prefill throughput, saturated",
+   "value": "33,000 to 37,000",
+   "unit": "tok/s",
+   "note": "Uncached prompts of 1K to 16K tokens."
+  }
+ ],
+ "not_capacity": "16 simultaneous requests is not 16 villagers or 16 players: they pause between requests. No number of villagers or players follows from this benchmark.",
+ "tables": [
+  {
+   "id": "game",
+   "title": "End to end, shaped like the game",
+   "sub": "About 5.9K tokens in and 128 out, about 74% of the prompt cached. Heavier than the live game, which computes about half as many new tokens per request.",
+   "columns": [
+    "Simultaneous requests",
+    "Met both targets (%)",
+    "Goodput (req/s)",
+    "Output throughput (tok/s)",
+    "TTFT p50 (ms)",
+    "TTFT p95 (ms)",
+    "TPOT p50 (ms)",
+    "TPOT p95 (ms)",
+    "Speed per request, median (tok/s)",
+    "ITL p99 (ms)",
+    "Requests per run"
+   ],
+   "rows": [
+    [
+     1,
+     100,
+     2.0,
+     252,
+     152,
+     160,
+     2.8,
+     3.0,
+     358,
+     9,
+     16
+    ],
+    [
+     8,
+     100,
+     5.6,
+     713,
+     312,
+     518,
+     9.3,
+     11.3,
+     108,
+     151,
+     64
+    ],
+    [
+     16,
+     100,
+     7.7,
+     983,
+     346,
+     747,
+     13.5,
+     17.5,
+     74,
+     153,
+     96
+    ],
+    [
+     32,
+     48,
+     4.8,
+     1303,
+     458,
+     1673,
+     20.3,
+     27.4,
+     49,
+     236,
+     160
+    ],
+    [
+     64,
+     12,
+     1.7,
+     1690,
+     768,
+     2814,
+     30.4,
+     42.0,
+     33,
+     501,
+     256
+    ],
+    [
+     128,
+     0,
+     0.0,
+     1584,
+     5541,
+     7532,
+     35.5,
+     46.6,
+     28,
+     406,
+     320
+    ]
+   ]
+  },
+  {
+   "id": "e2e",
+   "title": "End to end, 1,024 tokens in and 512 out",
+   "sub": "Nothing cached. Prefill and decode compete for the GPU.",
+   "columns": [
+    "Simultaneous requests",
+    "Output throughput (tok/s)",
+    "TTFT p50 (ms)",
+    "TTFT p95 (ms)",
+    "TPOT p50 (ms)",
+    "TPOT p95 (ms)",
+    "Speed per request, median (tok/s)",
+    "ITL p99 (ms)",
+    "GPU power (W)"
+   ],
+   "rows": [
+    [
+     1,
+     359,
+     145,
+     150,
+     2.5,
+     2.9,
+     398,
+     9,
+     627
+    ],
+    [
+     2,
+     519,
+     161,
+     288,
+     3.4,
+     3.9,
+     290,
+     12,
+     568
+    ],
+    [
+     4,
+     857,
+     161,
+     298,
+     4.1,
+     5.0,
+     242,
+     141,
+     605
+    ],
+    [
+     8,
+     1285,
+     163,
+     349,
+     5.6,
+     6.8,
+     178,
+     145,
+     645
+    ],
+    [
+     16,
+     1827,
+     289,
+     560,
+     7.8,
+     9.8,
+     128,
+     147,
+     652
+    ],
+    [
+     32,
+     2516,
+     292,
+     980,
+     11.9,
+     14.8,
+     84,
+     148,
+     638
+    ],
+    [
+     64,
+     3489,
+     322,
+     1820,
+     16.8,
+     22.2,
+     60,
+     152,
+     663
+    ]
+   ]
+  },
+  {
+   "id": "decode",
+   "title": "Decode only",
+   "sub": "All prompts cached beforehand. Only the time in which all requests generate is counted.",
+   "columns": [
+    "Requests generating",
+    "Decode throughput (tok/s)",
+    "Per request (tok/s)"
+   ],
+   "rows": [
+    [
+     1,
+     361,
+     361
+    ],
+    [
+     4,
+     1048,
+     262
+    ],
+    [
+     8,
+     1881,
+     235
+    ],
+    [
+     16,
+     2796,
+     175
+    ],
+    [
+     32,
+     4140,
+     129
+    ],
+    [
+     64,
+     5890,
+     92
+    ]
+   ]
+  },
+  {
+   "id": "prefill",
+   "title": "Prefill only, saturated",
+   "sub": "Uncached prompts, 1 output token per request.",
+   "columns": [
+    "Prompt tokens",
+    "Requests at once",
+    "Prefill throughput (tok/s)",
+    "TTFT p50 (ms)",
+    "GPU power (W)"
+   ],
+   "rows": [
+    [
+     1024,
+     32,
+     37010,
+     870,
+     718
+    ],
+    [
+     4096,
+     16,
+     33889,
+     1801,
+     734
+    ],
+    [
+     8192,
+     8,
+     33652,
+     1819,
+     736
+    ],
+    [
+     16384,
+     8,
+     33189,
+     3694,
+     742
+    ]
+   ]
+  }
+ ],
+ "limits": [
+  "One GPU and one server configuration. Nothing here shows that this configuration is the best one.",
+  "Short runs of seconds, not the 10 minutes MLPerf asks for. This is not an MLPerf result.",
+  "Closed loop: latency at a given arrival rate was not measured.",
+  "Speed only. Answer quality was not tested, and no run compares speculative decoding on and off."
+ ],
+ "source": "docs/METRICS.md, section \"Benchmark capacity\""
+}

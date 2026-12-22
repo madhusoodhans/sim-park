@@ -1,4 +1,4 @@
-"""Sim Park calibration runner. Usage: python -m calib.run --levels 8,16,24 [--dry-run]"""
+"""Questopia calibration runner. Usage: python -m calib.run --levels 8,16,24 [--dry-run]"""
 import argparse, csv, json, math, os, random, re, sqlite3, statistics as st, subprocess, threading, time
 import urllib.request
 import psutil
@@ -241,7 +241,7 @@ def write_outputs(outdir, levels, meta):
 
 
 def render_report(levels, meta, best, notes):
-    L = ["# Sim Park calibration report", "", f"Seed {meta.get('seed')}, warmup {meta.get('warmup')} s, measure {meta.get('measure')} s. "
+    L = ["# Questopia calibration report", "", f"Seed {meta.get('seed')}, warmup {meta.get('warmup')} s, measure {meta.get('measure')} s. "
          f"Rules: decode median >= {RULES['decode']} tok/s, TTFT p95 <= {RULES['ttft_p95']} s, "
          f"accuracy drop <= {RULES['acc_drop']} pts vs N=1 (kinds with n>=5), zero preemptions.", "",
          "## Summary", "", "| N | req/min | decode med (all) | decode p05 (NPC) | q4 med | 4B med | TTFT p50 | TTFT p95 | prompt p50 | prompt max | cached % | KV max | run max | wait max | preempt | GPU % | VRAM GB | power W | CPU % | RAM GB |",

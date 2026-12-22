@@ -1,10 +1,8 @@
-"""Visitor mystery mode: hand-written cases (content/mysteries.json), state in the world DB (control key "mystery").
+"""Visitor mystery mode: hand-written cases (content/mysteries.json), state per player in the world DB (table presence).
 No LLM / D3 calls anywhere: clue lines ride in the existing visitor prompt, detection is keyword overlap, solving is string matching."""
-import random, re, time
+import json, random, re, time
 
 from . import content
-
-KEY = "mystery"
 
 
 def _norm(s):
@@ -16,9 +14,13 @@ def cases():
     return content.load("mysteries.json", {}).get("mysteries", [])
 
 
-def bump(w):
-    """New mystery epoch: visitor_sid appends -m<k>, so keepers get fresh visitor sessions."""
-    w.set(mystery_k=int(w.get("mystery_k", 0) or 0) + 1)
+def epoch(w, player):
+    return int(w.player(player)["mystery_k"] or 0)
+
+
+def bump(w, player):
+    """New mystery epoch: visitor_sid appends -m<k>, so keepers get fresh sessions with this player."""
+    w.set_player(player, mystery_k=epoch(w, player) + 1)
 
 
 def case(cid):
@@ -34,8 +36,12 @@ def _place_of(npc):
     return {"place": p, "place_name": content.place_name(p)} if p else {"place": None, "place_name": None}
 
 
-def _state(w):
-    return w.get(KEY) or None
+def _state(w, player):
+    return json.loads(w.player(player)["mystery"] or "null")
+
+
+def _save(w, player, st):
+    w.set_player(player, mystery=json.dumps(st))
 
 
 def _visit_list(c):
@@ -47,15 +53,15 @@ def _visit_list(c):
     return out
 
 
-def start(w, cid=None):
+def start(w, cid=None, player="local"):
     cs = cases()
     c = case(cid) if cid else random.choice(cs)
     if not c:
         return None
     st = {"id": c["id"], "status": "active", "started_ts": time.time(), "found": {}, "attempts": 0}
-    w.set(**{KEY: st})
-    bump(w)
-    w.log("director", npc="director", text=c.get("event") or f"Word spreads: {c['title']}.", op="mystery_start", mystery=c["id"])
+    _save(w, player, st)
+    bump(w, player)
+    w.log("director", npc="director", text=c.get("event") or f"Word spreads: {c['title']}.", player=player, op="mystery_start", mystery=c["id"])
     return {"id": c["id"], "title": c["title"], "intro": c["intro"], "visit": _visit_list(c), "n_clues": len(c["clues"]), "started_ts": st["started_ts"]}
 
 
@@ -63,14 +69,14 @@ def _case_list():
     return [{"id": c["id"], "title": c["title"]} for c in cases()]
 
 
-def view(w):
-    out = _view(w)
+def view(w, player="local"):
+    out = _view(w, player)
     out["cases"] = _case_list()
     return out
 
 
-def _view(w):
-    st = _state(w)
+def _view(w, player):
+    st = _state(w, player)
     if not st:
         return {"active": False, "status": "none"}
     c = case(st["id"])
@@ -92,13 +98,13 @@ def reveal(c):
     return {"culprit": c["culprit"], "where": c["where"], "why": c["motive"]}
 
 
-def abandon(w):
-    st = _state(w)
+def abandon(w, player="local"):
+    st = _state(w, player)
     if not st or st["status"] != "active":
         return {"ok": False, "status": st["status"] if st else "none"}
     st.update(status="abandoned", ended_ts=time.time())
-    w.set(**{KEY: st})
-    bump(w)
+    _save(w, player, st)
+    bump(w, player)
     return {"ok": True, "status": "abandoned", "reveal": reveal(case(st["id"]))}
 
 
@@ -106,8 +112,8 @@ def _has(text, phrases):
     return any(_norm(p).strip() and _norm(p) in text for p in phrases)
 
 
-def solve(w, who="", where="", why=""):
-    st = _state(w)
+def solve(w, who="", where="", why="", player="local"):
+    st = _state(w, player)
     if not st or st["status"] != "active":
         return None
     c = case(st["id"])
@@ -137,9 +143,9 @@ def solve(w, who="", where="", why=""):
                 hint = f"You have not yet heard what {_npc_name(m['npc'])} at the {_place_of(m['npc'])['place_name']} knows."
             else:
                 hint = c["hint_general"]
-    w.set(**{KEY: st})
+    _save(w, player, st)
     if res == "correct":
-        bump(w)
+        bump(w, player)
     out = {"result": res, "who_ok": who_ok, "where_ok": where_ok, "why_ok": why_ok, "hint": hint, "attempts": st["attempts"],
            "elapsed_s": round((st.get("ended_ts") or time.time()) - st["started_ts"], 1)}
     if res == "correct":
@@ -150,9 +156,9 @@ def solve(w, who="", where="", why=""):
     return out
 
 
-def prompt_line(w, npc):
+def prompt_line(w, npc, player="local"):
     """One short line for the keeper's visitor prompt, only for keepers holding clues (unfound ones) or a red herring. '' otherwise."""
-    st = _state(w)
+    st = _state(w, player)
     if not st or st["status"] != "active":
         return ""
     c = case(st["id"])
@@ -163,9 +169,9 @@ def prompt_line(w, npc):
     return f" Something you know about {c['title']}: " + "; ".join(facts) + ". Share it only if the visitor asks about it."
 
 
-def detect(w, npc, reply):
+def detect(w, npc, reply, player="local"):
     """Keyword-overlap check of the keeper's reply; marks and returns newly found clues (dicts) for this npc."""
-    st = _state(w)
+    st = _state(w, player)
     if not st or st["status"] != "active" or not reply:
         return []
     c = case(st["id"])
@@ -179,9 +185,9 @@ def detect(w, npc, reply):
             st["found"][cl["id"]] = time.time()
             new.append({"id": cl["id"], "npc": npc, "name": _npc_name(npc), **_place_of(npc), "note": cl["note"]})
     if new:
-        w.set(**{KEY: st})
+        _save(w, player, st)
         for n in new:
-            w.log("system", npc=npc, text=f"mystery clue found: {n['id']}", op="mystery_clue", mystery=c["id"])
+            w.log("system", npc=npc, text=f"mystery clue found: {n['id']}", player=player, op="mystery_clue", mystery=c["id"])
         n_found = len(st["found"])
         for n in new:
             n["n_found"] = n_found; n["n_clues"] = len(c["clues"])

@@ -17,7 +17,7 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 git archive --format=tar --prefix="$NAME/" HEAD | tar -x -C "$T"
 if [ "$BUILD" = 1 ]; then
   (cd ui && npm ci --no-audit --no-fund --loglevel=error && npm run build >/dev/null)
-  rm -rf "$T/$NAME/web"; cp -r web "$T/$NAME/web"
+  rm -rf "$T/$NAME/web"; cp -R web "$T/$NAME/web"
 fi
 [ -f "$T/$NAME/web/index.html" ] || { echo "web/index.html missing: run with --build-ui"; exit 1; }
 tar -C "$T" -czf "dist/$NAME.tar.gz" "$NAME"

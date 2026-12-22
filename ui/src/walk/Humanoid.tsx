@@ -13,6 +13,7 @@ import type { Fade } from "./people/tint";
 import { addAccessories } from "./people/acc";
 import { Trolley } from "./people/Trolley";
 import { initialQuality } from "./quality";
+import { rt } from "./hooks";
 
 /* People: Microsoft Rocketbox avatars (MIT) as skinned glTF, one avatar per named person (people/cast.ts, public/assets/characters/cast.json),
    shared animation clips per skeleton (idle x3, look around, waiting, walk, run, talk, wave, sit). Avatars stream in: a person loads only when within
@@ -51,6 +52,7 @@ export function Humanoid({ id, role, kind = "npc", anim, pose }: { id: string; r
     s.rig = null;
     holder.current?.remove(r.obj); r.mixer.stopAllAction(); r.mixer.uncacheRoot(r.obj);
     for (const m of r.mats) m.dispose();
+    for (const m of r.skinned) m.skeleton.dispose();   // each clone has its own skeleton, and its bone texture stays on the GPU until disposed
     release(spec.avatar);
   };
   const load = async () => {
@@ -153,7 +155,7 @@ export function Humanoid({ id, role, kind = "npc", anim, pose }: { id: string; r
     rig.mixer.update(a.paused ? 0 : dt);
 
     // ---- turn the head toward the player when chatting or close by ----
-    const P = (window as unknown as { __walk?: { player: { x: number; z: number } } }).__walk?.player;
+    const P = rt.walk?.player;
     let tgt = 0;
     if (P && kind !== "player" && !moving && !forced && dist < 25) {
       const dx = P.x - _v.x, dz = P.z - _v.z, d = Math.hypot(dx, dz);

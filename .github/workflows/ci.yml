@@ -2,27 +2,41 @@ name: ci
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "23 2 * * *"      # nightly: the slow tests (leak test and other long runs)
+  workflow_dispatch:
 jobs:
   python:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Install Python requirements
-        run: pip install -r requirements.txt
+      - name: Install the locked Python packages
+        run: pip install --require-hashes -r requirements-dev.lock
       - name: Compile all Python
         run: python -m compileall -q town meter telemetry scripts calib router ui/serve.py
-      - name: Shell syntax
-        run: |
-          for f in install.sh up.sh down.sh deploy/*.sh router/up.sh town/up.sh ui/run.sh scripts/*.sh; do bash -n "$f"; done
-      - name: ShellCheck (errors only)
-        run: shellcheck -S error install.sh up.sh down.sh deploy/*.sh scripts/*.sh || true
-      - name: Installer help and no secrets tracked
+      - name: Tests
+        run: python -m pytest -q
+      - name: ShellCheck
+        run: shellcheck --version && shellcheck -x -S warning $(git ls-files '*.sh') router/shim/docker .githooks/pre-commit
+      - name: Installer help and no secrets or runtime state tracked
         run: |
           ./install.sh --help >/dev/null
-          ! git ls-files | grep -E '(^|/)(\.access-key|\.env)$|\.(pem|key)$'
+          scripts/check_tracked.sh
+  slow:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install --require-hashes -r requirements-dev.lock
+      - run: python -m pytest -q -m slow
   ui:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     defaults: { run: { working-directory: ui } }
     steps:

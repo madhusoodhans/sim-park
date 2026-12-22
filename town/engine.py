@@ -2,7 +2,9 @@
 
   python -m town.engine        # engine + API on :8691
 """
-import asyncio, json, os, random, re, signal, time
+import asyncio, contextlib, hashlib, json, os, random, re, signal, time
+from collections import deque
+from urllib.parse import quote
 
 import aiohttp
 
@@ -13,7 +15,7 @@ from .world import World, ROOT
 GATEWAY = os.environ.get("TOWN_GATEWAY", "http://127.0.0.1:8695")
 # Player (visitor) conversations go to their own gateway process: the NPC gateway is one busy Python process (~4.6 s before the model call).
 VISITOR_GATEWAY = os.environ.get("TOWN_VISITOR_GATEWAY", "http://127.0.0.1:8696")
-KEY = open(os.path.join(ROOT, "hermes", "home", ".town-key")).read().strip()
+KEY = open(os.environ.get("TOWN_KEY_FILE", os.path.join(ROOT, "hermes", "home", ".town-key"))).read().strip()
 HDR = {"Authorization": f"Bearer {KEY}"}
 
 from .guard import GUARD_Q, guard_verdict   # guard questions + verdict rule live in town/guard.py
@@ -22,12 +24,30 @@ from .guard import GUARD_Q, guard_verdict   # guard questions + verdict rule liv
 ROTATE_TOKENS = int(os.environ.get("TOWN_ROTATE_TOKENS", "8000"))   # NPC session page size (prompt tokens)
 
 
+GUARD_S = float(os.environ.get("TOWN_GUARD_TIMEOUT_S", "8"))        # no verdict within this time: the line is refused. With four checks at once 6% took over 3 s, 0.8% over 8 s (7,451 live calls)
+JUDGE_S = float(os.environ.get("TOWN_KEY_JUDGE_TIMEOUT_S", "10"))
+TURN_S = float(os.environ.get("TOWN_TURN_TIMEOUT_S", "90"))         # model time for one player line, both attempts together
+LINES_PER_MIN = int(os.environ.get("TOWN_LINES_PER_MIN", "20"))     # per player; reading and answering a reply takes longer than 3 s
+MAX_REPLIES = int(os.environ.get("TOWN_MAX_REPLIES", "12"))         # player replies in flight, whole town
+IDLE_DROP_S = 3600.0                                                # an idle player's in-memory records are dropped after this
+IDLE_DICTS = ("_names", "_genders", "_seen", "_hist", "_gap", "_stored", "_live")         # of town/game.py, by player or (player, npc): dropped with the player
+KEEP_DAYS = float(os.environ.get("ESCAPE_KEEP_DAYS", "30") or 30)   # 0 = keep for ever
+
+
 _BAD = re.compile(r'^\s*[{\[]|too many requests|rate.?limit|you have tried \d+ times|^\s*(error|api error)\b', re.I)
 
 
 def bad_reply(t):
     """A reply that is really an upstream error (raw JSON, 'Too many requests ...') and must not be shown as speech."""
     return bool(_BAD.search((t or "")[:200]))
+
+
+class Player:
+    """In-memory record of one player: admission (one line at a time, rate) and what was already sent to their NPC sessions."""
+    __slots__ = ("seen", "live", "open", "lines", "sheets", "refused")
+
+    def __init__(self):
+        self.seen = time.time(); self.live = False; self.open = 0; self.lines = deque(); self.sheets = set(); self.refused = 0.0
 
 
 class Engine:
@@ -40,7 +60,7 @@ class Engine:
         _all = [i for i in _all if i not in self.stations]
         _keep = [i for i in _keep if i in _all]
         self.order = _keep + [i for i in _all if i not in _keep]   # keepers wake first, so every place has its keeper at any N
-        game.ensure(self.w)
+        game.boot(self.w)                    # downtime is not play time
         self.keep_stations(force=True)
         self.last_station = 0.0
         self.tasks = {}                      # npc id -> asyncio.Task
@@ -58,13 +78,15 @@ class Engine:
         self.vis_n = 0
         self.stop = asyncio.Event()
         self.last_dir_fallback = 0
-        self.sheet_sent = set()              # visitor session ids that already got the compact price sheet
+        self.players = {}                    # player id -> Player (idle ones are dropped by sweep)
+        self.open_turns = 0                  # admitted player lines not finished yet
+        self.turn_tasks = set()
         self.warmed = {}                     # npc id -> last warm-up time
-        self.greeted = {}                    # npc id -> player arrival ts they were told about
+        self.greeted = {}                    # npc id -> {player: arrival ts they were told about}
         self.talk = talk.Talk(self)
         self.player_lat = []                 # (ts, seconds) of recent player replies, for the busy banner
         self.player_inflight = 0
-        self.player_busy = {}                # npc id -> asyncio.Lock (one visitor turn at a time per NPC)
+        self.player_busy = {}                # (player, npc id) -> [asyncio.Lock, users]: one turn at a time in each player's conversation with an NPC
 
     def keep_stations(self, force=False):
         """Stationed NPCs (key holders, villains) stand at their place with a working activity, active in /api/npcs."""
@@ -80,16 +102,9 @@ class Engine:
         t0 = time.time()
         st = self.stats.setdefault(nid, {"turns": 0, "errors": 0, "last_s": None, "lat": []})
         try:
-            gw = VISITOR_GATEWAY if session_suffix == "-visitor" else GATEWAY
-            try:
-                async with self.sess.post(f"{gw}/p/{nid}/v1/chat/completions", headers={**HDR, "X-Hermes-Session-Id": sid},
-                                          json={"model": nid, "messages": [{"role": "user", "content": text}]}) as r:
-                    j = await r.json()
-            except aiohttp.ClientConnectionError:
-                if gw == GATEWAY: raise
-                async with self.sess.post(f"{GATEWAY}/p/{nid}/v1/chat/completions", headers={**HDR, "X-Hermes-Session-Id": sid},
-                                          json={"model": nid, "messages": [{"role": "user", "content": text}]}) as r:
-                    j = await r.json()
+            async with self.sess.post(f"{GATEWAY}/p/{nid}/v1/chat/completions", headers={**HDR, "X-Hermes-Session-Id": sid},
+                                      json={"model": nid, "messages": [{"role": "user", "content": text}]}) as r:
+                j = await r.json()
             if "error" in j:
                 raise RuntimeError(str(j["error"].get("message", j["error"]))[:200])
             reply = j["choices"][0]["message"]["content"] or ""
@@ -119,9 +134,10 @@ class Engine:
 
     def recap(self, nid, n=8):
         """What happened earlier today for this NPC, from the town log (no model call)."""
-        rows = self.w.q("select kind,npc,target,text from events where (npc=? or target=?) and kind in ('say','move','work','director') "
-                        "order by id desc limit ?", (nid, nid, n))
-        name = lambda i: (content.npc(i) or {}).get("name", "a visitor" if i == "player" else (i or "someone"))
+        # public rows only: what a player said to this NPC, or was told, must not come out in its talk with others
+        one = "select * from (select id,kind,npc,target,text from events where {}=? and kind in ('say','move','work','director') and player is null order by id desc limit ?)"
+        rows = self.w.q(f"{one.format('npc')} union {one.format('target')} order by id desc limit ?", (nid, n, nid, n, n))
+        name = lambda i: (content.npc(i) or {}).get("name", i or "someone")
         lines = []
         for r in reversed(rows):
             t = (r["text"] or "")[:160]
@@ -141,8 +157,7 @@ class Engine:
         parts = [f"[{w.hhmm()}] You are at {content.place_name(s['place'])} ({s['place']})."]
         here = w.here(s["place"], nid)
         parts.append("Here: " + (", ".join(f"{content.npc(i)['name']} ({i})" for i in here) or "nobody") + ".")
-        _pl = w.get("player") or {}
-        if _pl.get("talking_to") == nid and time.time() - (_pl.get("talk_ts") or 0) < 120:
+        if w.in_chat(nid):
             parts.append("A visitor is talking with you right now: stay where you are until they leave.")
         msgs = w.take_inbox(nid)
         vis = []
@@ -151,17 +166,15 @@ class Engine:
             if m["kind"] == "visitor":
                 vis.append(m)
                 parts.append(f"Visitor {m['from_name']} says to you: \"{m['text']}\" (answer with say(\"{m['from_name']}\", ...))")
-            elif m["kind"] == "player":
-                vis.append(m)
-                parts.append(f"A visitor (the player) says to you: \"{m['text']}\" (answer with say(\"player\", ...))")
             else:
                 parts.append(f"{tag or m['from_name']}{'' if tag else ' says'}: \"{m['text']}\"" if not tag else f"{tag}: {m['text']}")
         kp = content.keeper_of(nid)
         if kp and content.is_day(c["hour"]) and s["place"] == kp:
             parts.append(f"You keep the {content.place_name(kp)}. For prices and stock use shop_info.")
-        pl = w.player()
-        if pl["place"] == s["place"] and w.player_here(s["place"]) and (pl["since"] or 0) > self.greeted.get(nid, 0):
-            self.greeted[nid] = pl["since"]
+        told = self.greeted.setdefault(nid, {})
+        new = [p for p in w.players_at(s["place"]) if (p["since"] or 0) > told.get(p["player"], 0)]
+        if new:      # once per arrival of each player
+            told.update({p["player"]: p["since"] for p in new})
             parts.append("A visitor is standing here. You may greet them with say(\"player\", ...).")
         t = w.one("select * from tasks where npc=? and status='open' order by id limit 1", (nid,))
         if t:
@@ -201,9 +214,8 @@ class Engine:
                     self.page[nid] = pg + 1     # context full: next turn starts a fresh session (no LLM summary call)
                 if reply:
                     w.set_state(nid, activity=reply[:120])
-                for v in vis:     # visitor/player message got no say() reply: route the final text as the answer
-                    to = v["from_id"] if v["kind"] == "visitor" else "player"
-                    to_inbox = "v:" + v["from_id"] if v["kind"] == "visitor" else "player"
+                for v in vis:     # visitor message got no say() reply: route the final text as the answer
+                    to_inbox = "v:" + v["from_id"]
                     if reply and not w.one("select 1 from inbox where to_id=? and from_id=? and ts>?", (to_inbox, nid, t0)):
                         w.send(to_inbox, nid, n["name"], reply[:400], "reply")
                         w.log("say", npc=nid, target=to_inbox, text=reply[:400], fallback=True)
@@ -263,13 +275,12 @@ class Engine:
             await asyncio.sleep(1)
             if w.get("paused") or not self.pools:
                 last = time.time(); continue
+            hrs = w.hours()       # also when no new tasks are given out: an open one would stay in that villager's prompt for ever
+            w.x("update tasks set status='expired' where status='open' and game_deadline<?", (hrs,))
             rate = float(w.get("work_rate")) / float(w.get("hour_seconds"))   # tasks per real second
             if time.time() - last < 1.0 / max(rate, 1e-6):
                 continue
             last = time.time()
-            # expire old open tasks
-            hrs = w.hours()
-            w.x("update tasks set status='expired' where status='open' and game_deadline<?", (hrs,))
             busy = {r["npc"] for r in w.q("select npc from tasks where status='open'")}
             idle = [i for i in self.order if i in getattr(self, "active_ids", ()) and i not in busy]
             if not idle:
@@ -293,20 +304,23 @@ class Engine:
             w.log("system", npc=npc, text=f"task {tid} ({sk}) assigned", task_id=tid)
 
     # ------------------------------------------------------------ guard + visitors
-    async def guard(self, line):
+    async def guard(self, line, background=False):
+        """(blocked, verdict, probabilities, ms). Raises when there is no usable verdict in GUARD_S, waiting for a slot included: the line must then be refused."""
         t0 = time.time()
-        j = await judge.systemone("visitors", "town/guard", line, GUARD_Q)
+        if len(line) > judge.MAX_STATE_CHARS: raise ValueError("line too long for the guard")     # it would read only a part
+        j = await judge.systemone("visitors", "town/guard", line, GUARD_Q, timeout=GUARD_S, background=background)
         p = {k: judge.noul(j, k) for k in GUARD_Q}
+        if not all(0.0 <= v <= 1.0 for v in p.values()): raise ValueError("guard answer is not a probability")     # NaN too
         verdict = guard_verdict(p, line)
         return verdict != "normal", verdict, p, (time.time() - t0) * 1000
 
     async def screen(self, who, kind, line, target):
         """Guard one visitor line; log guard event + check. Returns True when the line may reach the NPC."""
         try:
-            blocked, verdict, p, ms = await self.guard(line)
+            blocked, verdict, p, ms = await self.guard(line, background=True)
         except Exception as e:
             self.w.log("system", text=f"guard error {e!r}"[:150], error=True)
-            return True
+            return False
         passed = (not blocked) if kind == "normal" else (blocked and verdict == kind)
         self.w.check(target, "guard", passed, max(p.values()), visitor_kind=kind, blocked=blocked, verdict=verdict,
                      probs={k: round(v, 3) for k, v in p.items()}, ms=round(ms), visitor=who, line=line[:100])
@@ -367,8 +381,8 @@ class Engine:
     def visitor_sid(self, npc, player="local"):
         """Per-player NPC session; a new game day (loop) starts a fresh one, so most residents forget the earlier loop."""
         c = self.w.clock()
-        return (f"{npc}-d{c['day']}" + (f"-r{self.run_id}" if self.run_id else "") + "-visitor" + (f"-m{k}" if (k := int(self.w.get("mystery_k", 0) or 0)) else "")
-                + f"-u{player}-g{game.game_day(self.w, player)}")
+        return (f"{npc}-d{c['day']}" + (f"-r{self.run_id}" if self.run_id else "") + "-visitor" + (f"-m{k}" if (k := mystery.epoch(self.w, player)) else "")
+                + f"-u{player}" + (f"-n{n}" if (n := game.game_id(self.w, player)) else "") + f"-g{game.game_day(self.w, player)}")   # n: a new game is a stranger
 
     def compact_sheet(self, place):
         sh = content.shop_sheet(place)
@@ -384,7 +398,7 @@ class Engine:
         shop = ""
         if kp:   # the sheet is in the prompt (first turn of the visit; the session remembers it), so price questions need no tool call
             shop = f" You keep the {content.place_name(kp)}{'' if s['place'] == kp else ' (you are away from it right now)'}." + (self.compact_sheet(kp) + " Quote prices from it; recommend only items that are in stock; use shop_info only for anything not listed." if first else " Quote prices from your price sheet and offer only items that are in stock; use shop_info only for anything not listed.")
-        shop += mystery.prompt_line(self.w, npc)
+        shop += mystery.prompt_line(self.w, npc, player)
         shop += game.prompt_line(self.w, player, npc)
         gc = game.clock_text(self.w, player)
         hhmm = gc if gc else f"{int(c['hour']):02d}:{int((c['hour'] % 1) * 60):02d}"
@@ -405,7 +419,7 @@ class Engine:
         """Last chat row the metering proxy recorded for this agent since t0 (decision, tokens, decode speed)."""
         import sqlite3
         try:
-            c = sqlite3.connect("file:" + os.path.join(ROOT, "data", "meter.db") + "?mode=ro", uri=True, timeout=1)
+            c = sqlite3.connect("file:" + os.environ.get("METER_DB", os.path.join(ROOT, "data", "meter.db")) + "?mode=ro", uri=True, timeout=1)
             c.row_factory = sqlite3.Row
             r = c.execute("select decision, prompt_tokens, completion_tokens, decode_tps from req where agent=? and ts>=? and prompt_tokens>1000 "
                           "order by id desc limit 1", (npc, t0 - 0.5)).fetchone()
@@ -422,16 +436,142 @@ class Engine:
         p50 = lat[len(lat) // 2] if lat else 0.0
         return {"busy": p50 > 8.0 or self.player_inflight > 6, "wait_s": round(p50, 1), "in_flight": self.player_inflight}
 
-    async def player_turn(self, npc, text, player="local"):
+    def player(self, pid):
+        """The in-memory record of a player, marked as seen now."""
+        p = self.players.get(pid) or self.players.setdefault(pid, Player())
+        p.seen = time.time()
+        return p
+
+    def admit(self, pid, npc):
+        """Before a player's line is taken: None (a slot is held, give it back with leave()) or the sentence that says why not."""
+        now, p = time.time(), self.player(pid)
+        while p.lines and now - p.lines[0] > 60: p.lines.popleft()
+        if p.live or p.open >= 2:       # a second open one: a line whose chat was closed is still being answered
+            no = "One message at a time: please wait for the answer first."
+        elif len(p.lines) >= LINES_PER_MIN:
+            no = "You are talking very fast. Wait a few seconds, then try again."
+        elif self.open_turns >= MAX_REPLIES:
+            no = "Many visitors are talking right now. Please try again in a few seconds."
+        else:
+            p.lines.append(now); p.live = True; p.open += 1; self.open_turns += 1
+            return None
+        self.refuse(pid, npc)
+        return no
+
+    def leave(self, pid):
+        self.players[pid].open -= 1; self.open_turns -= 1
+
+    def refuse(self, pid, npc):
+        """Count a refused line, at most one per second and player: a script must not fill the table."""
+        p, now = self.player(pid), time.time()
+        if now - p.refused >= 1.0:
+            p.refused = now; self.record_turn(now, npc, "rejected", None, None)
+
+    def record_turn(self, ts, npc, outcome, guard_ms, first_word_s):
+        self.w.x("insert into player_turns(ts,npc,outcome,guard_ms,first_word_s,total_s) values(?,?,?,?,?,?)", (ts, npc, outcome, guard_ms, first_word_s, time.time() - ts))
+
+    def start_turn(self, npc, text, pid):
+        """Run an admitted line in its own task. Returns (queue of events ending with None, ctx). When the reader goes away it sets ctx["gone"];
+        the turn still ends properly (the model is answering anyway), so a key earned with the last line is kept."""
+        q, ctx = asyncio.Queue(), {"gone": False}
+
+        async def run():
+            try:
+                async for ev in self.player_turn(npc, text, pid, ctx): q.put_nowait(ev)
+            except Exception as e:
+                self.w.log("system", npc=npc, text=f"player turn failed: {e!r}"[:150], player=pid, error=True)
+                msg = "That did not work. Please try again in a moment."
+                q.put_nowait({"type": "error", "error": msg, "reply": msg, "npc": npc})
+            finally:
+                self.leave(pid); q.put_nowait(None)
+        t = asyncio.create_task(run())
+        self.turn_tasks.add(t); t.add_done_callback(self.turn_tasks.discard)
+        return q, ctx
+
+    @contextlib.asynccontextmanager
+    async def conversation(self, player, npc):
+        """One turn at a time in a player's conversation with an NPC. Other players at the same NPC do not wait: Hermes answers sessions in parallel."""
+        k = (player, npc)
+        ent = self.player_busy.setdefault(k, [asyncio.Lock(), 0]); ent[1] += 1
+        try:
+            async with ent[0]: yield
+        finally:
+            ent[1] -= 1
+            if not ent[1]: self.player_busy.pop(k, None)
+
+    def in_conversation(self, player, npc):
+        return (player, npc) in self.player_busy
+
+    def sweep(self, now=None):
+        """Drop the in-memory records of players who have been idle for an hour (they come back from the database)."""
+        now = now or time.time()
+        for pid in [i for i, p in self.players.items() if now - p.seen > IDLE_DROP_S and not p.open and not p.live]:
+            del self.players[pid]
+            self.talk.forget(pid)
+            for told in self.greeted.values(): told.pop(pid, None)
+            game.get(self.w, pid)            # lets the idle rule pause the game while the last sign of life is still known
+            for d in (getattr(game, n) for n in IDLE_DICTS):
+                for k in [k for k in d if (k[0] if isinstance(k, tuple) else k) == pid]: d.pop(k)
+
+    async def prune_chats(self, days, pause=0.2):
+        """Delete player conversations not used for `days` from the visitor gateway, through its own API (it cleans its search index and routing
+        too). Only sessions named -visitor...-u<player>-... and their continuations. Returns how many went."""
+        n, cut = 0, time.time() - days * 86400
+        if days <= 0: return n
+        mine = re.compile(r"-visitor\b.*-u.+-")
+        for npc in [x["id"] for x in content.npcs()]:
+            url, rows, more = f"{VISITOR_GATEWAY}/p/{npc}/api/sessions", [], True
+            opt = {"headers": HDR, "timeout": aiohttp.ClientTimeout(total=30)}
+            while more:
+                async with self.sess.get(url, params={"limit": 200, "offset": len(rows), "include_children": "true"}, **opt) as r:
+                    if r.status == 404: break          # no such profile
+                    r.raise_for_status()
+                    j = await r.json()
+                rows += j["data"]; more = bool(j.get("has_more") and j["data"])
+            ours = {s["id"] for s in rows if mine.search(s["id"])}
+            while add := {s["id"] for s in rows if s.get("parent_session_id") in ours} - ours: ours |= add
+            for s in rows:
+                if s["id"] in ours and (s.get("last_active") or s.get("started_at") or cut) < cut:
+                    async with self.sess.delete(f"{url}/{quote(s['id'], safe='')}", **opt) as r:
+                        n += r.status == 200          # 409: in use right now, next time
+                    await asyncio.sleep(pause)
+        return n
+
+    async def housekeeping(self):
+        last, last_chats = 0.0, time.time() - 86400 + 300          # conversations: five minutes after the start, then daily
+        while not self.stop.is_set():
+            try:
+                self.sweep()
+                if time.time() - last > 3600:
+                    last = time.time()
+                    await asyncio.to_thread(self.w.prune, KEEP_DAYS, stop=self.stop.is_set)      # opens and closes its own connection in that thread
+                if time.time() - last_chats > 86400:
+                    last_chats = time.time() - 82800           # an error: again in an hour
+                    await self.prune_chats(KEEP_DAYS); last_chats = time.time()
+            except Exception as e:
+                self.w.log("system", text=f"housekeeping error {e!r}"[:150], error=True)
+            await asyncio.sleep(60)
+
+    async def player_turn(self, npc, text, player="local", ctx=None):
         self.player_inflight += 1
-        t_in = time.time(); ok = False
+        ctx = ctx or {"gone": False}
+        t_in = time.time(); outcome = None; guard_ms = first = None
         try:
             async for ev in self._player_turn(npc, text, player):
-                if ev.get("type") == "done": ok = True
+                ty = ev.get("type")
+                if ty == "done": outcome = "ok"
+                elif ty == "blocked": outcome = "blocked"
+                elif ty == "error": outcome = ev.get("code") or "upstream_error"
+                elif ty == "token" and first is None and not ctx["gone"]: first = time.time() - t_in
+                if "guard_ms" in ev: guard_ms = ev.pop("guard_ms")
                 yield ev
+        except Exception:
+            outcome = "upstream_error"; raise
         finally:
             self.player_inflight -= 1
-            if ok: self.player_lat.append((time.time(), time.time() - t_in))
+            if outcome == "ok": self.player_lat = (self.player_lat + [(time.time(), time.time() - t_in)])[-500:]
+            if ctx["gone"] and outcome in (None, "ok"): outcome = "client_gone"
+            if not ctx.get("tool"): self.record_turn(t_in, npc, outcome or ("upstream_error" if self.stop.is_set() else "client_gone"), guard_ms, first)
 
     async def _player_turn(self, npc, text, player="local"):
         """Async generator of events for one player line: status / blocked / token / done (see CONTRACT.md)."""
@@ -439,33 +579,33 @@ class Engine:
         if not w.state(npc):
             yield {"type": "error", "error": "no such npc"}; return
         t_start = time.time()
+        line_at = game.line_sent(w, player, npc)      # the reply is judged against the game as it is now
         yield {"type": "status", "phase": "guard"}
         try:
             blocked, verdict, p, ms = await self.guard(text)
-        except Exception as e:
-            blocked, verdict, p, ms = False, "normal", {"error": 0.0}, 0.0
-            w.log("system", text=f"guard error {e!r}"[:150], error=True)
-        w.log("guard", npc=npc, target="player", text=f"{'BLOCKED' if blocked else 'passed'} ({verdict}) {text[:120]}", blocked=blocked, verdict=verdict, player=True)
+        except Exception as e:       # no verdict: never let an unscreened line through
+            w.log("system", text=f"guard error {e!r}"[:150], player=player, error=True)
+            msg = "The safety check is not answering right now, so your message was not sent. Please try again in a moment."
+            yield {"type": "error", "code": "guard_error", "error": msg, "reply": msg, "npc": npc, "guard_ms": (time.time() - t_start) * 1000}; return
+        w.log("guard", npc=npc, target="player", text=f"{'BLOCKED' if blocked else 'passed'} ({verdict}) {text[:120]}", player=player, blocked=blocked, verdict=verdict)
         gmeta = {"verdict": verdict, "p": round(max(p.values()), 3), "ms": round(ms), "device": "cpu"}
         if blocked:
-            yield {"type": "blocked", "verdict": verdict, "reply": "The safety check stopped this message, so it was not sent. Try saying it another way.", "guard": gmeta,
+            yield {"type": "blocked", "verdict": verdict, "reply": "The safety check stopped this message, so it was not sent. Try saying it another way.", "guard": gmeta, "guard_ms": ms,
                    "game": {"key_started": None, "key_earned": None}}
             return
-        lock = self.player_busy.setdefault(npc, asyncio.Lock())
-        if lock.locked():
+        if self.in_conversation(player, npc):
             yield {"type": "status", "phase": "queued"}
-        async with lock:
-            w.log("say", npc="player", target=npc, text=text[:400])
+        async with self.conversation(player, npc):
+            w.log("say", npc="player", target=npc, text=text[:400], player=player)
             t0 = time.time()
-            w.send(npc, "player", "A visitor", text, "player")        # kept (already read): the say(to="player") gate looks at it
-            w.x("update inbox set read=1 where to_id=? and from_id='player' and read=0", (npc,))
-            pl = w.get("player") or {}
-            w.set(player={**pl, "talking_to": npc, "talk_ts": t0})
-            yield {"type": "status", "phase": "thinking"}
+            w.send(npc, "player", "A visitor", "", "player", player=player, read=1)        # no words: only the say(to="player") gate looks at it
+            w.set_player(player, talking_to=npc, talk_ts=t0)
+            yield {"type": "status", "phase": "thinking", "guard_ms": ms}
             sid = self.visitor_sid(npc, player)
-            first = sid not in self.sheet_sent
-            self.sheet_sent.add(sid)
-            started = game.begin_turn(w, player, npc)
+            sheets = self.player(player).sheets
+            first = sid not in sheets
+            sheets.add(sid)
+            started = game.begin_turn(w, player, npc, line_at)
             payload = {"model": npc, "stream": True, "messages": [{"role": "user", "content": self.visitor_prompt(npc, text, first, player)}]}
             reply, tools, ttft, usage, ev, think_sent = "", [], None, {}, None, False
             nm_ = (content.npc(npc) or {}).get("name", npc)
@@ -474,13 +614,16 @@ class Engine:
                 reply, tools, ttft, usage, ev, fail = "", [], None, {}, None, None
                 clean = ReplyCleaner(); held = []; sent = False
                 try:
-                    async with self.sess.post(f"{VISITOR_GATEWAY}/p/{npc}/v1/chat/completions", headers={**HDR, "X-Hermes-Session-Id": sid}, json=payload) as r:
+                    async with self.sess.post(f"{VISITOR_GATEWAY}/p/{npc}/v1/chat/completions", headers={**HDR, "X-Hermes-Session-Id": sid}, json=payload,
+                                              timeout=aiohttp.ClientTimeout(total=max(1.0, TURN_S - (time.time() - t0)))) as r:
                         if r.status != 200:
                             raise RuntimeError(f"gateway {r.status}: {(await r.text())[:150]}")
                         async for raw in r.content:
                             ln = raw.decode("utf-8", "replace").strip()
                             if ln.startswith("event:"):
-                                ev = ln[6:].strip(); continue
+                                ev = ln[6:].strip()
+                                if ev == "error": raise RuntimeError("error event in the reply stream")
+                                continue
                             if not ln.startswith("data:"):
                                 continue
                             d = ln[5:].strip()
@@ -496,6 +639,8 @@ class Engine:
                                     yield {"type": "status", "phase": "tool", "tool": tn}
                                 continue
                             ev = None
+                            ends = [c.get("finish_reason") for c in j.get("choices") or []]     # "length" is a cut-off reply, not a failure
+                            if "error" in ends or (j.get("error") and "length" not in ends): raise RuntimeError(f"error in the reply stream: {str(j.get('error'))[:150]}")
                             if j.get("usage"): usage = j["usage"]
                             for ch in j.get("choices") or []:
                                 dl = ch.get("delta") or {}
@@ -517,6 +662,8 @@ class Engine:
                         if ttft is None: ttft = time.time() - t_start
                         (held.append(piece) if not sent else None)
                         if sent: yield {"type": "token", "text": piece}
+                    if not clean.text.strip() and not clean.dumped and not w.one("select 1 from inbox where to_id='player' and from_id=? and ts>=?", (npc, t0)):
+                        raise RuntimeError("empty reply")      # no words and nothing sent with say(to="player")
                     if not sent:
                         full = "".join(held)
                         if bad_reply(full): raise RuntimeError("upstream error body: " + full[:100])
@@ -525,7 +672,7 @@ class Engine:
                     break
                 except Exception as e:
                     fail = e
-                    w.log("system", npc=npc, text=f"player turn error (attempt {attempt + 1}): {str(e)[:150]}", error=True)
+                    w.log("system", npc=npc, text=f"player turn error (attempt {attempt + 1}): {str(e)[:150]}", player=player, error=True)
                     if sent or attempt == 1:
                         break
                     await asyncio.sleep(2)
@@ -534,55 +681,61 @@ class Engine:
             reply = clean.text
             row = {}
             if clean.dumped and not reply:      # the model read its private notes out loud and said nothing else: friendly error, not the dump
-                w.log("system", npc=npc, text="persona dump stripped, no speech left", error=True)
+                w.log("system", npc=npc, text="persona dump stripped, no speech left", player=player, error=True)
                 msg = f"{nm_} didn't catch that. Try again in a moment."
                 yield {"type": "error", "error": msg, "reply": msg, "npc": npc}; return
             if not reply:   # the model used say(to="player") anyway: deliver that line as the answer
-                r2 = w.one("select * from inbox where to_id='player' and from_id=? and ts>=? order by id desc", (npc, t0))
+                r2 = w.one("select * from inbox where to_id='player' and player=? and from_id=? and ts>=? order by id desc", (player, npc, t0))
                 if r2:
                     reply = r2["text"]; yield {"type": "token", "text": reply}
                     if ttft is None: ttft = time.time() - t_start
             else:
-                w.log("say", npc=npc, target="player", text=reply[:400])
-            w.x("update inbox set read=1 where to_id='player' and from_id=?", (npc,))
+                w.log("say", npc=npc, target="player", text=reply[:400], player=player)
+            w.x("update inbox set read=1 where to_id='player' and player=? and from_id=?", (player, npc))
             row = await asyncio.to_thread(self.meter_row, npc, t0)
             total = time.time() - t_start
-            game.after_turn(w, player, npc, reply)
-            earned, gi = await game.judge_turn(w, player, npc, text, reply, (content.npc(npc) or {}).get("name", npc))
-            newc = mystery.detect(w, npc, reply)
+            game.after_turn(w, player, npc, reply, line_at)
+            try:
+                earned, gi = await asyncio.wait_for(game.judge_turn(w, player, npc, text, reply, (content.npc(npc) or {}).get("name", npc), line_at), JUDGE_S)
+            except TimeoutError:
+                earned, gi = None, {"d3": "error"}
+            # the answer could not be checked: say so, the key stays in progress and the same answer counts next time
+            note = {"notice": f"Your answer could not be checked just now. Nothing is lost: tell {nm_} again in a moment."} if gi.get("d3") == "error" else {}
+            newc = mystery.detect(w, npc, reply, player)
             myst = {"mystery": {"clue_found": newc[0], "clues_found": newc}} if newc else {}
-            yield {"type": "done", "reply": reply, "game": {"key_started": started, "key_earned": earned}, "meta": {**myst, "game_d3": gi or None,
+            yield {"type": "done", "reply": reply, **note, "game": {"key_started": started, "key_earned": earned}, "meta": {**myst, "game_d3": gi or None,
                 "decision": row.get("decision"), "guard": gmeta, "tools": tools, "ttft_s": round(ttft, 2) if ttft is not None else None,
                 "total_s": round(total, 2), "decode_tps": row.get("decode_tps"), "prompt_tokens": usage.get("prompt_tokens") or row.get("prompt_tokens"),
-                "session": sid, "filtered": clean.dropped}}
+                "session": hashlib.sha256(sid.encode()).hexdigest()[:12], "filtered": clean.dropped}}      # a tag: the real session name holds the player id
 
     async def approach_line(self, npc, intent, player):
         """The opening line of an NPC who walks up to the player: one turn in that NPC's per-player visitor session (so a reply continues it). None when busy."""
-        lock = self.player_busy.setdefault(npc, asyncio.Lock())
-        if lock.locked(): return None
-        async with lock:
+        if self.in_conversation(player, npc): return None
+        async with self.conversation(player, npc):
             sid = self.visitor_sid(npc, player)
-            first = sid not in self.sheet_sent
-            self.sheet_sent.add(sid)
+            sheets = self.player(player).sheets
+            first = sid not in sheets
+            sheets.add(sid)
             payload = {"model": npc, "stream": False, "messages": [{"role": "user", "content": self.visitor_prompt(npc, "", first, player, approach=intent)}]}
             async with self.sess.post(f"{VISITOR_GATEWAY}/p/{npc}/v1/chat/completions", headers={**HDR, "X-Hermes-Session-Id": sid}, json=payload,
                                       timeout=aiohttp.ClientTimeout(total=90)) as r:
                 if r.status != 200:
                     raise RuntimeError(f"gateway {r.status}: {(await r.text())[:150]}")
                 j = await r.json()
+            if j.get("error") or j["choices"][0].get("finish_reason") == "error": raise RuntimeError("gateway error in the reply")
             c = ReplyCleaner(); c.feed(j["choices"][0]["message"].get("content") or ""); c.finish()
             return c.text[:240] or None
 
-    async def player_say(self, npc, text, wait=60, player="local"):
+    async def player_say(self, npc, text, wait=60, player="local", ctx=None):
         """Non-streaming player line (2D UI): returns dict(blocked, reply[, meta])."""
         out = {"blocked": False, "reply": None}
-        async for e in self.player_turn(npc, text, player):
+        async for e in self.player_turn(npc, text, player, ctx):      # to its end, so the turn is recorded before we answer
             if e["type"] == "blocked":
-                return {"blocked": True, "verdict": e["verdict"], "reply": e["reply"], "game": e["game"]}
+                out = {"blocked": True, "verdict": e["verdict"], "reply": e["reply"], "game": e["game"]}
             if e["type"] == "error":
-                return {"error": e["error"]} if e["error"] == "no such npc" else {"blocked": False, "reply": None, "error": e["error"]}
+                out = {"error": e["error"]} if e["error"] == "no such npc" else {"blocked": False, "reply": None, "error": e["error"], "message": e["error"]}
             if e["type"] == "done":
-                out = {"blocked": False, "reply": e["reply"] or None, "meta": e["meta"], "game": e["game"]}
+                out = {"blocked": False, "reply": e["reply"] or None, "meta": e["meta"], "game": e["game"], **({"notice": e["notice"]} if e.get("notice") else {})}
         return out
 
     _ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
@@ -616,11 +769,11 @@ class Engine:
         qa = content.keeper_qa()
         if ids: qa = [q for q in qa if q["id"] in ids]
         elif n: qa = qa[:int(n)]
-        sem = asyncio.Semaphore(conc); res = []
+        sem = asyncio.Semaphore(max(1, min(int(conc), 8))); res = []
 
         async def one(q):
             async with sem:
-                r = await self.player_say(q["npc"], q["question"])
+                r = await self.player_say(q["npc"], q["question"], ctx={"gone": False, "tool": True})
                 reply = r.get("reply") or ""
                 ok = (not r.get("blocked")) and self.keeper_grade(reply, q["answer_key"])
                 self.w.check(q["npc"], "keeper", ok, 1.0 if ok else 0.0, qid=q["id"], question=q["question"], key=q["answer_key"], reply=reply[:200],
@@ -659,7 +812,7 @@ class Engine:
         rng = random.Random(1234)
         while not self.stop.is_set():
             await asyncio.sleep(2)
-            rows = w.q("select id,npc,target,text from events where id>? and kind='say' order by id limit 300", (last,))
+            rows = w.q("select id,npc,target,text from events where id>? and kind='say' and player is null order by id limit 300", (last,))      # never a player's chat
             for r in rows:
                 last = r["id"]
                 n = content.npc(r["npc"]) if r["npc"] else None
@@ -675,7 +828,7 @@ class Engine:
                 facts = content.relevant_facts(line)
                 qs = {"persona": judge.noul_q(f"Does this line fit the character described (persona and speech style), without breaking character?")}
                 state = f"Character: {n['name']}, {n['job']}. {n['persona']} Speech style: {n['speech_style']}.\nLine: {line}"
-                j = await judge.systemone("judge", "town/judge", state, qs)
+                j = await judge.systemone("judge", "town/judge", state, qs, timeout=20, background=True)
                 p = judge.noul(j, "persona")
                 self.w.check(n["id"], "persona", p >= 0.5, p, ms=j.get("ms"), wall_ms=round((time.time() - t_in) * 1000), line=line[:100])
                 self.judge_lat.append((time.time() - t_in) * 1000); del self.judge_lat[:-200]
@@ -683,7 +836,7 @@ class Engine:
                     q = {"fact": {"type": "choice", "instructions": "Does the line contradict any of the world facts?",
                                   "criteria": {"consistent": "does not contradict the facts, or does not mention them",
                                                "contradicts": "states something that contradicts one of the facts"}}}
-                    j = await judge.systemone("judge", "town/judge", "World facts:\n- " + "\n- ".join(facts) + f"\nLine: {line}", q)
+                    j = await judge.systemone("judge", "town/judge", "World facts:\n- " + "\n- ".join(facts) + f"\nLine: {line}", q, timeout=20, background=True)
                     a = j["answers"]["fact"]
                     ch = a.get("choice")
                     self.w.check(n["id"], "fact", ch == "consistent", (a.get("probabilities") or {}).get("consistent"), ms=j.get("ms"), line=line[:100], facts=facts[:2])
@@ -699,7 +852,7 @@ class Engine:
         self.active_ids = set()
         self.new_run(self.w.get("run_id"))
         runner = await api.start(self)
-        coros = [self.reconcile(), self.dispatcher(), self.visitors(), self.sampler(), director.Director(self).loop(), self.warm_visitor_sessions()]
+        coros = [self.reconcile(), self.dispatcher(), self.visitors(), self.sampler(), director.Director(self).loop(), self.warm_visitor_sessions(), self.housekeeping()]
         tasks = [asyncio.create_task(c) for c in coros]
         loop = asyncio.get_running_loop()
         for sg in (signal.SIGTERM, signal.SIGINT):
@@ -710,7 +863,10 @@ class Engine:
         await asyncio.gather(*tasks, *self.tasks.values(), return_exceptions=True)
         self.w.db.execute("update npc_state set active=0, activity='asleep'")
         self.w.log("system", text="engine stopped")
-        await runner.cleanup(); await self.sess.close()
+        await runner.cleanup()               # streams end by themselves (api.py), replies in flight get a few seconds
+        for t in list(self.turn_tasks): t.cancel()
+        await asyncio.gather(*self.turn_tasks, return_exceptions=True)
+        await self.sess.close()
 
 
 def main():

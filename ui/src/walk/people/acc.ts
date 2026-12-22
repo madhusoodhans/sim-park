@@ -79,7 +79,7 @@ export function addAccessories(root: THREE.Object3D, list: string[], hair: strin
         // padded shoulder strap: from the top of the pack, over the shoulder, down the chest
         const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.075, 0.13, -0.09), new THREE.Vector3(sx * 0.085, 0.2, -0.04), new THREE.Vector3(sx * 0.09, 0.2, 0.05),
           new THREE.Vector3(sx * 0.095, 0.1, 0.112), new THREE.Vector3(sx * 0.1, -0.06, 0.112), new THREE.Vector3(sx * 0.11, -0.16, 0.085)]);
-        const st = mesh(new THREE.TubeGeometry(curve, 24, 0.016, 6, false), trim); f.add(st);
+        const st = mesh(geo("bpShoulder" + sx, () => new THREE.TubeGeometry(curve, 24, 0.016, 6, false)), trim); f.add(st);   // cached like the rest: it was rebuilt per load and never freed
       }
       // sternum strap and top grab loop
       f.add(mesh(geo("bpSternum", () => new THREE.BoxGeometry(0.2, 0.016, 0.006)), trim, 0, 0.02, 0.118));

@@ -33,7 +33,7 @@ async function sendChat(npc: string, text: string) {
     else add.push({ id: ++mid, from: "npc", text: r?.reply ?? "No reply came back. They may be busy, try again in a moment." });
     chats.set(npc, [...(chats.get(npc) ?? []), ...add]);
   } catch (e) {
-    chats.set(npc, [...(chats.get(npc) ?? []), { id: ++mid, from: "guard", text: `Could not send (${(e as Error).message}).` }]);
+    chats.set(npc, [...(chats.get(npc) ?? []), { id: ++mid, from: "guard", text: /\s/.test((e as Error).message) ? (e as Error).message : `Could not send (${(e as Error).message}).` }]);
   }
   pending.delete(npc); bump();
 }
@@ -191,8 +191,9 @@ function Talk({ id, n, npcs }: { id: string; n: J | undefined; npcs: Map<string,
 
 /* ---------- card ---------- */
 export function PersonCard({ id, docked, onClose, bare }: { id: string; docked?: boolean; onClose?: () => void; bare?: boolean }) {
-  const { npcs, agents, overview, events } = useStore();
-  const [tab, setTab] = useState("mind");
+  const { role, npcs, agents, overview, events } = useStore();
+  const home = role === "owner" ? "mind" : "talk";   // a villager's agent session is for the host only
+  const [tab, setTab] = useState(home);
   const nmap = useMemo(() => new Map((npcs.data ?? []).map((x) => [x.id, x])), [npcs.data]);
   const n = nmap.get(id);
   const a = (agents.data?.agents ?? []).find((x: J) => x.agent === id);
@@ -206,7 +207,7 @@ export function PersonCard({ id, docked, onClose, bare }: { id: string; docked?:
     for (const e of events) if ((e.npc === id || e.target === id) && !String(e.text ?? "").startsWith("mystery clue found:")) have.set(e.id, e);
     return [...have.values()].filter((e) => !String(e.text ?? "").startsWith("mystery clue found:")).sort((x, y) => y.id - x.id).slice(0, 60);
   }, [prof, events, id]);
-  useEffect(() => setTab("mind"), [id]);
+  useEffect(() => setTab(home), [id, home]);
   if (!n) return <Empty>This person is not in town right now.</Empty>;
   const col = live?.decision ? DECISION_COLOR[live.decision] ?? "var(--series-1)" : "var(--series-1)";
   return (
@@ -226,10 +227,10 @@ export function PersonCard({ id, docked, onClose, bare }: { id: string; docked?:
         </header>
       )}
       <div className="person-tabs">
-        <SegmentedControl label="Person views" value={tab} onValueChange={setTab} fullWidth options={[{ value: "mind", label: "Their mind" }, { value: "talk", label: "Talk to them" }, { value: "stats", label: "Stats" }, { value: "events", label: "Events" }]} />
+        <SegmentedControl label="Person views" value={tab} onValueChange={setTab} fullWidth options={[...(role === "owner" ? [{ value: "mind", label: "Their mind" }] : []), { value: "talk", label: "Talk to them" }, { value: "stats", label: "Stats" }, { value: "events", label: "Events" }]} />
       </div>
       <div className="person-b">
-        {tab === "mind" && (
+        {tab === "mind" && role === "owner" && (
           <>
             {lines.length > 0 && <div className="lastsaid small"><b>Latest words</b>{lines.map((l) => <p key={l.id}>“{clip(l.text, 150)}”</p>)}</div>}
             <Mind id={id} npcs={nmap} name={n.name} />

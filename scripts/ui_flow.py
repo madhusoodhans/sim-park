@@ -32,7 +32,7 @@ with sync_playwright() as p:
     shot = lambda n: pg.screenshot(path=os.path.join(OUT, f"flow-{n}.png"), timeout=150000)
 
     # onboarding: a fresh browser has no cookie, so the form shows first (3 fields, inline validation, wrong key under the key field)
-    pg.goto("http://127.0.0.1:8690/?q=low")
+    pg.goto("http://127.0.0.1:8690/?q=low&hooks=1")
     pg.get_by_label("Your name").wait_for(timeout=60000)
     check(pg.get_by_label("Access key").is_visible() and pg.get_by_label("Email (optional)").is_visible(), "onboarding form shows name, email and key")
     check(pg.get_by_role("radio", name="Male", exact=True).is_visible() and pg.get_by_role("radio", name="Female", exact=True).is_visible(), "onboarding shows the Male and Female cards")
@@ -159,11 +159,12 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); time.sleep(2)
     check(game()["status"] == "playing", "Esc again resumes")
     # inspect view: stand at a board and a scattered clue, E flies the camera in (no dialog), the HUD hides, A flies back
-    for cid in ("board_library", "rocks_beach"):
+    for title in ("Library shelf list", "Painted rocks on the beach"):
         spots = pg.evaluate("window.__clueSpots ? window.__clueSpots() : []")
-        sp = next((q for q in spots if q["id"] == cid), None)
-        check(sp is not None, f"{cid} is registered in the world")
+        sp = next((q for q in spots if q["title"] == title), None)
+        check(sp is not None, f"{title} is registered in the world")
         if not sp: continue
+        cid = sp["id"]
         pg.evaluate(f"window.__teleport({sp['x']}, {sp['z']})"); time.sleep(4)
         pg.mouse.click(720, 600); pg.keyboard.press("KeyE")
         for _ in range(30):
@@ -186,7 +187,7 @@ with sync_playwright() as p:
         check(pg.locator(".g-hud").first.is_visible() and game()["status"] == "playing", "HUD is back and the game is still playing")
         check(cid in (game().get("clues_seen") or []), f"{cid} is in clues_seen (clue seen posted)")
     gs = game(); check(len(gs.get("clues_all") or []) >= 13, f"game view lists clues_all ({len(gs.get('clues_all') or [])})")
-    check("board_library" in (gs.get("clues_seen") or []), "clues_seen has the board that was read")
+    check(any(c["title"] == "Library shelf list" and c.get("text") for c in gs.get("clues_all") or []), "the board that was read now has its text")
     # Behind the scenes from the menu, then back
     pg.keyboard.press("Escape"); time.sleep(1)
     pg.get_by_role("button", name="Behind the scenes").click(); time.sleep(4)

@@ -68,7 +68,7 @@ def main():
 
         # 1. onboarding -> title
         with clip("onboarding"):
-            pg.goto(a.base + "/?q=low")
+            pg.goto(a.base + "/?q=low&hooks=1")
             pg.get_by_label("Your name").wait_for(timeout=60000); time.sleep(1.2)
             pg.get_by_label("Your name").press_sequentially(a.name, delay=140)
             pg.get_by_role("radio", name=a.gender, exact=True).click(); time.sleep(.6)

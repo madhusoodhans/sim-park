@@ -1,45 +1,27 @@
-import { useMemo } from "react";
-import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Badge } from "@/components/arc/badge/badge";
 import { fmt } from "../api";
 import type { J } from "../api";
 import { useStore } from "../store";
 import { Panel, PollState } from "../ui";
 
-const COLORS = ["var(--series-3)", "var(--series-1)", "var(--series-4)", "var(--series-2)"];
 const axis = { fill: "var(--text-secondary)", fontSize: 12 };
 const tip = { background: "var(--surface-raised)", border: "1px solid var(--border)", borderRadius: 12, color: "var(--foreground)" };
 
-function Chart({ title, sub, ylabel, series, rule, ruleLabel, chosen, log, lo, sweeps }: {
-  title: string; sub: string; ylabel: string; series: { key: string; sweep: number; name: string; dash?: boolean; field: string }[];
-  rule?: number; ruleLabel?: string; chosen: number; log?: boolean; lo?: number; sweeps: J[];
-}) {
-  const data = useMemo(() => {
-    const ns = [...new Set(sweeps.flatMap((s) => s.levels.map((l: J) => l.n_active)))].sort((a: number, b: number) => a - b);
-    return ns.map((n) => {
-      const row: J = { n };
-      for (const s of series) {
-        const lv = sweeps[s.sweep]?.levels.find((l: J) => l.n_active === n);
-        row[s.key] = lv && lv[s.field] != null ? lv[s.field] : null;
-      }
-      return row;
-    });
-  }, [sweeps, series]);
+/** share of game-shaped requests that met both targets, by load (results/bench) */
+function TargetsChart({ t }: { t: J }) {
+  const data = t.rows.map((r: number[]) => ({ n: r[0], met: r[1] }));
   return (
-    <Panel title={title} sub={sub}>
-      <div className="chart-h tall">
+    <Panel title="Where the targets stop holding" sub="Share of game-shaped requests with TTFT ≤ 3 s and TPOT ≤ 20 ms, by number of simultaneous requests">
+      <div className="chart-h">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 12, right: 24, left: 4, bottom: 22 }}>
             <CartesianGrid stroke="var(--border-subtle)" vertical={false} />
-            <XAxis dataKey="n" type="number" domain={[0, 64]} ticks={[1, 8, 16, 24, 32, 48, 64]} tick={axis} label={{ value: "Active NPCs", position: "insideBottom", offset: -12, fill: "var(--text-secondary)", fontSize: 12 }} />
-            <YAxis tick={axis} width={60} scale={log ? "log" : "auto"} domain={log ? [lo ?? 10, "auto"] : [0, "auto"]} allowDataOverflow label={{ value: ylabel, angle: -90, position: "insideLeft", fill: "var(--text-secondary)", fontSize: 12, dx: -2 }} />
-            <Tooltip contentStyle={tip} labelFormatter={(v) => `${v} active NPCs`} formatter={(v: number) => fmt(v, 1)} />
-            <Legend verticalAlign="top" height={28} wrapperStyle={{ fontSize: 12, color: "var(--text-secondary)" }} />
-            {rule != null && <ReferenceLine y={rule} stroke="var(--danger)" strokeDasharray="6 4" label={{ value: ruleLabel, position: "insideTopRight", fill: "var(--danger)", fontSize: 12 }} />}
-            <ReferenceLine x={chosen} stroke="var(--foreground)" strokeDasharray="2 3" label={{ value: `Chosen N = ${chosen}`, position: "insideTopLeft", fill: "var(--foreground)", fontSize: 12 }} />
-            {series.map((s) => (
-              <Line key={s.key} name={s.name} dataKey={s.key} type="linear" stroke={COLORS[s.sweep % 4]} strokeWidth={2} strokeDasharray={s.dash ? "5 4" : undefined} dot={{ r: 3.5, fill: COLORS[s.sweep % 4], strokeWidth: 0 }} connectNulls isAnimationActive={false} />
-            ))}
+            <XAxis dataKey="n" type="number" scale="log" domain={["dataMin", "dataMax"]} ticks={data.map((d: J) => d.n)} tick={axis} label={{ value: "Simultaneous requests (log)", position: "insideBottom", offset: -12, ...axis }} />
+            <YAxis tick={axis} width={56} domain={[0, 100]} unit="%" />
+            <Tooltip contentStyle={tip} labelFormatter={(v) => `${v} simultaneous requests`} formatter={(v: number) => [`${v}%`, "Met both targets"]} />
+            <ReferenceLine x={16} stroke="var(--foreground)" strokeDasharray="2 3" label={{ value: "16: highest tested level that holds", position: "insideBottomRight", ...axis }} />
+            <Line dataKey="met" type="linear" stroke="var(--series-1)" strokeWidth={2} dot={{ r: 3.5, fill: "var(--series-1)", strokeWidth: 0 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -49,56 +31,67 @@ function Chart({ title, sub, ylabel, series, rule, ruleLabel, chosen, log, lo, s
 
 export function Capacity() {
   const { capacity } = useStore();
-  const c = capacity.data;
+  const c = capacity.data, b = c?.benchmark;
   const sweeps: J[] = c?.sweeps ?? [];
-  const chosen = c?.chosen_n ?? 32;
-  const rules = c?.rules ?? { decode_med_min: 50, ttft_p95_max: 3 };
-
-  const decodeSeries = sweeps.flatMap((s, i) => [
-    { key: `m${i}`, sweep: i, name: `${s.label}, median`, field: "all_decode_med" },
-    { key: `p${i}`, sweep: i, name: `${s.label}, slowest 5% of NPCs`, field: "all_decode_p05_npc", dash: true },
-  ]);
-  const ttftSeries = sweeps.map((s, i) => ({ key: `t${i}`, sweep: i, name: s.label, field: "ttft_p95" }));
-  const d3Series = sweeps.map((s, i) => ({ key: `j${i}`, sweep: i, name: s.label, field: "judge_ms_p50" }));
+  const game = b?.tables?.find((t: J) => t.id === "game");
 
   return (
     <div className="page">
-      <PollState p={capacity} what="the capacity sweeps" lines={6} />
-      {c && (
+      <PollState p={capacity} what="the capacity results" lines={6} />
+      {c && !b && <div className="note">No benchmark file in results/bench.</div>}
+      {b && (
         <>
-          <p className="lede">Each sweep ramps the number of awake NPCs and records what every NPC experiences. The speed rules are a median decode of at least {rules.decode_med_min} tok/s and a p95 first-token time of at most {rules.ttft_p95_max} s; the Result column is each sweep's own verdict. N = {chosen} is the operating point.</p>
-          <p className="small muted">These sweeps were recorded on the original Sim Park setup with the earlier meter definition: decode = output tokens / (E2E − time to first byte), and TTFT to the first byte. Sweeps run from v0.9.2 on use TPOT = (E2E − TTFT) / (output tokens − 1) with TTFT to the first generated token, as on the Machine tab. The two are close for long replies but not identical, so compare sweeps only with sweeps.</p>
-          <div className="two">
-            <Chart title="Decode speed per request" sub="Output tokens per second as each NPC sees it, log scale. Higher is better" ylabel="Decode (tok/s, log)" log lo={30} series={decodeSeries} rule={rules.decode_med_min} ruleLabel={`${rules.decode_med_min} tok/s minimum`} chosen={chosen} sweeps={sweeps} />
-            <Chart title="Time to first token, p95" sub="Lower is better. Slow D3 decisions on the CPU delay every turn" ylabel="TTFT p95 (s)" series={ttftSeries} rule={rules.ttft_p95_max} ruleLabel={`${rules.ttft_p95_max} s maximum`} chosen={chosen} sweeps={sweeps} />
+          <p className="lede">What the model server could do in a benchmark on {b.date}. This is not live data: the current load is in the Machine tab.</p>
+          <div className="kpi-grid">
+            {b.summary.map((s: J) => (
+              <div className="panel" key={s.label}><div className="panel-b"><div className="stat" style={{ display: "flex", flexDirection: "column", gap: 6 }}><span className="muted small">{s.label}</span><b className="num" style={{ whiteSpace: "normal" }}>{s.value}<small> {s.unit}</small></b><span className="muted small">{s.note}</span></div></div></div>
+            ))}
           </div>
-          <Chart title="Why: D3 judge latency" sub="Median judge call time on a log scale. On the GPU it stays near 20 ms at any N; on the CPU it climbs to seconds" ylabel="Judge p50 (ms, log)" series={d3Series} chosen={chosen} log sweeps={sweeps} />
-          {sweeps.map((s) => (
-            <Panel key={s.id} title={s.label} sub={`Sweep ${s.id}`} pad={false}>
+          <p className="small">{b.not_capacity}</p>
+          {game && <TargetsChart t={game} />}
+          {b.tables.map((t: J) => (
+            <Panel key={t.id} title={t.title} sub={t.sub} pad={false}>
               <div className="tbl-wrap"><table className="tbl">
-                <thead><tr><th className="r">Active NPCs</th><th className="r">Requests/min</th><th className="r">Decode median</th><th className="r">Decode p05</th><th className="r">TTFT p50</th><th className="r">TTFT p95</th><th className="r">Cache hit</th><th className="r">GPU busy</th><th className="r">Power</th><th className="r">Judge p50</th><th className="r">Guard p50</th><th>Result</th></tr></thead>
+                <thead><tr>{t.columns.map((h: string) => <th className="r" key={h}>{h}</th>)}</tr></thead>
+                <tbody>{t.rows.map((r: number[]) => <tr key={r.join()}>{r.map((v, i) => <td className="r num" key={t.columns[i]}>{fmt(v, Number.isInteger(v) ? 0 : 1)}</td>)}</tr>)}</tbody>
+              </table></div>
+            </Panel>
+          ))}
+          <Panel title="Conditions" sub={`Measured ${b.date}`}>
+            <table className="tbl small"><tbody>
+              {[["Hardware", b.hardware], ["Model", b.model], ["Server", b.server], ["Method", b.method], ["Targets", `TTFT ≤ ${b.targets.ttft_s} s and TPOT ≤ ${b.targets.tpot_s * 1000} ms (50 tok/s per request)`]].map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}
+              <tr><td>Limits</td><td><ul>{b.limits.map((l: string) => <li key={l}>{l}</li>)}</ul></td></tr>
+            </tbody></table>
+          </Panel>
+        </>
+      )}
+      {sweeps.length > 0 && (
+        <details>
+          <summary className="small muted">Earlier full-game sweeps (superseded, kept for the record)</summary>
+          <p className="small muted">{c.sweeps_note}</p>
+          {sweeps.map((s) => (
+            <Panel key={s.id} title={s.label} sub={`Sweep ${s.id}`} pad={false} right={s.superseded ? <Badge size="sm" tone="neutral">Superseded</Badge> : undefined}>
+              <div className="tbl-wrap"><table className="tbl">
+                <thead><tr><th className="r">Villagers awake</th><th className="r">Requests/min</th><th className="r">Speed, median</th><th className="r">Speed, slowest 5% of villagers</th><th className="r">TTFT p50</th><th className="r">TTFT p95</th><th className="r">Cache hit</th><th className="r">GPU use</th><th className="r">Power</th></tr></thead>
                 <tbody>
                   {s.levels.map((l: J) => (
-                    <tr key={l.n_active} className={l.n_active === chosen ? "hl" : ""}>
+                    <tr key={l.n_active}>
                       <td className="r num">{l.n_active}{l.baseline ? " (baseline)" : ""}</td>
                       <td className="r num">{fmt(l.req_per_min, 0)}</td>
-                      <td className="r num">{fmt(l.all_decode_med, 0)} tok/s</td>
-                      <td className="r num">{fmt(l.all_decode_p05_npc, 0)} tok/s</td>
+                      <td className="r num">{fmt(l.all_decode_med, 1)} tok/s</td>
+                      <td className="r num">{fmt(l.all_decode_p05_npc, 1)} tok/s</td>
                       <td className="r num">{fmt(l.ttft_p50, 2)} s</td>
                       <td className="r num">{fmt(l.ttft_p95, 2)} s</td>
                       <td className="r num">{fmt(l.cached_pct, 0)}%</td>
                       <td className="r num">{fmt(l.gpu_busy_mean, 0)}%</td>
                       <td className="r num">{fmt(l.power_w_mean, 0)} W</td>
-                      <td className="r num">{fmt(l.judge_ms_p50, 0)} ms</td>
-                      <td className="r num">{fmt(l.guard_ms_p50, 0)} ms</td>
-                      <td><Badge size="sm" tone={l.passed ? "success" : "danger"}>{l.passed ? "Pass" : "Fail"}</Badge></td>
                     </tr>
                   ))}
                 </tbody>
               </table></div>
             </Panel>
           ))}
-        </>
+        </details>
       )}
     </div>
   );

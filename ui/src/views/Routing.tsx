@@ -7,6 +7,7 @@ import { useStore } from "../store";
 import { DECISION_COLOR, DECISION_LABEL, Empty, Panel, PollState } from "../ui";
 
 const ORDER = ["director", "think", "scheme", "weigh", "menace", "fear", "bargain", "emergency", "trade", "plan", "chatter", "story"];
+const RESULT: Record<string, string> = { ok: "Complete", upstream_error: "Failed", stream_error: "Broken off", timeout: "Timed out", client_gone: "Caller left" };
 const modelName = (m: string) => (m === "qwen4-35b-a3b" ? "Qwen4-35B-A3B" : m);
 
 function Sankey({ flows, thinking }: { flows: J[]; thinking: Record<string, boolean> }) {
@@ -89,7 +90,7 @@ export function Routing() {
   const rc = routerConfig.data;
   const npc = rc?.recipes?.find((r: J) => r.name === "town-npc") ?? rc?.recipes?.[0];
   const thinking = useMemo(() => Object.fromEntries((npc?.decisions ?? []).map((d: J) => [d.name, !!d.thinking])), [npc]);
-  const log = useMemo(() => [...reqs].reverse().slice(0, 40), [reqs]);
+  const log = useMemo<J[]>(() => (reqs.length ? [...reqs].reverse().slice(0, 40) : routing.data?.recent ?? []), [reqs, routing.data])   // players have no request stream;
   const rates = overview?.router?.decisions_per_s ?? {};
 
   return (
@@ -97,8 +98,9 @@ export function Routing() {
       <Panel title="From NPC turn to model" sub="The town never names a model. The router reads the turn and picks the route (last 5 minutes)">
         <PollState p={routing} what="routing flows" lines={6} />
         {routing.data && <Sankey flows={routing.data.flows ?? []} thinking={thinking} />}
+        {overview?.router?.error && <p className="small err-t">Router rates are missing: {overview.router.error}</p>}
         <div className="rates small muted">
-          {ORDER.map((d) => <span key={d}><i style={{ background: DECISION_COLOR[d] }} />{DECISION_LABEL[d]} {fmt(rates[`router.dec.${d}_per_s`] ?? 0, 2)}/s</span>)}
+          {ORDER.map((d) => <span key={d}><i style={{ background: DECISION_COLOR[d] }} />{DECISION_LABEL[d]} {fmt(overview?.router?.decisions_per_s ? rates[`router.dec.${d}_per_s`] ?? 0 : null, 2)}/s</span>)}
         </div>
       </Panel>
 
@@ -106,19 +108,20 @@ export function Routing() {
         <Panel title="Live router choices" sub="Newest first, straight from the request stream" pad={false}>
           {log.length === 0 ? <Empty>Waiting for requests.</Empty> : (
             <div className="tbl-wrap"><table className="tbl">
-              <thead><tr><th>Age</th><th>Agent</th><th>Decision</th><th>Model</th><th>Thinking</th><th className="r">Prompt</th><th className="r">Cached</th><th className="r">First token</th><th className="r">Decode</th></tr></thead>
+              <thead><tr><th>Age</th><th>Agent</th><th>Decision</th><th>Model</th><th>Thinking</th><th className="r">Prompt</th><th className="r">Cached</th><th className="r">First token</th><th className="r">Speed (1/TPOT)</th><th>Result</th></tr></thead>
               <tbody>
                 {log.map((r) => (
-                  <tr key={r.id} className={r.status !== 200 ? "bad" : ""}>
+                  <tr key={r.id} className={(r.outcome ?? "ok") !== "ok" && r.outcome !== "client_gone" ? "bad" : ""}>
                     <td className="num">{Math.max(0, Math.round(now / 1000 - r.ts))} s</td>
                     <td>{r.agent}</td>
-                    <td><span className="chip" style={{ ["--c" as string]: DECISION_COLOR[r.decision] ?? "var(--text-muted)" }}>{DECISION_LABEL[r.decision] ?? r.decision}</span></td>
-                    <td>{modelName(r.model)}</td>
+                    <td><span className="chip" style={{ ["--c" as string]: DECISION_COLOR[r.decision] ?? "var(--text-muted)" }}>{DECISION_LABEL[r.decision] ?? r.decision ?? "none"}</span></td>
+                    <td>{r.model ? modelName(r.model) : "-"}</td>
                     <td>{(r.reasoning_tokens ?? 0) > 0 || thinking[r.decision] ? <Badge size="sm" tone="info">on, {r.reasoning_tokens ?? 0} tok</Badge> : <span className="muted">off</span>}</td>
                     <td className="r num">{fmt(r.prompt_tokens)}</td>
                     <td className="r num">{r.prompt_tokens ? `${fmt((r.cached_tokens / r.prompt_tokens) * 100, 0)}%` : "-"}</td>
                     <td className="r num">{r.ttft_s != null ? `${fmt(r.ttft_s, 2)} s` : "-"}</td>
                     <td className="r num">{r.decode_tps != null ? `${fmt(r.decode_tps, 0)} tok/s` : "-"}</td>
+                    <td className="small">{RESULT[r.outcome] ?? "-"}</td>
                   </tr>
                 ))}
               </tbody>

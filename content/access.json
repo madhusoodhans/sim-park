@@ -1,1 +1,1 @@
-{"keys": [], "ttl_hours": 48, "note": "Extra valid access keys (the owner key in ui/.access-key always works). ttl_hours is unused for now."}
+{"keys": [], "ttl_hours": 48, "note": "ttl_hours: how long a guest stays signed in. Do not put keys here: this file is in git. Use scripts/guest_keys.py, which writes data/guest-keys.json."}

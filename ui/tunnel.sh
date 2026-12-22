@@ -3,7 +3,8 @@
 # Quick tunnels get a new random trycloudflare.com URL on every start.
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PID="$ROOT/data/tunnel.pid"; LOG="$ROOT/logs/tunnel.log"
-if [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; then kill "$(cat "$PID")"; sleep 1; fi
+P=$(cat "$PID" 2>/dev/null)   # the number may have been reused since: only stop it if it is our cloudflared
+if [ -n "$P" ] && tr '\0' ' ' 2>/dev/null < "/proc/$P/cmdline" | grep -qF "$ROOT/bin/cloudflared"; then kill "$P"; sleep 1; fi
 : > "$LOG"
 nohup "$ROOT/bin/cloudflared-dl/cloudflared" tunnel --no-autoupdate --url http://127.0.0.1:8690 >> "$LOG" 2>&1 &
 echo $! > "$PID"

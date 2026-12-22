@@ -33,23 +33,23 @@ async def main():
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 16
     rounds = int(sys.argv[2]) if len(sys.argv) > 2 else 2
     async with ClientSession(timeout=ClientTimeout(total=600)) as s:
-        v0 = {p: await vm(s, p) for p in (8680, 8681)}
+        v0 = {p: await vm(s, p) for p in (8680,)}
         t0 = time.time(); done = asyncio.Event()
 
         async def work():
             for r in range(rounds): await asyncio.gather(*(one(s, i, r) for i in range(n)))
             done.set()
         w = asyncio.create_task(work())
-        print("t(s)  gen_tps(q4/4b)   running q4/4b  KV%(q4/4b)  prefix%(q4)  accept%  GPU%  W   CPU%")
+        print("t(s)  gen_tps  running  KV%  prefix%  accept%  GPU%  W   CPU%")
         while not done.is_set():
             await asyncio.sleep(2)
-            o = await (await s.get(f"{TEL}/api/overview")).json(); q, b = o["servers"]["qwen4"], o["servers"]["qwen4b"]
+            o = await (await s.get(f"{TEL}/api/overview")).json(); q = o["servers"]["qwen4"]
             f = lambda x: "-" if x is None else f"{x:.0f}"
-            print(f"{time.time() - t0:4.0f}  {f(q['gen_tps']):>6}/{f(b['gen_tps']):<6}  {f(q['running'])}/{f(b['running'])}  "
-                  f"{q['kv_usage_pct']:.2f}/{b['kv_usage_pct']:.2f}  {f(q['prefix_hit_pct'])}  {f(q.get('accept_rate_pct'))}  "
+            print(f"{time.time() - t0:4.0f}  {f(q['gen_tps']):>7}  {f(q['running']):>7}  "
+                  f"{q['kv_usage_pct']:.2f}  {f(q['prefix_hit_pct'])}  {f(q.get('accept_rate_pct'))}  "
                   f"{o['gpu'].get('busy_pct', 0):.0f}  {o['gpu'].get('power_w', 0):.0f}  {o['cpu']['pct']}")
         el = time.time() - t0
-        v1 = {p: await vm(s, p) for p in (8680, 8681)}
+        v1 = {p: await vm(s, p) for p in (8680,)}
         print(f"\nwall {el:.1f}s. vLLM deltas (all traffic):")
         for p in v0:
             d = {k: v1[p][k] - v0[p][k] for k in v0[p]}

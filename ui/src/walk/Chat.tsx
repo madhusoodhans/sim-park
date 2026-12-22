@@ -23,11 +23,18 @@ export function seedThread(id: string, text: string) {
 const TOOL_WORDS: Record<string, string> = { shop_info: "looking up prices", look_around: "looking around", read_ledger: "checking the ledger", read_book: "reading a book", trade: "working out a trade", move_to: "deciding where to go" };
 
 const friendly = (nm: string) => `${nm} didn't catch that. Try again in a moment.`;
+const MAX_LINE = 300;   // characters, the engine's limit (CONTRACT.md)
+/** The line was not taken (too long, too fast, one already in flight): show the server's sentence and give the text back. */
+class NotSent extends Error {}
 /** a reply that is really a server error or raw JSON must never reach the player as text */
 const looksRaw = (t: unknown) => typeof t !== "string" || /^\s*[{\[]/.test(t) || /"(error|detail|status)"\s*:/.test(t);
 
 async function askStream(npc: string, text: string, on: { status: (s: string) => void; token: (t: string) => void; done: (m: ChatMsg) => void }, nm: string, signal: AbortSignal) {
   const r = await fetch(`${W}/api/player/say`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ npc, text, stream: true }), signal });
+  if (r.status === 400 || r.status === 413 || r.status === 429) {
+    const e: J = await r.json().catch(() => null);
+    if (typeof e?.message === "string") throw new NotSent(e.message);
+  }
   if (!r.ok) { on.done({ id: ++mid, from: "system", text: friendly(nm) }); return; }
   const ct = r.headers.get("content-type") ?? "";
   if (ct.includes("ndjson") && r.body) {
@@ -48,7 +55,7 @@ async function askStream(npc: string, text: string, on: { status: (s: string) =>
           finished = true; on.done({ id: ++mid, from: "guard", text: j.reply ?? "Blocked.", verdict: j.verdict });
         } else if (j.type === "token") { acc += j.text ?? ""; on.token(acc); }
         else if (j.type === "error") { finished = true; on.done({ id: ++mid, from: "system", text: looksRaw(j.reply) ? friendly(nm) : j.reply }); }
-        else if (j.type === "done") { finished = true; const t = j.reply ?? acc; on.done(looksRaw(t) ? { id: ++mid, from: "system", text: friendly(nm) } : { id: ++mid, from: "npc", text: t, meta: j.meta }); }
+        else if (j.type === "done") { finished = true; const t = j.reply ?? acc; on.done(looksRaw(t) ? { id: ++mid, from: "system", text: friendly(nm) } : { id: ++mid, from: "npc", text: t, meta: j.meta }); if (typeof j.notice === "string") on.done({ id: ++mid, from: "system", text: j.notice }); }
       }
     }
     if (!finished) on.done(acc ? { id: ++mid, from: "npc", text: acc } : { id: ++mid, from: "system", text: friendly(nm) });
@@ -89,6 +96,7 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
   const [elapsed, setElapsed] = useState(0);
   const busy = status != null;
   const end = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const ctl = useRef<AbortController | null>(null);
   const msgs = threads.get(id) ?? [];
   const logRef = useRef<HTMLDivElement>(null);
@@ -120,10 +128,11 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
   }, []);
 
   const send = async (t: string) => {
-    t = t.trim();
+    t = t.trim().slice(0, MAX_LINE);
     if (!t || busy) return;
     CH.said.set(id, (CH.said.get(id) ?? 0) + 1);
     setText(""); onSay(t);
+    inputRef.current?.focus();   // a click on Send or a suggestion must not leave focus on a button that is about to go (typing would walk)
     threads.set(id, [...(threads.get(id) ?? []), { id: ++mid, from: "you", text: t }]);
     setStatus(`${nm} is thinking…`); setLive(null); setElapsed(0); force((x) => x + 1);
     ctl.current = new AbortController();
@@ -134,7 +143,10 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
         done: (m) => { threads.set(id, [...(threads.get(id) ?? []), m]); if (m.from === "npc") { onStream(id, m.text); applyMeta(m.meta, id); } },
       }, nm, ctl.current.signal);
     } catch (e) {
-      if ((e as Error).name !== "AbortError") threads.set(id, [...(threads.get(id) ?? []), { id: ++mid, from: "system", text: friendly(nm) }]);
+      if (e instanceof NotSent) {
+        threads.set(id, [...(threads.get(id) ?? []).filter((m, i, a) => !(i === a.length - 1 && m.from === "you")), { id: ++mid, from: "system", text: e.message }]);
+        CH.said.set(id, Math.max(0, (CH.said.get(id) ?? 1) - 1)); setText(t);
+      } else if ((e as Error).name !== "AbortError") threads.set(id, [...(threads.get(id) ?? []), { id: ++mid, from: "system", text: friendly(nm) }]);
     }
     setStatus(null); setLive(null); force((x) => x + 1);
     emit(EV.refresh);   // a finished reply can earn or start a key: the shell re-reads the game state
@@ -168,7 +180,7 @@ export function WalkChat({ npc, onClose, onStream, onSay, thought, suggestions, 
       {!chips.length && askChips && askChips.length > 0 && !busy && <div className="g-chips"><span>Ask:</span>{askChips.map((s) => <button className="g-chip" key={s} onClick={() => void send(s)}>{s}</button>)}</div>}
       {msgs.length === 0 && !chips.length && !askChips?.length && <div className="g-chips">{suggestions.map((s) => <button className="g-chip" key={s} onClick={() => void send(s)}>{s}</button>)}</div>}
       <form className="g-chat-in" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Say something to ${nm}`} aria-label={`Message ${nm}`} disabled={busy} maxLength={300} autoFocus />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Say something to ${nm}`} aria-label={`Message ${nm}`} ref={inputRef} readOnly={busy} maxLength={MAX_LINE} autoFocus />
         <button type="submit" className="g-btn primary sm" disabled={busy || !text.trim()} aria-label="Send"><Send size={15} strokeWidth={2.5} aria-hidden="true" />Send</button>
       </form>
       <p className="g-chat-hint"><kbd className="g-kbd">Enter</kbd> to send · <kbd className="g-kbd">Esc</kbd> to close</p>

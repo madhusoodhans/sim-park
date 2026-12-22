@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { BASE } from "./cast";
+import { hook } from "../hooks";
 
 /* Asset manager for the people: avatar GLBs (parsed once, shared geometry and textures, LRU-disposed) and the shared animation clips (loaded once per skeleton). */
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -103,9 +104,9 @@ export function admit(me: Inst): boolean {
   return false;
 }
 export const stats = { requested: 0 };
-(window as unknown as { __people: unknown }).__people = () => {
+hook("__people", () => {
   let bytes = clipBytes, cached = 0, drawn = 0;
   for (const e of cache.values()) if (e.done) { bytes += e.done.bytes; cached++; }
   for (const i of live) if (i.shown) drawn++;
   return { loaded: live.size, drawn, bytes, cached, clips: clipDone.size };
-};
+});

@@ -1,94 +1,159 @@
 # Serving metrics: definitions
 
-This page defines every LLM serving number on the "Behind the scenes" screens (the header, the Machine tab, the Scale charts and the per-NPC cards). The definitions follow the two common open benchmarks:
+This page defines every LLM serving number on the "Behind the scenes" screens. The definitions follow vLLM's benchmark client, `vllm bench serve` ([serve.py](https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/serve.py), [request timing](https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/lib/endpoint_request_func.py)).
 
-- vLLM `vllm bench serve` (`vllm/benchmarks/serve.py`, `calculate_metrics`): https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/serve.py
-- NVIDIA GenAI-Perf metrics table: https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/perf_analyzer/genai-perf/README.html
+Three kinds of number are kept apart, on screen and here:
 
-Both are offline load generators that measure one benchmark run. This dashboard watches a live game instead, so it uses a **rolling 60 s window** where a benchmark would use the full run. The window replaces the benchmark duration in every throughput formula.
-
-## Where the numbers come from
-
-| Source | What it sees | Used for |
+| Kind | Question it answers | Where |
 |---|---|---|
-| Metering proxy (`meter/proxy.py`, :8693) | Every LLM request this game's NPCs and director make, on the way from the agents to the vLLM-SR router | All "this game" metrics |
-| vLLM Prometheus `/metrics` (Qwen4 server) | Every client of the vLLM server, including other apps that share the GPU | Metrics labelled "server" or "GPU server" |
-| `rocm-smi` | The whole GPU | GPU use, power, VRAM |
+| **Live load** | What did the game ask for in the last 60 s, and how fast was each request served? | Header, Machine tab |
+| **Player wait** | How long did a player wait for the first word? | Header, Machine tab |
+| **Benchmark capacity** | What can this GPU and server do? | Capacity tab |
 
-The Qwen4 vLLM server can be shared with other deployments (for example the live Sim Park town). That makes the server-wide numbers larger than this game's own numbers. Every value on screen states its scope.
+Live throughput falls to zero when nobody talks. It never shows what the GPU can do.
 
-## Per-request measurements (metering proxy)
+## Sources
 
-Every chat request is streamed with `stream_options.include_usage`, and the token counts come from the server's `usage` block. Timestamps are taken at the proxy.
+| Source | What it sees |
+|---|---|
+| Metering proxy (`meter/proxy.py`, :8693) | Every LLM request that goes through the proxy: villagers, director, overheard scenes and player chats. Hermes context-compression calls go straight to vLLM and are missing here |
+| Engine (`town.db`, table `player_turns`) | Every line a player sends |
+| This game's vLLM-SR router (`:16190/metrics`) | Routing time and chosen routes |
+| vLLM (`:8680/metrics`) | The **whole shared server**: this game and every other client of the GPU |
+| `rocm-smi` | The whole GPU |
+
+## One request, measured at the proxy
+
+Durations use a monotonic clock. `ts` is the wall-clock time at which the request was sent.
 
 | Field | Definition |
 |---|---|
-| E2E latency | Time from the request leaving the proxy to the last byte of the reply. vLLM calls this E2EL and GenAI-Perf calls it Request Latency. |
-| TTFT | Time from the request leaving the proxy to the first streamed chunk that carries a generated token, meaning non-empty `content`, `reasoning_content`/`reasoning` or `tool_calls`. Role-only and empty chunks do not count. TTFT includes the vLLM-SR router, the queue and prefill. The time to the first byte is also stored, as `ttfb_s`. |
-| TPOT | `(E2E − TTFT) / (output_tokens − 1)`, the vLLM `bench serve` definition. The first token is excluded. It is only defined for streamed requests with more than one output token. |
-| Output speed per request | `1 / TPOT`, in tok/s. |
-| Chunks, max inter-chunk gap | The number of streamed chunks that carry tokens, and the longest gap between two of them. Qwen4 runs MTP speculative decoding, so one chunk can carry several tokens. vLLM `bench serve` records ITL per chunk for the same reason. |
-| Output tokens, prompt tokens, cached tokens | `usage.completion_tokens`, `usage.prompt_tokens` and `usage.prompt_tokens_details.cached_tokens`. Output tokens include reasoning tokens. |
+| TTFT (`ttft_s`) | From just before the request is sent to the router, until the first streamed chunk with a generated token (`content`, `reasoning_content`, `reasoning` or `tool_calls`). Includes router, queue and prefill. Excludes the safety check and the agent |
+| Last token (`t_last_s`) | From the same start to the last chunk with a generated token. The usage chunk and the end of the stream do not count |
+| E2E latency | `t_last_s`. For replies that are not streamed: the whole reply (`total_s`) |
+| TPOT (`tpot_s`) | `(t_last_s − ttft_s) / (output tokens − 1)`. Needs a streamed reply, more than one output token and more than one chunk |
+| Speed per request (`decode_tps`) | `1 / TPOT` |
+| `total_s` | Until the proxy was finished with the request. Used for concurrency, not as a latency |
+| `chunks`, `itl_max_s` | Streamed chunks with tokens, and the longest gap between two. With speculative decoding one chunk holds several tokens, so a gap is **not** a time per token |
+| Token counts | The server's `usage` block. Output tokens include reasoning tokens |
 
-Requests that are not streamed have an E2E latency but no TTFT or TPOT.
+### Outcomes
 
-## Window metrics for this game (`/api/serving`, in the overview as `serving`)
+Every request leaves exactly one row.
 
-A request counts in the window in which it **finished**: `ts + E2E` falls in the last 60 s. W is the window length, or the time since the first recorded request if that is shorter.
-
-| Metric | Formula | Matches |
+| `outcome` | Meaning | Counted as |
 |---|---|---|
-| Request throughput | completed / W | vLLM `request_throughput`, GenAI-Perf Request Throughput |
-| Output token throughput | Σ output tokens / W | vLLM `output_throughput`, GenAI-Perf Output Token Throughput |
-| Input token throughput | Σ prompt tokens / W | the input part of vLLM `total_token_throughput` |
-| Total token throughput | Σ (prompt + output) / W | vLLM `total_token_throughput` |
-| Prefix cache hit | Σ cached / Σ prompt tokens | |
-| Prefill computed | Σ (prompt − cached) / W. This is the prefill work the game needed, not the GPU's prefill capacity. | |
-| TTFT, TPOT, E2E | mean, p50, p90, p95 and p99 over the requests in W, using linear-interpolation percentiles | vLLM `--percentile-metrics` |
-| Output speed per request | 1 / TPOT at p50. "p10" is 1 / TPOT p90, which is the slowest 10% of requests. | |
-| Output speed per user | Σ (output − 1) / Σ (E2E − TTFT) | GenAI-Perf Output Token Throughput Per User |
-| Mean concurrency in flight | Σ E2E / W | Little's law |
-| Mean concurrency generating | Σ (E2E − TTFT) / W | Little's law, generation phase only |
-| Goodput | the share (and rate) of requests with TTFT ≤ 3 s **and** TPOT ≤ 20 ms | vLLM `request_goodput` with `--goodput ttft:3000 tpot:20` |
-| Tokens per streamed chunk | Σ output tokens / Σ chunks with tokens | close to the MTP mean acceptance length |
+| `ok` | The reply was complete: a `finish_reason`, the usage chunk or `[DONE]` was seen. A caller that hangs up after that is still `ok` | complete |
+| `upstream_error` | No connection, or an HTTP error status | failed |
+| `stream_error` | The reply broke off, ended too early, or contained an error event (also after HTTP 200) | failed |
+| `timeout` | No complete reply in 900 s (`METER_TIMEOUT`), or HTTP 408 or 504 | failed |
+| `client_gone` | The caller hung up before the reply was complete. The proxy then closes the request to the model | its own count, not a failure |
 
-**Why total throughput can be lower than one NPC's speed.** Output token throughput averages over the whole window, idle time included. Output speed only counts the time a request is generating. The two are linked: output throughput ≈ mean concurrency generating × output speed per user, plus the first tokens. When fewer than one NPC is generating on average (for example 0.43), the throughput (about 109 tok/s) is well below the speed of a single request (about 250 tok/s). Both numbers are correct. The Machine tab shows this check live.
+`status` is the HTTP status the caller received (502 or 504 if the proxy had to answer itself, empty if the caller left first). Token counts of incomplete replies are not known, so they are not in the throughput.
 
-## Server-wide metrics (vLLM Prometheus, 60 s window)
+## Live load of this game (`/api/serving`, and `serving` in the overview)
 
-These are counter deltas over the same 60 s. They cover every client of the server.
+A request belongs to the window in which it **finished** (`ts + total_s`). W is 60 s, or the time since the first recorded request if that is shorter.
 
 | Metric | Formula |
 |---|---|
-| Server output | Δ `vllm:generation_tokens_total` / Δt |
-| Server prompt tokens | Δ `vllm:prompt_tokens_total` / Δt |
-| GPU and host prefix hit | Δ `prefix_cache_hits_total` / Δ `prefix_cache_queries_total`, and the same for the `external_` (KV offload) counters, all counted in tokens. The host tier is only asked for the tokens the GPU cache missed, so its hit rate is relative to those tokens. |
-| Prompt tokens cached | (Δ GPU hits + Δ host hits) / Δ prompt tokens. The two hit counts are disjoint: the vLLM scheduler sets external queries = prompt tokens − local hits, and vLLM's `prompt_tokens_cached_by_source` is documented to sum to both. |
-| Server prefill computed | (Δ prompt − Δ GPU hits − Δ host hits) / Δt |
-| TTFT, TPOT, E2E (server) | Δ sum / Δ count of `time_to_first_token_seconds`, `request_time_per_output_token_seconds` and `e2e_request_latency_seconds`. These are server-side and exclude the router and the network. |
-| Time per decode step | Δ sum / Δ count of `inter_token_latency_seconds`. vLLM records it once per engine step, and with MTP one step emits several tokens. So this is **not** a per-token latency. Divide it by the acceptance length to compare it with TPOT. |
-| MTP acceptance rate | 100 × Δ `spec_decode_num_accepted_tokens` / Δ `spec_decode_num_draft_tokens`, as in vLLM `bench serve` |
-| MTP mean acceptance length | 1 + Δ accepted / Δ `spec_decode_num_drafts`, as in vLLM `bench serve` |
+| Request rate | complete requests / W |
+| Output, input and total tokens per second | Σ tokens of complete requests / W. Input includes cached tokens |
+| Prefix cache hit | Σ cached / Σ prompt tokens |
+| New prompt tokens to compute | Σ (prompt − cached) / W. The work asked for, **not** a prefill speed |
+| TTFT, TPOT, E2E | mean, p50, p90, p95, p99 and n over the complete requests |
+| Speed per request | 1 / TPOT at p50. "p10" is 1 / TPOT p90: 90% of requests are at least this fast |
+| Speed, token-weighted | Σ (output − 1) / Σ (last token − first token) |
+| Mean concurrency in flight | Σ `total_s` of all requests / W (Little's law) |
+| Mean concurrency generating | Σ (last token − first token) / W |
+| Goodput | Streamed requests with TTFT ≤ 3 s **and** TPOT ≤ 20 ms / streamed requests that can be judged. Failures are misses. A `client_gone` request is a miss only if the first token was already late when the caller left; otherwise it is left out. A one-token reply is judged on TTFT alone |
+| Tokens per streamed chunk | Σ output tokens / Σ chunks with tokens |
 
-The "Last 5 minutes" sparklines on the Machine tab use 1 s samples with rates taken over about 1.5 s. They show short-term movement and are noisier than the 60 s numbers.
+**Percentiles** use linear interpolation between the closest ranks (numpy's default), over the requests of the window. A percentile is shown only with enough samples: p90 from 10, p95 from 20, p99 from 100. Otherwise it is empty. n is always given. A p95 from 20 samples is still rough.
+
+**Why the output rate can be far below one request's speed.** The rate averages over idle time; the speed does not. Output rate ≈ mean concurrency generating × token-weighted speed, plus first tokens and replies that are not streamed. The Machine tab shows this check.
+
+### Older rows
+
+The database is upgraded in place, and old rows stay as they were written.
+
+| Written by | What differs | How it is used |
+|---|---|---|
+| up to v0.9.1 (`t_last_s` empty) | "TTFT" is the time to the first byte, and the last token was not timed | In throughput; left out of every latency statistic (`legacy_untimed`) |
+| after v0.9.1, before v0.9.2 (`outcome` empty) | `tpot_s` and `decode_tps` run to the end of the stream (median 0.6% too high, 32% for replies of 20 tokens or fewer). Broken and cancelled requests are missing (1.6%) | TPOT and E2E are calculated again from `t_last_s`. `legacy_rows` counts them, because failures are missing |
+| later | as defined above | |
+
+Do not average the stored columns `tpot_s` and `decode_tps` over a period that includes the upgrade.
+
+## Player wait (`player_wait` in the overview)
+
+From the moment a player's line arrives at the engine to the first visible word of the reply. It includes the safety check, waiting for a busy villager, the agent, the router and the model. The network between browser and engine is not included. The window is one hour, because player lines are rare.
+
+- p50, p95 and n cover lines for which a first word was shown. Lines stopped by the safety check are left out: they get a fixed text at once and would make the wait look shorter.
+- All lines are counted by outcome, so lines without an answer stay visible.
+- The safety check's own time (median, p95) is shown beside it.
+
+## The router (`router` in the overview)
+
+From differences of the router's counters over the last 60 s (sampled every 5 s).
+
+| Metric | Formula |
+|---|---|
+| Routing time (mean) | Δ sum / Δ count of `llm_model_routing_latency_seconds` |
+| 95% of requests under | The smallest histogram bucket limit that covers 95% of the requests in the window. The buckets are wide (25 to 50 ms), so no exact p95 is given |
+| One decision-model signal (mean) | Δ sum / Δ count of `llm_signal_extraction_latency_seconds{signal_type="systemone"}`. One request has several signals |
+| Routes per second | Δ `llm_recipe_selections_total`. Not `llm_decision_match_total`, which counts the fallback route `chatter` for every request |
+
+Several router stacks can run on one machine. The collector compares the configuration hash the router reports with the configuration of this game's stack (`router/.vllm-sr/runtime-config.escape.yaml`), or the route names if that file is missing. If they differ, the panel shows an error instead of numbers. `ROUTER_METRICS` sets the address.
+
+## Inside vLLM (`servers.qwen4.w60`)
+
+Differences of vLLM's counters over 60 s. They cover **every client of the shared server**, so they match this game's numbers only if the others run a similar load. All latencies are means.
+
+| Metric | Formula |
+|---|---|
+| Output, prompt tokens per second | Δ `generation_tokens_total` / Δt, Δ `prompt_tokens_total` / Δt |
+| Queue, prefill, decode | Δ sum / Δ count of `request_queue_time_seconds`, `request_prefill_time_seconds`, `request_decode_time_seconds`, recorded when a request finishes |
+| TTFT, TPOT, E2E | the same for `time_to_first_token_seconds`, `request_time_per_output_token_seconds`, `e2e_request_latency_seconds`. Without the router |
+| Between decode steps | the same for `inter_token_latency_seconds`. One sample per engine step, and a step can give several tokens, so this is not a time per token |
+| New prompt tokens / prefill time | Δ `request_prefill_kv_computed_tokens_sum` / Δ `request_prefill_time_seconds_sum`. What one request sees on average. Prefills overlap and short ones have a fixed cost, so this is far below the prefill capacity |
+| Prefix cache hits | Δ hits / Δ queries, in tokens. The host tier is asked only for what the GPU cache missed |
+| Speculative decoding | acceptance = Δ accepted / Δ drafted tokens; mean acceptance length = 1 + Δ accepted / Δ drafts |
+
+**Restarts.** A counter that starts again from zero is detected (by the server's start time, or because it fell). What was counted before is added back, so no rate can be negative. The Machine tab says when the server restarted inside the window.
+
+The "Last 5 minutes" charts use 1 s samples and are noisier than the 60 s numbers.
 
 ## GPU
 
-`GPU use` is rocm-smi `GPU use (%)`, sampled every second and shown as the mean over the last 60 s (the 1 s samples are in the sparkline): the share of time any kernel ran on the GPU, for every app on it. It does not show how much of the GPU's compute is used. A GPU can read 100% while it is far from its peak throughput. `GPU power` is rocm-smi `Current Socket Graphics Package Power (W)`, also a 60 s mean.
+`GPU use` is `GPU use (%)` from rocm-smi, as a 60 s mean of 1 s samples: the share of time any kernel ran, for every app on the GPU. It does not show how much of the compute is used. `GPU power` is the socket power, also a 60 s mean.
 
-## Checks (2026-12-21, dev deployment, GPU shared with the live town)
+## Benchmark capacity
 
-Over one 60 s window, with 27 requests from this game:
+Measured on 2026-12-22, without the game: vLLM's own client, straight to vLLM, all other traffic paused. The Capacity tab reads `results/bench/2026-12-22-mi300x.json`, which holds the full tables and conditions.
 
-- Output throughput 109 tok/s = 0.432 mean generating × 251 tok/s per user (108.5) + first tokens.
-- Proxy TPOT mean 4.00 ms; vLLM server TPOT mean 4.07 ms. The server value covers every client of the shared server, so it matches only while the other clients run a similar load. In a later window with the live town busier, it was 5.19 ms against this game's 4.07 ms.
-- Time to first byte and time to first token differed by under 0.1 ms per request. vLLM sends the first chunk together with the first token.
-- Tokens per streamed chunk 2.87; vLLM MTP mean acceptance length 2.76.
-- Prefix cache hit for this game 92.3% (from `usage`).
+| | |
+|---|---|
+| Hardware | 1 × AMD Instinct MI300X |
+| Server | vLLM 0.35.0rc1.dev342+gc0e35334b, Qwen4-35B-A3B-FP8, MTP with 3 draft tokens, `max-num-seqs 64` |
+| Prefill, saturated, uncached prompts of 1K to 16K tokens | 33,000 to 37,000 tok/s |
+| Decode, 64 requests generating, about 4.4K tokens of cached context | 5,890 tok/s in total, 92 each |
+| Game-shaped requests that meet TTFT ≤ 3 s and TPOT ≤ 20 ms | 16 simultaneous requests (7.7 requests/s). At 32, 48% meet them |
+
+**What this does not show:**
+- **How many villagers or players fit.** They pause between requests, so 16 simultaneous requests is not 16 villagers. The full game has not been measured on this version.
+- **A speed-up from speculative decoding or from FP8.** Nothing was compared.
+- **Latency at a given arrival rate.** The benchmark is closed loop, with short runs. It is not an MLPerf result.
+
+The sweeps in `results/calib/` are superseded: an earlier town and routing setup, one run per level, accuracy judged on 11 to 16 samples, and speed measured from the first byte. In the last one, every level above the single-villager baseline failed the sweep's own rules.
+
+## What is stored, and for how long
+
+- `data/meter.db` holds numbers, names of villagers and routes, and short error reasons. It never holds prompts, replies or the text that the safety check and the judge looked at. Text stored by earlier versions is blanked at the first start.
+- Rows are deleted after 30 days (`METER_KEEP_DAYS`, 0 = keep for ever).
 
 ## Known limits
 
-- A request is assigned to the window in which it finished. A long request that straddles the window edge puts all of its tokens into the later window.
-- TTFT and TPOT are measured at the proxy, so they include the vLLM-SR router and the local network (sub-millisecond on localhost). The vLLM server-side values exclude both.
-- With few requests in a window (n is shown), p99 is not meaningful.
-- Capacity sweeps recorded before v0.9.2 used the earlier meter definition: decode = output / (E2E − time to first byte), with TTFT to the first byte. Compare those sweeps only with each other.
+- A long request puts all its tokens into the window in which it finished.
+- Times are taken at the proxy, on the same machine as the server. In a test with a fake model server and 200 streams started at the same moment, the proxy added about 0.1 s to TTFT p95.
+- Tests: `tests/test_metrics_truth.py` compares every value with a fake server whose timing is known.

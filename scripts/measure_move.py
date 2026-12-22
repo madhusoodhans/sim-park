@@ -12,7 +12,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
     pg = b.new_page(viewport={"width": 960, "height": 600})
     game = lambda: pg.evaluate("fetch('/w/api/game').then(r => r.json())")
-    pg.goto(f"http://127.0.0.1:8690/?q=low&key={key}"); time.sleep(12)
+    pg.goto(f"http://127.0.0.1:8690/?q=low&hooks=1&key={key}"); time.sleep(12)
     pg.get_by_role("button", name="Play", exact=True).click(); time.sleep(3)
     pg.get_by_role("button", name="Skip intro").click(); time.sleep(1)
     pg.get_by_role("button", name="Start the day").click(); time.sleep(4)

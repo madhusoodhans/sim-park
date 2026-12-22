@@ -6,8 +6,11 @@ import { CLUE_SPOTS } from "./clues";
 import type { ClueDef } from "./clues";
 
 /* Shared bits of the clue objects: palette, canvas helpers, a merged-box builder, the "is its key current" test and the glow / "!" beacon. */
+/** free a texture or geometry when its object goes away or is redrawn (they are built by hand, so React Three Fiber does not) */
+export function useDispose(x: { dispose(): void } | null) { useEffect(() => () => x?.dispose(), [x]); }
+
 export const PAL = { wood: "#6a4a2c", wood2: "#8a6a44", brass: "#b08a3c", cork: "#b98a5a", paper: "#f6efdc", ink: "#2a2118" };
-export const COLS: Record<string, string> = { red: "#d63a2e", white: "#f4f0e6", blue: "#2f6aa8", green: "#3a9a5a", yellow: "#f2c230", orange: "#ec8a2a", black: "#26292b" };
+export const COLS: Record<string, string> = { red: "#d63a2e", white: "#f4f0e6", blue: "#2f6aa8", green: "#3a9a5a", yellow: "#f2c230", orange: "#ec8a2a", black: "#26292b", grey: "#9a958a" };
 
 export function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] {
   const out: string[] = [];

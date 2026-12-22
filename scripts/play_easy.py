@@ -4,6 +4,7 @@
   .venv/bin/python scripts/play_easy.py [--runs 1] [--max-turns 8] [--loop-seconds 0] [--api http://127.0.0.1:8691]
 
 New game -> start -> for each key: talk to a helper or two, then the holder, until the key is earned (max ~8 turns per key) -> boat -> assert won.
+Short days (--loop-seconds, and the sunset test) need the engine started with ESCAPE_TEST_LOOP=1.
 The player lines come from an LLM test player (meter proxy :8693, model town/npc) that only sees the objective, the hint, what NPCs told it so far
 and the last reply, so the run is not a fixed script. Exit code 0 only when every run ends in status won."""
 import argparse, json, os, random, sys, time, urllib.request
@@ -49,6 +50,7 @@ def run(api, max_turns, loop_seconds, verbose=True, clues=True):
     t_all = time.time()
     g = http(f"{api}/api/game/new", {"difficulty": "easy", **({"loop_seconds": loop_seconds} if loop_seconds else {})}, pid)
     assert g["status"] == "intro", g
+    assert not loop_seconds or g["loop_seconds"] == loop_seconds, "--loop-seconds needs an engine started with ESCAPE_TEST_LOOP=1"
     g = http(f"{api}/api/game/start", None, pid)
     assert g["status"] == "playing", g
     notes, results, warn = [], [], []
@@ -62,7 +64,7 @@ def run(api, max_turns, loop_seconds, verbose=True, clues=True):
         t0 = time.time()
         if clues:       # a real player reads the glowing clue first (optional: --no-clues skips it)
             for c in [c for c in ESC["clues"] if c["key"] == k["id"]]:      # the board and the clues scattered around the island
-                cl = http(f"{api}/api/game/clue", {"id": c["id"]}, pid)
+                cl = http(f"{api}/api/game/clue", {"id": clue_id(api, pid, c["title"])}, pid)
                 facts.append(f"I read this ({c['kind']}: {c['title']}): " + cl["clue"]["text"].replace("\n", " | "))
         # locked keys must defer: poke the next key's holder once (no model judge) and check the key stays locked
         g_chk = http(f"{api}/api/game", None, pid)
@@ -108,6 +110,11 @@ def run(api, max_turns, loop_seconds, verbose=True, clues=True):
     return won
 
 
+def clue_id(api, pid, title):
+    """The id this player's browser would send (content ids are not accepted)."""
+    return next(c["id"] for c in http(f"{api}/api/game", None, pid)["clues_all"] if c["title"] == title)
+
+
 def say(api, pid, npc, text):
     return http(f"{api}/api/player/say", {"npc": npc, "text": text}, pid)
 
@@ -120,14 +127,15 @@ def sunset_test(api):
         nonlocal ok
         print(("  ok   " if c else "  FAIL ") + msg); ok = ok and bool(c)
     pid = f"test-{random.randrange(16**6):06x}"
-    http(f"{api}/api/game/new", {"difficulty": "easy", "loop_seconds": 6}, pid); http(f"{api}/api/game/start", None, pid)
+    g = http(f"{api}/api/game/new", {"difficulty": "easy", "loop_seconds": 6}, pid); http(f"{api}/api/game/start", None, pid)
+    assert g["loop_seconds"] == 6, "the sunset test needs an engine started with ESCAPE_TEST_LOOP=1"
     time.sleep(7.5)
     g = http(f"{api}/api/game", None, pid)
     chk(g["resets"] >= 1 and any(e["kind"] == "loop_reset" for e in g["events"]), f"short day rolled over by itself (resets={g['resets']})")
     chk("forgot" in next(e["text"] for e in g["events"] if e["kind"] == "loop_reset"), "reset text says everyone forgot")
     pid = f"test-{random.randrange(16**6):06x}"
     http(f"{api}/api/game/new", {"difficulty": "easy"}, pid); http(f"{api}/api/game/start", None, pid)
-    http(f"{api}/api/game/clue", {"id": "note_library"}, pid)
+    http(f"{api}/api/game/clue", {"id": clue_id(api, pid, "Note dropped on the east beach")}, pid)
     r = say(api, pid, "grace", "Hello Grace, I read the note on the road and the shelf list: the missing book is The Keeper's Light.")
     r = say(api, pid, "grace", "It is The Keeper's Light, the lighthouse book.") if (r.get("game") or {}).get("key_earned") != "reel" else r
     g = http(f"{api}/api/game", None, pid)

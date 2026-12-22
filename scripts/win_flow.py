@@ -32,7 +32,7 @@ with sync_playwright() as p:
     game = lambda: pg.evaluate("fetch('/w/api/game').then(r => r.json())")
     shot = lambda n: pg.screenshot(path=os.path.join(OUT, f"win-{n}.png"), timeout=120000)
     pg.set_default_timeout(240000)
-    pg.goto("http://127.0.0.1:8690/?q=medium")
+    pg.goto("http://127.0.0.1:8690/?q=medium&hooks=1")
     pg.get_by_label("Your name").wait_for(timeout=120000)
     pg.get_by_label("Your name").fill("Winner"); pg.get_by_label("Email (optional)").fill("winner@example.com"); pg.get_by_label("Access key").fill(key)
     pg.get_by_role("radio", name="Male", exact=True).click()
@@ -42,7 +42,7 @@ with sync_playwright() as p:
     pg.get_by_role("button", name="Start the day").click(); time.sleep(4)
     pg.wait_for_selector(".g-hud:not([hidden])", timeout=60000)
     check(game()["status"] == "playing", "playing")
-    vid = next(c["value"] for c in ctx.cookies() if c["name"] == "escape_vid")
+    vid = pg.evaluate("fetch('/w/api/access').then(r => r.json())")["player"]   # the web server tells the owner their own player id
     grant_all(vid); time.sleep(6)   # the UI polls the game view
     g = game(); check(g.get("keys_earned") == 5, f"5 keys earned ({g.get('keys_earned')})")
     shot("1-all-keys")

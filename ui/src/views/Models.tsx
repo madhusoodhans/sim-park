@@ -41,9 +41,9 @@ function Node({ title, sub, pulse, children, accent }: { title: string; sub: str
 }
 
 export function Models() {
-  const { overview: o, routerConfig, routing, reqs, decs, world } = useStore();
+  const { overview: o, routerConfig, routing, reqs, decs, world, capacity } = useStore();
   const gpu = o?.gpu ?? {}, ram = o?.ram ?? {}, q = o?.servers?.qwen4 ?? {}, d3 = o?.d3 ?? {};
-  const awake = world.data?.n_active ?? 16;
+  const awake = world.data?.n_active ?? 0;
   const otherGpu = Math.max(0, (gpu.vram_used_gb ?? 0) - QWEN_GB - PICO_GB);
   const freeGpu = Math.max(0, (gpu.vram_total_gb ?? 192) - (gpu.vram_used_gb ?? 0));
   const kv = q.offload?.cpu_cache_gb ?? 64;
@@ -88,10 +88,10 @@ export function Models() {
             </ModelCard>
             <ModelCard icon={<GitBranch size={20} strokeWidth={1.75} />} name="vLLM Semantic Router" role="Routes every turn" tone="var(--series-3)" chip={`${fmt(rates, 1)} decisions/s`}
               bigs={[["v0.5", "release"], [String(routerConfig.data?.recipes?.length ?? 3), "recipes"], [":15899", "listener"]]}>
-              <ul><li>Stack "fleet": router, dashboard, Redis, Prometheus, Grafana.</li><li>Recipes town-npc, town-judge and town-guard.</li></ul>
+              <ul><li>Stack "escape": router, dashboard, Redis, Prometheus, Grafana.</li><li>Recipes town-npc, town-judge and town-guard.</li></ul>
             </ModelCard>
             <ModelCard icon={<Bot size={20} strokeWidth={1.75} />} name="Hermes agents" role="Runs the townsfolk" tone="var(--series-2)" chip={`${awake} awake`}
-              bigs={[["v1.0.0", "release"], ["max 32", "NPCs"], ["8k", "token sessions"]]}>
+              bigs={[["v1.0.0", "release"], [`max ${capacity.data?.max_active ?? "-"}`, "awake"], ["8k", "token sessions"]]}>
               <ul><li>NPC gateway on :8695, visitor gateway on :8696.</li><li>A session rotates after about 8,000 prompt tokens, with a recap from the town log.</li></ul>
             </ModelCard>
           </div>

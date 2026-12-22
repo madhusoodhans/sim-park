@@ -11,7 +11,7 @@ export async function getJSON<T = J>(url: string, signal?: AbortSignal): Promise
 
 export async function postJSON<T = J>(url: string, body: unknown): Promise<T> {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(`${r.status}`);
+  if (!r.ok) { let m = ""; try { m = String((await r.json())?.message ?? ""); } catch { /* not json */ } throw new Error(m || `${r.status}`); }   // the server's own sentence when it sent one
   return (await r.json()) as T;
 }
 
@@ -45,12 +45,13 @@ export function usePoll<T = J>(url: string | null, ms: number, deps: unknown[] =
   return st;
 }
 
-/** SSE with reconnect. handlers: event name -> fn(parsed json). Returns connection state. */
-export function useSSE(url: string, handlers: Record<string, (d: J) => void>): boolean {
+/** SSE with reconnect; a null url keeps it closed. handlers: event name -> fn(parsed json). Returns connection state. */
+export function useSSE(url: string | null, handlers: Record<string, (d: J) => void>): boolean {
   const [up, setUp] = useState(false);
   const h = useRef(handlers);
   h.current = handlers;
   useEffect(() => {
+    if (!url) { setUp(false); return; }
     let es: EventSource | null = null;
     let stop = false;
     let retry = 1000;
@@ -61,7 +62,7 @@ export function useSSE(url: string, handlers: Record<string, (d: J) => void>): b
       es.onerror = () => {
         setUp(false);
         es?.close();
-        if (!stop) { timer = window.setTimeout(open, retry); retry = Math.min(retry * 2, 10000); }
+        if (!stop) { timer = window.setTimeout(open, retry); retry = Math.min(retry * 2, 30000); }
       };
       for (const name of Object.keys(h.current)) {
         es.addEventListener(name, (ev) => {

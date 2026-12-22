@@ -1,3 +1,4 @@
+import { hook } from "./hooks";
 import { useRef } from "react";
 import type { ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
@@ -15,7 +16,7 @@ export const L = {
   npc: new Map<string, { x: number; z: number }>(),
   player: { x: -54, z: 0, yaw: Math.PI / 2 },
 };
-(window as unknown as { __L?: unknown }).__L = L;   // dev hook for scripts/ui_flow.py (NPC positions)
+hook("__L", L);   // dev hook for scripts/ui_flow.py (NPC positions)
 
 /** the golden light pillar + bouncing marker over the person who holds the current key */
 function beaconSpec(): LabelSpec | null {

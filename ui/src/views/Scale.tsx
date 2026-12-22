@@ -28,18 +28,20 @@ function Mini({ title, unit, data, keyName, rule, ruleLabel, marks, color }: { t
 }
 
 export function Scale() {
-  const { world, hist, scaleMarks, setScale } = useStore();
+  const { role, world, hist, scaleMarks, setScale } = useStore();
   const n = world.data?.n_active ?? 16;
-  const cur = [8, 16, 32].includes(n) ? String(n) : "";
+  const max = world.data?.max_active ?? 8;                       // the server refuses more than this (TOWN_MAX_ACTIVE)
+  const steps = [4, 8, 16, 32].filter((v) => v <= max);
+  const cur = steps.includes(n) ? String(n) : "";
   return (
     <Panel title="Scale the town" sub="Change how many agents are awake and watch what the one GPU does"
-      right={<SegmentedControl label="Number of live NPCs" value={cur} onValueChange={(v) => void setScale(Number(v))} options={[{ value: "8", label: "8 agents" }, { value: "16", label: "16 agents" }, { value: "32", label: "32 agents" }]} />}>
-      <p className="small muted scale-note">More agents means more output throughput; the goal is that each request still gets at least 50 tokens a second (TPOT ≤ 20 ms). Throughput, speed and TTFT are measured over a rolling 60 s window, so they settle about a minute after a change. The dashed lines mark the moments you changed the scale.</p>
+      right={role === "owner" && <SegmentedControl label="Number of live NPCs" value={cur} onValueChange={(v) => void setScale(Number(v))} options={steps.map((v) => ({ value: String(v), label: `${v} agents` }))} />}>
+      <p className="small muted scale-note">More agents ask for more tokens. The goal is that each request still gets at least 50 tokens a second (TPOT ≤ 20 ms); how many agents that allows has not been measured on this version (see Capacity). Throughput, speed and TTFT are measured over a rolling 60 s window, so they settle about a minute after a change. The dashed lines mark the moments you changed the scale.</p>
       <div className="scale-grid">
         <Mini title="Awake agents" unit="" data={hist} keyName="awake" marks={scaleMarks} color="var(--series-4)" />
-        <Mini title="Output throughput, this game (60 s)" unit="tok/s" data={hist} keyName="gen" marks={scaleMarks} color="var(--series-1)" />
-        <Mini title="Output speed per NPC (1/TPOT median)" unit="tok/s" data={hist} keyName="decode" rule={50} ruleLabel="50" marks={scaleMarks} color="var(--series-2)" />
-        <Mini title="TTFT p95 (60 s)" unit="s" data={hist} keyName="ttft" rule={3} ruleLabel="3 s" marks={scaleMarks} color="var(--series-3)" />
+        <Mini title="Output now, this game (60 s)" unit="tok/s" data={hist} keyName="gen" marks={scaleMarks} color="var(--series-1)" />
+        <Mini title="Speed per request (1/TPOT median)" unit="tok/s" data={hist} keyName="decode" rule={50} ruleLabel="50" marks={scaleMarks} color="var(--series-2)" />
+        <Mini title="Model TTFT p95 (60 s)" unit="s" data={hist} keyName="ttft" rule={3} ruleLabel="3 s" marks={scaleMarks} color="var(--series-3)" />
         <Mini title="GPU use (whole GPU)" unit="%" data={hist} keyName="gpu" marks={scaleMarks} color="var(--series-4)" />
       </div>
     </Panel>

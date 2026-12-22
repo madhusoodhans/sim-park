@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { standY } from "../world";
-import { DEFAULT_AT, FALLBACK_CLUES } from "./clues";
+import { DEFAULT_AT } from "./clues";
 import { poseOf, useInspectPose } from "./inspect";
 import type { ClueDef } from "./clues";
-import { Beacon, COLS, Parts, fit, frameMat, mkCanvas, toTex, useSpot } from "./clueKit";
+import { Beacon, COLS, Parts, fit, frameMat, mkCanvas, toTex, useSpot, useDispose } from "./clueKit";
 
 /* The scattered clues, each a small physical object with its text drawn on it (canvas texture):
    note on the road, numbers carved in a palm, stencil on a crate, sticky note on a fence post, chalk sign, painted rocks, faded harbour chart, words scratched on a plank.
@@ -14,22 +14,13 @@ const HAND = '"Segoe Script","Bradley Hand","Comic Sans MS","Comic Neue",cursive
 const rnd = (seed: number) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const hash = (s: string) => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const mat = (map: THREE.Texture, extra: Partial<THREE.MeshBasicMaterialParameters> = {}) => new THREE.MeshBasicMaterial({ map, toneMapped: false, ...extra });
-const REAL = new Set(FALLBACK_CLUES.map((q) => q.id));   // decoys (any other id) are placed by their own `at`
-const isCrate = (c: ClueDef) => /harbou?r|crate|quay|dock/i.test(c.place + " " + c.id);
+const isCrate = (c: ClueDef) => /harbou?r|crate|quay|dock/i.test(c.place + " " + c.title);
 
 interface At { x: number; z: number; ry: number }
-/** the phase 6 puzzle notes (paper on the ground), by id; the fallback is by key for any other kind=note clue that is not a phase 5 clue (notes/phase6-requests.md) */
-const PUZZLE_AT: Record<string, [number, number, number]> = {   // fallback only: content/escape.json `at` ([x, z, facing]) wins and is kept in step with these
-  puzzle_library: [60, 25, 1.5], puzzle_bank: [-62, -14, 1.2], puzzle_office: [36, 44, 3.14], puzzle_hospital: [-36, -33, 0.3], puzzle_police: [-58, 34, 1.2],
-  decoy_prime: [8.5, 40, 1.57], decoy_cipher: [27, 33, 3.14],
-};
-const PUZZLE_BY_KEY: Record<string, [number, number, number]> = { "1": PUZZLE_AT.puzzle_library, "2": PUZZLE_AT.puzzle_bank, "3": PUZZLE_AT.puzzle_office, "4": PUZZLE_AT.puzzle_hospital, "5": PUZZLE_AT.puzzle_police };
 /** Phase 7: every scattered clue, puzzle note and decoy lies in a hidden corner of the island (beaches, palms, dock, hill foot, tree line, behind houses).
-    The spot comes from the content `at` ([x, z, facing]), so the 3D prop, the E trigger and the map pin all read the same numbers; DEFAULT_AT / PUZZLE_AT are the fallbacks. */
+    The spot comes from the content `at` ([x, z, facing]), so the 3D prop, the E trigger and the map pin all read the same numbers; DEFAULT_AT is the fallback. */
 function spotOf(c: ClueDef): At | null {
   if (c.at && c.at.length >= 2) return { x: c.at[0], z: c.at[1], ry: Number((c.at as number[])[2] ?? 0) || 0 };
-  const pz = PUZZLE_AT[c.id] ?? (c.kind === "note" && !REAL.has(c.id) && c.key != null ? PUZZLE_BY_KEY[String(c.key)] : undefined);
-  if (pz) return { x: pz[0], z: pz[1], ry: pz[2] };
   const key = c.kind === "carving" ? (isCrate(c) ? "carving:harbour" : "carving:green") : `${c.kind}:${c.place}`;
   const d = DEFAULT_AT[key] ?? DEFAULT_AT[Object.keys(DEFAULT_AT).find((k) => k.startsWith(c.kind + ":")) ?? ""];
   return d ? { x: d[0], z: d[1], ry: d[2] } : null;
@@ -61,7 +52,8 @@ function drawPaper(c: ClueDef, w: number, h: number, ink: string, font: string, 
   return toTex(cv);
 }
 function RoadNote({ c, a }: { c: ClueDef; a: At }) {
-  const tex = useMemo(() => drawPaper(c, 640, 470, "#14203f", HAND, REAL.has(c.id) ? "#fff6cf" : ["#fff6cf", "#f4ecd8", "#f8efd2"][hash(c.id) % 3]), [c]);
+  const tex = useMemo(() => drawPaper(c, 640, 470, "#14203f", HAND, ["#fff6cf", "#f4ecd8", "#f8efd2"][hash(c.id) % 3]), [c]);
+  useDispose(tex);
   const geo = useMemo(() => { const p = new Parts(); p.box(0.16, 0.07, 0.12, 0.6, 0.03, 0.34, "#8d8a82", [0.2, 0.5, 0.1]); p.box(0.1, 0.05, 0.09, -0.6, 0.02, 0.36, "#7b7871", [0, 0.2, 0.2]); return p.build(); }, []);
   const y = standY(a.x, a.z) + 0.03;
   useSpot(c, ...ahead(a, 0.9));
@@ -117,6 +109,7 @@ function PalmCarving({ c, a }: { c: ClueDef; a: At }) {
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 12); return t;
   }, []);
   const tex = useMemo(() => drawCarving(c, 560, 600), [c]);
+  useDispose(tex);
   const R = 0.24, y = standY(a.x, a.z);
   const crownG = useMemo(() => crown(hash(c.id)), [c.id]);
   const nuts = useMemo(() => { const p = new Parts(); for (const [dx, dz] of [[0.18, 0.1], [-0.12, 0.2], [0.02, -0.2]]) { const s = new THREE.SphereGeometry(0.15, 8, 6); s.translate(dx, 5.3, dz); p.add(s, "#6a5a2a"); } return p.build(); }, []);
@@ -154,6 +147,7 @@ function CrateStencil({ c, a }: { c: ClueDef; a: At }) {
     x.fillStyle = "#a07a48"; for (let i = 0; i < 70; i++) x.fillRect(34 + r() * 570, 28 + r() * 420, 14, 2);
     return toTex(cv);
   }, [c]);
+  useDispose(tex);
   const geo = useMemo(() => {
     const p = new Parts(), W2 = 1.1, H = 0.82, D = 0.8;
     p.box(W2, H, D, 0, H / 2, 0, "#a07a48"); for (const sx of [-1, 1]) p.box(0.1, H + 0.02, D + 0.02, sx * (W2 / 2 - 0.05), H / 2, 0, "#7a5630");
@@ -182,6 +176,7 @@ function StickyNote({ c, a }: { c: ClueDef; a: At }) {
     x.fillStyle = "#26324a"; x.textBaseline = "top"; const f = fit(x, c.text, 270, 250, 54, 24, HAND); x.font = `${f.fs}px ${HAND}`;
     const th = f.lines.length * f.lh; f.lines.forEach((l, i) => x.fillText(l, 26, 40 + (250 - th) / 2 + i * f.lh)); return toTex(cv);
   }, [c]);
+  useDispose(tex);
   const y = standY(a.x, a.z) + 1.5;
   useSpot(c, ...ahead(a, 1.1));
   useInspectPose(c.id, poseOf([a.x, y, a.z], a.ry, [0, 0, 0.016], [0, 0, 1], 0.32, 0.32));
@@ -208,6 +203,7 @@ function ChalkSign({ c, a }: { c: ClueDef; a: At }) {
     x.strokeStyle = "#f5f2e6"; x.lineWidth = 4; x.beginPath(); x.moveTo(110, 610); x.lineTo(400, 610); for (let i = 0; i <= 10; i++) { x.moveTo(110 + i * 29, 610); x.lineTo(110 + i * 29, i % 5 ? 595 : 580); } x.stroke();
     return toTex(cv);
   }, [c]);
+  useDispose(tex);
   const geo = useMemo(() => {
     const p = new Parts(), t = 0.2, fw = 0.05, W2 = 0.8, H = 1.1;
     for (const s of [1, -1]) {
@@ -233,7 +229,7 @@ function ChalkSign({ c, a }: { c: ClueDef; a: At }) {
 
 /* ---------- painted rocks ---------- */
 function PaintedRocks({ c, a }: { c: ClueDef; a: At }) {
-  const cols = useMemo(() => { const m = [...c.text.toLowerCase().matchAll(/red|white|blue|green|yellow|orange|black/g)].map((q) => q[0]).slice(-3); if (m.length === 3) return m; const r = rnd(hash(c.id)), all = ["red", "white", "blue", "green", "yellow", "orange"]; return REAL.has(c.id) ? ["red", "white", "red"] : [0, 1, 2].map(() => all[Math.floor(r() * all.length)]); }, [c.text, c.id]);
+  const cols = useMemo(() => { const m = [...c.text.toLowerCase().matchAll(/red|white|blue|green|yellow|orange|black/g)].map((q) => q[0]).slice(-3); if (m.length === 3) return m; const r = rnd(hash(c.id)), all = ["red", "white", "blue", "green", "yellow", "orange"]; return [0, 1, 2].map(() => (c.found ? all[Math.floor(r() * all.length)] : "grey")); }, [c.text, c.id, c.found]);
   const geo = useMemo(() => {
     const p = new Parts(), r = rnd(hash(c.id));
     const rock = (x: number, z: number, rad: number, col: string, sy = 0.72) => {
@@ -259,7 +255,7 @@ function PaintedRocks({ c, a }: { c: ClueDef; a: At }) {
 
 /* ---------- faded harbour chart on the wall ---------- */
 function drawChart(c: ClueDef): THREE.CanvasTexture {
-  const w = 900, h = 640, [cv, x] = mkCanvas(w, h, 1.2), r = rnd(REAL.has(c.id) ? 11 : hash(c.id));
+  const w = 900, h = 640, [cv, x] = mkCanvas(w, h, 1.2), r = rnd(hash(c.id)), out = /\bout\b/i.test(c.text);
   x.fillStyle = "#dccb9f"; x.fillRect(0, 0, w, h);
   for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(150,110,60,${0.03 + r() * 0.05})`; x.beginPath(); x.ellipse(r() * w, r() * h, 20 + r() * 90, 10 + r() * 50, r() * 3, 0, 7); x.fill(); }
   x.fillStyle = "rgba(120,160,170,.28)"; x.fillRect(20, 20, w - 40, h - 130);
@@ -272,8 +268,8 @@ function drawChart(c: ClueDef): THREE.CanvasTexture {
   const arrow = (px: number, py: number, ang: number) => { x.save(); x.translate(px, py); x.rotate(ang); x.fillStyle = "#2a3a5a"; x.beginPath(); x.moveTo(0, -22); x.lineTo(15, 8); x.lineTo(0, 0); x.lineTo(-15, 8); x.closePath(); x.fill(); x.restore(); };
   arrow(396, 420, -0.05); arrow(402, 300, 0.5); arrow(448, 150, -0.2);
   const buoy = (px: number, py: number, col: string) => { x.fillStyle = col; x.strokeStyle = "#3a2a1a"; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 17, 0, 7); x.fill(); x.stroke(); };
-  buoy(480, 390, "#c83a2e"); buoy(520, 270, "#f4f0e6"); buoy(560, 120, "#c83a2e");
-  x.fillStyle = "#2a3a5a"; x.font = "bold 30px Georgia, serif"; if (REAL.has(c.id)) x.fillText("OUT", 330, 70);
+  const red = c.found ? "#c83a2e" : COLS.grey; buoy(480, 390, red); buoy(520, 270, c.found ? "#f4f0e6" : COLS.grey); buoy(560, 120, red);
+  x.fillStyle = "#2a3a5a"; x.font = "bold 30px Georgia, serif"; if (out) x.fillText("OUT", 330, 70);
   x.save(); x.translate(800, 120); x.strokeStyle = "#5a4630"; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 44, 0, 7); x.stroke(); x.fillStyle = "#7a2e24"; x.beginPath(); x.moveTo(0, -60); x.lineTo(9, 0); x.lineTo(0, 12); x.lineTo(-9, 0); x.closePath(); x.fill(); x.fillStyle = "#5a4630"; x.beginPath(); x.moveTo(0, 60); x.lineTo(7, 0); x.lineTo(-7, 0); x.closePath(); x.fill(); x.font = "bold 22px Georgia, serif"; x.textAlign = "center"; x.fillText("N", 0, -66); x.restore();
   x.fillStyle = "rgba(244,236,214,.9)"; x.fillRect(20, h - 100, w - 40, 80); x.strokeStyle = "#6a5a3a"; x.lineWidth = 3; x.strokeRect(20, h - 100, w - 40, 80);
   x.fillStyle = "#2a2118"; x.textAlign = "center"; x.textBaseline = "middle"; const f = fit(x, c.text, w - 100, 64, 40, 20, "Georgia, serif"); x.font = `italic ${f.fs}px Georgia, serif`;
@@ -283,6 +279,7 @@ function drawChart(c: ClueDef): THREE.CanvasTexture {
 }
 function HarbourChart({ c, a }: { c: ClueDef; a: At }) {
   const tex = useMemo(() => drawChart(c), [c]);
+  useDispose(tex);
   const geo = useMemo(() => { const p = new Parts(); p.box(1.3, 0.96, 0.05, 0, 0, 0, "#5a3e24"); p.box(0.06, 0.06, 0.07, -0.6, 0.45, 0.0, "#b08a3c"); p.box(0.06, 0.06, 0.07, 0.6, 0.45, 0.0, "#b08a3c"); return p.build(); }, []);
   const y = standY(a.x, a.z) + 1.5;   // eye height
   useSpot(c, ...ahead(a, 1.3));
@@ -311,6 +308,7 @@ function ScratchDoor({ c, a }: { c: ClueDef; a: At }) {
     f.lines.forEach((l, i) => { for (const [dx, dy, col] of [[2, 2, "rgba(0,0,0,.6)"], [0, 0, "rgba(236,226,200,.95)"], [1, -1, "rgba(236,226,200,.5)"]] as [number, number, string][]) { x.fillStyle = col; x.fillText(l, 200 + dx + ((i * 7) % 5) - 2, y0 + i * f.lh + dy + ((i * 3) % 3) - 1); } });
     return toTex(cv);
   }, [c]);
+  useDispose(tex);
   useSpot(c, ...ahead(a, 1.1));
   useInspectPose(c.id, poseOf([a.x, 1.75, a.z], a.ry, [0, 0, 0.012], [0, 0, 1], 1.0, 1.3));
   return (

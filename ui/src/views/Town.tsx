@@ -44,7 +44,7 @@ interface Placed { id: string; x: number; y: number; n: J; s: number }
 const COLG = 31, ROWG = 38;
 
 export function Town() {
-  const { world, npcs, events, seenAt, now, overview, select, selected } = useStore();
+  const { role, world, npcs, events, seenAt, now, overview, select, selected } = useStore();
   const w = world.data;
   const mst = useMystery(); const worth = worthIds(mst); const guide = mst.guide;
   const [hoverNpc, setHoverNpc] = useState<string | null>(null);
@@ -249,7 +249,7 @@ export function Town() {
                   );
                 })()}
               </svg>
-              <div className="map-hint small"><CircleHelp size={14} strokeWidth={1.75} aria-hidden="true" /> Click a person to see their mind and talk to them</div>
+              <div className="map-hint small"><CircleHelp size={14} strokeWidth={1.75} aria-hidden="true" /> {role === "owner" ? "Click a person to see their mind and talk to them" : "Click a person to read about them and talk to them"}</div>
               <Button className="map-help" variant="secondary" size="sm" onClick={() => setIntroOpen(true)}><CircleHelp size={14} strokeWidth={1.75} aria-hidden="true" /> How it works</Button>
               {introOpen && <Intro onClose={closeIntro} awake={awake} />}
             </>
@@ -258,7 +258,7 @@ export function Town() {
         <Legend />
       </div>
       <div className="town-side">
-        <ControlPanel />
+        {role === "owner" && <ControlPanel />}
         {selected ? (
           <Panel className="side-person" pad={false}><PersonCard id={selected} docked onClose={() => select(null)} /></Panel>
         ) : (

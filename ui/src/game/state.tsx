@@ -71,6 +71,8 @@ const C = createContext<Ctx>(null as unknown as Ctx);
 export const useGame = () => useContext(C);
 
 const playerNameFallback = () => { try { return localStorage.getItem("escape.name") || "You"; } catch { return "You"; } };
+/** the server's own sentence when postJSON carries one; not a bare status code or a network error */
+const said = (e: unknown, fallback: string) => (e instanceof Error && e.name === "Error" && !/^\d*$/.test(e.message) ? e.message : fallback);
 const hhmm = (hour: number) => {
   const m = Math.floor(((hour % 24) + 24) % 24 * 60 + 1e-6);
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -91,7 +93,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [accessInfo, setAccessInfo] = useState<{ reason?: string }>({});
   const [overlay, setOverlayS] = useState<Overlay>(null);
   const [clueCard, setClueCard] = useState<string | null>(null);
-  const [seenClues, setSeenClues] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem("escape.clues") ?? "[]"); } catch { return []; } });
   const [arriving, setArriving] = useState(false);
   const [resetCard, setResetCard] = useState<{ keys: number } | null>(null);
   const nameFetched = useRef(false);
@@ -99,6 +100,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [tutOn, setTutOn] = useState(false);
   const [tutStep, setTutStepS] = useState(0);
   const warnedRef = useRef(false);
+  const seenKey = ((game?.clues_seen ?? []) as string[]).join("|");
+  const seenClues = useMemo(() => (seenKey ? seenKey.split("|") : []), [seenKey]);   // ids the server has marked found
   const overlayRef = useRef<Overlay>(null);
   const tutDone = useRef<boolean>(localStorage.getItem("escape.tutorial") === "done");
   const tutForced = useRef(false);
@@ -137,9 +140,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setGame(g); setStarting(false); setAccess("ok");
     if (g.name) setPlayerName(String(g.name));
     else if (!nameFetched.current) { nameFetched.current = true; void fetch("/w/api/access/me").then((r) => r.json()).then((j) => { if (j?.name) setPlayerName(String(j.name)); }).catch(() => undefined); }
-    if (Array.isArray(g.clues_seen)) setSeenClues((s) => { const n = [...new Set([...s, ...g.clues_seen])]; return n.length === s.length ? s : n; });
-    // a fresh game (intro): clues and the tutorial start over
-    if (g.status === "intro" && prev && prev.status !== "intro") { setSeenClues([]); try { localStorage.removeItem("escape.clues"); } catch { /* ignore */ } }
     // an elapsed time that jumps back while playing is a day reset even if the event was missed
     const jumped = !!prev && prev.status === "playing" && g.status === "playing" && (prev.elapsed_s ?? 0) > 30 && (g.elapsed_s ?? 0) < (prev.elapsed_s ?? 0) - 20;
     // toasts for events not seen yet (the first read only records what exists)
@@ -176,21 +176,26 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if (!prev || prev.status !== g.status || prev.keys_earned !== g.keys_earned || JSON.stringify((prev.keys ?? []).map((k: J) => k.status)) !== JSON.stringify((g.keys ?? []).map((k: J) => k.status)) || prev.resets !== g.resets || prev.objective !== g.objective) emit(EV.state);
   }, [toast]);
 
-  // polling
+  // polling: one request at a time. A refresh during a poll is remembered and runs right after it (it must not start a second timer chain).
   useEffect(() => {
-    let stop = false, timer: number | undefined;
+    let stop = false, timer: number | undefined, running = false, again = false;
     const loop = async () => {
+      if (running) { again = true; return; }
+      running = true; window.clearTimeout(timer);
       try {
-        const r = await fetch("/w/api/game", { cache: "no-store" });
+        const r = await fetch("/w/api/game", { cache: "no-store", signal: AbortSignal.timeout(15000) });   // a hung request must not stop the polling
         if (r.status === 401 || r.status === 403) {
           let b: J = {}; try { b = await r.json(); } catch { /* ignore */ }
           setAccessInfo({ reason: b.reason }); setAccess("need"); setStarting(false);
         } else if (r.ok) apply(await r.json());
         else if (!gameRef.current) setStarting(true);
       } catch { if (!gameRef.current) setStarting(true); }
-      if (!stop) timer = window.setTimeout(loop, gameRef.current?.status === "playing" ? 1000 : gameRef.current ? 5000 : 3000);
+      running = false;
+      if (stop) return;
+      if (again) { again = false; void loop(); return; }
+      timer = window.setTimeout(loop, gameRef.current?.status === "playing" ? 1000 : gameRef.current ? 5000 : 3000);
     };
-    kick.current = () => { window.clearTimeout(timer); void loop(); };
+    kick.current = () => void loop();
     void loop();
     return () => { stop = true; window.clearTimeout(timer); };
   }, [apply]);
@@ -206,9 +211,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setBusy(true);
     try {
       const r = await postJSON(`/w/api/game/${path}`, body);
-      if (r?.ok === false) { if (r.game) apply(r.game); else if (r.error) toast(String(r.error), "bad"); return r; }
+      if (r?.ok === false) { if (r.game) apply(r.game); if (r.message || (!r.game && r.error)) toast(String(r.message || r.error), "bad"); return r; }
       apply(r); return r;
-    } catch { toast("The game server did not answer. Try again.", "bad"); return null; }
+    } catch (e) { toast(said(e, "The game server did not answer. Try again."), "bad"); return null; }
     finally { setBusy(false); }
   }, [apply, toast]);
 
@@ -216,14 +221,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const openClue = useCallback((id: string | null) => {
     setClueCard(id);
-    if (!id) return;
-    setSeenClues((s) => {
-      if (s.includes(id)) return s;
-      const n = [...s, id]; try { localStorage.setItem("escape.clues", JSON.stringify(n)); } catch { /* ignore */ }
-      void postJSON("/w/api/game/clue", { id }).catch(() => undefined);   // logs the event; no model call
-      return n;
-    });
-  }, []);
+    if (!id || (gameRef.current?.clues_all as J[] | undefined)?.some((c) => c.id === id && c.found)) return;
+    // the clue's text arrives only now: the server marks it found and answers with the new game view (no model call)
+    void postJSON("/w/api/game/clue", { id }).then((r) => { if (r?.ok) apply(r.game); }).catch((e) => toast(said(e, "Could not read that. Try again."), "bad"));
+  }, [apply, toast]);
   openClueRef.current = openClue;
   const setOverlay = useCallback((o: Overlay) => {
     if (o && gameRef.current?.status !== "playing" && gameRef.current?.status !== "paused") return;

@@ -139,7 +139,7 @@ class Talk:
             lines = await self._llm_scene(place, cast, brief, st)
         except Exception as ex:
             self.stats["errors"] += 1
-            w.log("system", npc=cast[0], text=f"scene error {ex!r}"[:150], error=True)
+            w.log("system", npc=cast[0], text=f"scene error {ex!r}"[:150], player=player, error=True)
             return None
         ms = round((time.time() - t0) * 1000)
         self.stats["scenes_generated"] += 1; self.stats["scene_ms"] = (self.stats["scene_ms"] + [ms])[-50:]
@@ -202,7 +202,7 @@ class Talk:
         except Exception as ex:
             line = None
             self.stats["errors"] += 1
-            w.log("system", npc=npc, text=f"approach error {ex!r}"[:150], error=True)
+            w.log("system", npc=npc, text=f"approach error {ex!r}"[:150], player=player, error=True)
         ps["task"] = None
         if not line:
             ps["last_approach"] = time.time() - APPROACH_GAP + 40     # try again in ~40 s
@@ -233,13 +233,13 @@ class Talk:
         if ps["task"]:
             return out
         npcs = []
-        for n in body.get("npcs") or []:
+        for n in (body.get("npcs") or [])[:100]:
             try:
                 i, d = str(n["id"]), float(n["d"])
             except (KeyError, TypeError, ValueError):
                 continue
             if w.state(i): npcs.append({"id": i, "d": d})
-        tp = w.get("player") or {}
+        tp = w.player(player)
         if tp.get("talking_to") and now - (tp.get("talk_ts") or 0) < 20:      # just spoke to someone: no ambient interruptions (the UI also pauses its polling while a chat is open)
             out["quiet"] = "chatting"; return out
         # ---- approach first (rarer, more valuable)
@@ -282,6 +282,10 @@ class Talk:
         ps["task"] = asyncio.create_task(self._scene_job(player, place, cast, key, len(lst)))
         out["pending"] = True
         return out
+
+    def forget(self, player):
+        """Drop an idle player's cooldowns (engine.sweep)."""
+        if player in self.ps and not self.ps[player]["task"]: del self.ps[player]
 
     def summary(self):
         s = dict(self.stats)

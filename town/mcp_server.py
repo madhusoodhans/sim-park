@@ -6,11 +6,12 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
 from . import content, grading, judge, story
-from .world import World
+from .world import World, HIDDEN
 
 W = World()
 W.init_npcs()
 CALLER = contextvars.ContextVar("caller", default="anon")
+VISITOR = contextvars.ContextVar("visitor", default=False)     # the call comes from a player's chat (/mcp/<npc_id>/visitor)
 mcp = FastMCP("town", stateless_http=True, json_response=True, host="127.0.0.1", port=8692,
               transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
 
@@ -20,7 +21,8 @@ def me():
 
 
 def logt(tool, text="", **data):
-    W.log("system", npc=me(), text=f"{tool}: {text}"[:300], tool=tool, **data)
+    # in a player's chat the query is made of the player's words: not a public row
+    W.log("system", npc=me(), text=f"{tool}: {text}"[:300], player=HIDDEN if VISITOR.get() else None, tool=tool, **data)
 
 
 def name_of(i):
@@ -49,8 +51,7 @@ def move_to(place: str) -> str:
     if not p:
         return "No such place. Places: " + ", ".join(content.places())
     old = W.state(me())["place"]
-    pl = W.get("player") or {}
-    if p != old and pl.get("talking_to") == me() and time.time() - (pl.get("talk_ts") or 0) < 120:
+    if p != old and W.in_chat(me()):
         return "A visitor is talking with you right now. Stay here and finish the conversation first."
     kp = content.keeper_of(me())
     if kp and p != kp and content.is_day(W.clock()["hour"]):
@@ -94,14 +95,19 @@ def say(to: str, text: str) -> str:
         W.log("say", npc=me(), target="v:" + v["vid"], text=text)
         return "Said."
     if t in ("player", "traveller", "a traveller", "visitor", "a visitor"):
-        # Only while a human visitor is actually talking to me (their line arrived < 90 s ago). Otherwise the model is
+        # Only while a human visitor is actually talking to me (their line arrived < 90 s ago) or stands here. Otherwise the model is
         # reusing an old addressee: say it to the people here instead, so town talk never leaks into the visitor chat.
-        talked = W.one("select 1 from inbox where to_id=? and from_id='player' and ts>?", (me(), time.time() - 90))
-        if talked or W.player_here(s["place"]):
-            rid = W.send("player", me(), nm, text, "reply" if talked else "greet")
-            if talked:   # an answer to the player's line is delivered by the chat call itself; only greetings go to the inbox feed
-                W.x("update inbox set read=1 where id=?", (rid,))
-            W.log("say", npc=me(), target="player", text=text)
+        # Each visitor gets their own private row; those I have not greeted since they arrived come first, so nobody hears it twice.
+        talked = {r["player"] for r in W.q("select distinct player from inbox where to_id=? and from_id='player' and ts>? and player is not null", (me(), time.time() - 90))}
+        here = [r for r in W.players_at(s["place"]) if r["player"] not in talked]
+        new = [r for r in here if not W.one("select 1 from inbox where player=? and from_id=? and kind='greet' and ts>=?", (r["player"], me(), r["since"] or 0))]
+        for x in talked:     # an answer to the player's line is delivered by the chat call itself; only greetings go to the inbox feed
+            W.send("player", me(), nm, text, "reply", player=x, read=1)
+        for r in new or here:
+            W.send("player", me(), nm, text, "greet", player=r["player"])
+        for x in talked | {r["player"] for r in new or here}:
+            W.log("say", npc=me(), target="player", text=text, player=x)
+        if talked or here:
             return "Said."
         tos = W.here(s["place"], me())
         for x in tos:
@@ -230,9 +236,9 @@ class CallerMiddleware:
 
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http":
-            m = re.match(r"^/mcp/([a-z0-9_-]+)/?$", scope["path"])
+            m = re.match(r"^/mcp/([a-z0-9_-]+)(/visitor)?/?$", scope["path"])
             if m:
-                CALLER.set(m.group(1))
+                CALLER.set(m.group(1)); VISITOR.set(bool(m.group(2)))
                 scope = dict(scope, path="/mcp", raw_path=b"/mcp")
         await self.app(scope, receive, send)
 

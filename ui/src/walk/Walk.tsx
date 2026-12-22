@@ -36,6 +36,7 @@ import { useTalk } from "./talk/useTalk";
 import { Overheard } from "./talk/Overheard";
 import { sunU } from "./island/windfx";
 import { clueNearest, surfaceAt } from "./island/clues";
+import { HOOKS, hook, rt } from "./hooks";
 import { INSPECT_POSES, inspectDist, inspectState } from "./island/inspect";
 import { SPEC_BY_KEY } from "./island/layout";
 import { PROJECTOR, SPAWN, DOORS, SPOTS3, clearAlong, standY, edgeFog, layoutPlace, onLand, pastEdge, resolve, route, zoneOf } from "./world";
@@ -56,16 +57,17 @@ const S = {
   talk: { id: null as string | null, until: 0 },
   focus: null as null | { x: number; z: number; t0: number; ms: number },
 };
-(window as unknown as { __walk: unknown; __G: unknown }).__walk = S;
+rt.walk = S;
+hook("__walk", S);
 {
-  const w = window as unknown as Record<string, unknown>;
-  w.__focusOn = (x: number, z: number, ms = 2800) => { S.focus = { x, z, t0: performance.now(), ms }; };
-  w.__teleport = (x: number, z: number, yaw?: number) => { const p = S.player; p.x = x; p.z = z; p.vx = 0; p.vz = 0; if (yaw != null) { p.yaw = yaw; S.cam.yaw = yaw + Math.PI; } S.cam.pitch = 0.22; S.snap = true; S.run = 0; };
+  rt.focusOn = (x: number, z: number, ms = 2800) => { S.focus = { x, z, t0: performance.now(), ms }; };
+  rt.teleport = (x: number, z: number, yaw?: number) => { const p = S.player; p.x = x; p.z = z; p.vx = 0; p.vz = 0; if (yaw != null) { p.yaw = yaw; S.cam.yaw = yaw + Math.PI; } S.cam.pitch = 0.22; S.snap = true; S.run = 0; };
   // the start spot: in the open on the street, 3 m out from the Motel door (past its veranda), facing the Motel, so the camera sits behind the player in open air (never inside the building)
   const m = DOORS.gym, ms = SPEC_BY_KEY.motel, ry = ms ? ms.ry : 0, OUT = 3.2;
-  w.__SPAWN = ms ? { x: m.x + Math.sin(ry) * OUT, z: m.z + Math.cos(ry) * OUT, yaw: ry + Math.PI } : { x: m.x, z: m.z, yaw: SPAWN.yaw };
+  rt.spawn = ms ? { x: m.x + Math.sin(ry) * OUT, z: m.z + Math.cos(ry) * OUT, yaw: ry + Math.PI } : { x: m.x, z: m.z, yaw: SPAWN.yaw };
+  hook("__focusOn", rt.focusOn); hook("__teleport", rt.teleport); hook("__SPAWN", rt.spawn);
 }
-(window as unknown as { __G: unknown }).__G = { G, emit };   // debug hook: write G, then emit("game-state")
+hook("__G", { G, emit });   // debug hook: write G, then emit("game-state")
 /** side cases (the old mysteries) come back in Medium; the code paths stay, switched off */
 const SIDE_CASES = false;
 /** the loop clock (06:00-24:00) onto the sun clock: dusk about 20:30, dark by 21:30, lamps on */
@@ -79,7 +81,7 @@ function Lighting({ hour, cloud, q }: { hour: number; cloud: number; q: Quality 
   const sun = useRef<THREE.DirectionalLight>(null);
   const scene = useThree((st) => st.scene);
   const cam0 = useThree((st) => st.camera);
-  useEffect(() => { const w = window as unknown as Record<string, unknown>; w.__scene = scene; w.__cam = cam0; }, [scene, cam0]);
+  useEffect(() => { hook("__scene", scene); hook("__cam", cam0); }, [scene, cam0]);
   const P = PRESETS[q];
   const { hor, s } = useMemo(() => skyColors(hour, cloud), [hour, cloud]);
   const warm = new THREE.Color("#fff1d6").lerp(new THREE.Color("#ff9a52"), s.golden);
@@ -428,7 +430,7 @@ function AutoQuality({ q }: { q: Quality }) {
   const gl0 = useThree((st) => st.gl);
   useEffect(() => { gl0.info.autoReset = false; return () => { gl0.info.autoReset = true; }; }, [gl0]);
   useFrame(({ gl }) => { gl.info.reset(); }, -100);   // count the whole frame (shadow, scene, post passes)
-  useEffect(() => { (window as unknown as Record<string, unknown>).__gfx = () => { const i = gl0.info; return { calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries, quality: curQ.current }; }; }, [gl0]);
+  useEffect(() => { hook("__gfx", () => { const i = gl0.info; return { calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries, quality: curQ.current }; }); }, [gl0]);
   useFrame(({ gl }, dt) => {
     (S as unknown as { info: unknown }).info = { calls: gl.info.render.calls, tris: gl.info.render.triangles };
     const a = t.current; a.n++; a.acc += dt;
@@ -443,6 +445,8 @@ function AutoQuality({ q }: { q: Quality }) {
 }
 
 /* ---------- main ---------- */
+/** id of the last inbox row seen; kept while the page lives, so a remounted view does not greet twice */
+let inboxAt: number | null = null;
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 const DEFAULT_Q = ["What's new in town?", "What do you do here?", "What can I buy here?"];
 const PLACE_Q: Record<string, string[]> = { bakery: ["How much is a loaf?", "What's fresh today?", "What's new in town?"], inn: ["How much is a room?", "What's on the menu?", "Any rumours?"], harbour: ["What's the catch today?", "When does the next boat leave?", "What's new in town?"] };
@@ -454,7 +458,7 @@ export default function Walk() {
 }
 
 function WalkInner() {
-  const { world, npcs, overview, events, seenAt, now, kpi, reqs, routerConfig } = useStore();
+  const { role, world, npcs, overview, events, seenAt, now, kpi, reqs, routerConfig } = useStore();
   const [, setTick] = useState(0);
   const [ui, setUi] = useState<{ near: J[]; tags: Set<string>; focus: string | null; bubbles: Map<string, string>; proj: boolean; clue: { id: string; title: string } | null }>({ near: [], tags: new Set(), focus: null, bubbles: new Map(), proj: false, clue: null });
   const [chatId, setChatId] = useState<string | null>(null);
@@ -480,7 +484,7 @@ function WalkInner() {
   const [greet, setGreet] = useState<Record<string, { text: string; at: number }>>({});
   const focusIdx = useRef(0);
   const nearSent = useRef(new Map<string, number>());
-  const dbg = useMemo(() => new URLSearchParams(location.search), []);
+  const dbg = useMemo(() => new URLSearchParams(HOOKS ? location.search : ""), []);   // ?at= ?hour= ?lineup= ... are debug hooks too
   const hour = dbg.get("hour") ? Number(dbg.get("hour")) : G.hour != null ? sunHourOf(G.hour) : world.data?.hour ?? 12;
   useMemo(() => { const at = dbg.get("at"); if (at) { const [x, z] = at.split(",").map(Number); S.player.x = x; S.player.z = z; } const yw = dbg.get("yaw"); if (yw) { S.cam.yaw = Number(yw); S.player.yaw = Number(yw) + Math.PI; } const pt = dbg.get("pitch"); if (pt) S.cam.pitch = Number(pt); const dist = dbg.get("dist"); if (dist) S.cam.dist = Number(dist); return 0; }, [dbg]);
   const night = Math.round((1 - daylight(hour)) * 10) / 10;
@@ -532,26 +536,30 @@ function WalkInner() {
     return () => { stop = true; clearInterval(t); };
   }, []);
 
-  // inbox greetings
+  // inbox greetings: one poll loop for the life of the view (the villager list refreshes every few seconds and must not restart it)
+  const nmapRef = useRef(nmap); nmapRef.current = nmap;
   useEffect(() => {
-    let stop = false, since = 0;
+    let stop = false, timer: number | undefined;
     const poll = async () => {
       try {
-        const d = await getJSON<J>(`${W}/api/player/inbox?since=${since}`);
+        const d = await getJSON<J>(`${W}/api/player/inbox${inboxAt == null ? "" : `?since=${inboxAt}`}`);
         const items: J[] = Array.isArray(d) ? d : d?.items ?? [];
+        if (stop) return;   // not shown: leave the read position where it was
+        const old = inboxAt == null;   // the first read only finds where the inbox ends: nothing old is replayed
         for (const it of items) {
-          since = Math.max(since, it.id ?? 0);
-          if (stop || !it.npc) continue;
+          inboxAt = Math.max(inboxAt ?? 0, it.id ?? 0);
+          if (old || !it.npc) continue;
           setGreet((g) => ({ ...g, [it.npc]: { text: String(it.text ?? ""), at: Date.now() } }));
-          setToast(`${first(nmap.get(it.npc)?.name ?? it.npc)} says hello. Press E near them to reply`);
+          setToast(`${first(nmapRef.current.get(it.npc)?.name ?? it.npc)} says hello. Press E near them to reply`);
           setTimeout(() => setToast(null), 7000);
         }
+        inboxAt ??= 0;
       } catch { /* inbox not available yet */ }
+      if (!stop) timer = window.setTimeout(poll, 3000);
     };
-    const t = setInterval(poll, 3000);
-    poll();
-    return () => { stop = true; clearInterval(t); };
-  }, [nmap]);
+    void poll();
+    return () => { stop = true; clearTimeout(timer); };
+  }, []);
 
   // report the player's position about once a second
   useEffect(() => {
@@ -584,7 +592,7 @@ function WalkInner() {
     const nowMs = Date.now();
     for (let i = events.length - 1; i >= 0 && bubbles.size < 3; i--) {
       const e = events[i];
-      if (e.kind !== "say" || !nearIds.has(e.npc) || bubbles.has(e.npc)) continue;
+      if (e.kind !== "say" || !nearIds.has(e.npc) || bubbles.has(e.npc) || (e.target === "player" && !e.mine)) continue;
       const seen = seenAt.get(e.id);
       if (seen && nowMs - seen < 11000) bubbles.set(e.npc, clip(String(e.text), 110));
     }
@@ -600,7 +608,7 @@ function WalkInner() {
   // the target person's current thought or action, as one small line
   const targetId = chatId ?? ui.focus;
   useEffect(() => {
-    if (!targetId) { setThought(null); return; }
+    if (!targetId || role !== "owner") { setThought(null); return; }   // the server refuses /mind to players
     let stop = false;
     const load = async () => {
       try {
@@ -613,7 +621,7 @@ function WalkInner() {
     load();
     const t = setInterval(load, 3000);
     return () => { stop = true; clearInterval(t); };
-  }, [targetId]);
+  }, [targetId, role]);
 
   // game shell events: pause freezes the player and the NPC animation; state changes (clock, status, keys) re-render the lighting and markers
   useEffect(() => {
@@ -658,7 +666,7 @@ function WalkInner() {
   keyState.current = { talkable, focus: ui.focus, chatId, recompute, proj: ui.proj };
   useEffect(() => {
     const NAV = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyE", "KeyQ"]);
-    const focusInput = () => setTimeout(() => document.querySelector<HTMLInputElement>(".w3-chat input")?.focus(), 80);
+    const focusInput = () => setTimeout(() => document.querySelector<HTMLInputElement>(".g-chat input")?.focus(), 80);
     const down = (e: KeyboardEvent) => {
       if (isTyping(e.target)) { if (e.code === "Escape") { const el = e.target as HTMLElement; setTimeout(() => el.blur(), 0); } return; }   // typing: keys go to the input only; Esc releases focus (the shell ignores that Esc, it opens the menu otherwise)
       if (e.ctrlKey || e.metaKey || e.altKey || !NAV.has(e.code)) return;
@@ -691,7 +699,7 @@ function WalkInner() {
     const up = (e: KeyboardEvent) => { if (isTyping(e.target) || !NAV.has(e.code)) return; e.preventDefault(); S.keys.delete(e.code); };
     const clear = () => S.keys.clear();
     const vis = () => { if (document.hidden) S.keys.clear(); };
-    const click = (e: MouseEvent) => { const ae = document.activeElement; if (ae instanceof HTMLInputElement && ae.closest(".w3-chat") && !(e.target as HTMLElement).closest(".w3-chat")) ae.blur(); };
+    const click = (e: MouseEvent) => { const ae = document.activeElement; if (ae instanceof HTMLInputElement && ae.closest(".g-chat") && !(e.target as HTMLElement).closest(".g-chat")) ae.blur(); };
     window.addEventListener("keydown", down, true); window.addEventListener("keyup", up, true); window.addEventListener("blur", clear); document.addEventListener("visibilitychange", vis); window.addEventListener("pointerdown", click);
     (document.activeElement as HTMLElement | null)?.blur?.();       // the tab trigger that was clicked must not keep keyboard focus
     return () => { window.removeEventListener("keydown", down, true); window.removeEventListener("keyup", up, true); window.removeEventListener("blur", clear); document.removeEventListener("visibilitychange", vis); window.removeEventListener("pointerdown", click); S.keys.clear(); };
@@ -769,7 +777,7 @@ function WalkInner() {
   const suggestions = (() => { const k = chatId ? keepers.get(chatId) : null; const s = k?.suggestions ?? k?.questions; if (Array.isArray(s) && s.length) return s.slice(0, 4).map(String); if (k?.items?.length) return [`How much is a ${k.items[0].name}?`, "What's on sale today?", "What's new in town?"]; return PLACE_Q[chatNpc?.place ?? ""] ?? DEFAULT_Q; })();
 
   const dpr = q === "high" ? 1.25 : q === "medium" ? 1 : 0.6;
-  const dbgRain = useMemo(() => new URLSearchParams(location.search).get("rain"), []);
+  const dbgRain = dbg.get("rain");
   const day = world.data?.day ?? 1;
   const raining = dbgRain ? dbgRain === "1" : G.hour == null && day % 4 === 3 && hour > 13 && hour < 19;
   const cloud = raining ? 0.9 : 0.35;
@@ -817,7 +825,7 @@ function WalkInner() {
           <Player chatOpen={chatId != null} onEdge={onEdge} onFrame={() => { L.player.x = S.player.x; L.player.z = S.player.z; L.player.yaw = S.player.yaw; }} />
           {active.map((n) => {
             const t = targets.get(n.id);
-            return t ? <Suspense key={n.id} fallback={null}><Npc n={n} target={t} ui={{ live: liveAgents[n.id], low: q === "low" }} /></Suspense> : null;
+            return t ? <Suspense key={n.id} fallback={null}><Npc n={n} target={t} ui={{ live: liveAgents[n.id] ?? (!overview && n.activity === "thinking" ? {} : undefined), low: q === "low" }} /></Suspense> : null;
           })}
           <WorldReady />
         </Suspense>

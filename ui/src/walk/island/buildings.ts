@@ -1,3 +1,4 @@
+import { hook } from "../hooks";
 import * as THREE from "three";
 import { Bld } from "./geo";
 import { SPECS, LIGHTHOUSE } from "./layout";
@@ -470,7 +471,7 @@ function lighthouse(b: Bld) {
 }
 
 export function addBuildings(b: Bld) {
-  (window as unknown as Record<string, unknown>).__specs = SPECS; DECKS.length = 0;
+  hook("__specs", SPECS); DECKS.length = 0;
   for (const s of SPECS) house(b, s);
   lighthouse(b);
 }

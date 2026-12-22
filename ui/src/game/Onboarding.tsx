@@ -1,5 +1,5 @@
 /** First visit: one form (name, email, access key) before the title. POST /w/api/access {name, email, key} -> {ok, name} | {ok:false, field, reason}. */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Btn } from "./ui/kit";
 import { Logo } from "./screens";
 import { useMenuNav } from "./nav";
@@ -46,6 +46,8 @@ export function Onboarding() {
   const [busy, setBusy] = useState(false);
   const [gTouched, setGTouched] = useState(false);
   const [fail, setFail] = useState<string | null>(null);
+  const [keep, setKeep] = useState(30);   // days; 0 = no automatic deletion
+  useEffect(() => { fetch("/w/api/access").then((r) => r.json()).then((j) => { if (typeof j.keep_days === "number") setKeep(j.keep_days); }).catch(() => undefined); }, []);
   const root = useRef<HTMLDivElement>(null);
   useMenuNav(root);
   const err = (f: Field) => server[f] ?? (touched[f] ? CHECK[f](v[f]) : null);
@@ -58,12 +60,12 @@ export function Onboarding() {
     setBusy(true); setFail(null);
     try {
       const r = await fetch("/w/api/access", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: v.name.trim(), email: v.email.trim(), key: v.key.trim(), gender }) });
-      let j: { ok?: boolean; name?: string; field?: Field; reason?: string } = {};
+      let j: { ok?: boolean; name?: string; field?: Field; reason?: string; message?: string } = {};
       try { j = await r.json(); } catch { /* not json */ }
       if (j.ok) { confirmSound(); setPlayerName(j.name || v.name.trim()); recheck(); }
       else if (j.field && j.field in CHECK) setServer({ [j.field]: j.reason || (j.field === "key" ? "That key is not valid." : "Check this field.") });
       else if (r.status === 401 || r.status === 403) setServer({ key: "That key is not valid." });
-      else setFail("The game server did not answer. Try again in a moment.");
+      else setFail(j.message || "The game server did not answer. Try again in a moment.");
     } catch { setFail("The game server did not answer. Try again in a moment."); }
     setBusy(false);
   };
@@ -93,6 +95,9 @@ export function Onboarding() {
         {row("key", "Access key", { type: "password", autoComplete: "off", spellCheck: false, placeholder: "Paste your key" }, "Paste the key you were given.")}
         {fail && <p className="g-onb-fail" role="alert">{fail}</p>}
         <Btn variant="primary" size="lg" type="submit" disabled={busy}>{busy ? "Checking…" : "Start"}</Btn>
+        <p className="g-onb-lead" style={{ fontSize: ".8rem", textAlign: "left", fontWeight: 600 }}>
+          <b>What we store.</b> Your name, your email if you give one (it is optional), and your game progress, until the host deletes them. What you write to villagers, a shortened network address, your country and your browser type are {keep > 0 ? `deleted after ${keep} days` : "kept until the host deletes them"}. Backups and technical logs can hold a copy a little longer. If you win, your name is shown on the leaderboard. Please do not type private details in the game.
+        </p>
         <p className="g-legend" aria-hidden="true">↑↓ move between fields · Enter to submit</p>
       </form>
     </div>

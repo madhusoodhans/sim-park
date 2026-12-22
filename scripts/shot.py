@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.on("console", lambda m: m.type == "error" and errors.append(m.text))
     pg.on("pageerror", lambda e: errors.append(str(e)))
     sep = "&" if "?" in a.path else "?"
-    pg.goto(f"http://127.0.0.1:8690{a.path}{sep}key={key}")
+    pg.goto(f"http://127.0.0.1:8690{a.path}{sep}hooks=1&key={key}")
     time.sleep(a.wait)
     if a.js:
         print("js:", pg.evaluate(a.js))

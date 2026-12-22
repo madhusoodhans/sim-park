@@ -1,3 +1,4 @@
+import { hook } from "./hooks";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Anchor, BookOpen, Building2, Cross, BedDouble, GraduationCap, House, Landmark, Landmark as Bank, ShieldCheck, ShoppingCart, Coffee, TreePine, UtensilsCrossed, Wrench, Drama, Laptop, Film } from "lucide-react";
@@ -146,9 +147,9 @@ export const Scenery = memo(function Scenery({ night, anim = true, hour, wet = 0
   const cloud = 0.22;
   const root = useRef<Group>(null);
   const meshes = useMemo(() => { signTex(); const b = new Bld(); addBuildings(b); buildProps(b); return b.build(); }, []);
-  useEffect(() => { (window as unknown as Record<string, unknown>).__islandMeshes = meshes;
-    (window as unknown as Record<string, unknown>).__islandHide = (n: string, v: boolean) => meshes.forEach((m) => { if (m.name === "island_" + n) m.visible = v; });
-    (window as unknown as Record<string, unknown>).__islandTris = () => Object.fromEntries(meshes.map((m) => [m.name, Math.round(m.geometry.attributes.position.count / 3)])); }, [meshes]);
+  useEffect(() => { hook("__islandMeshes", meshes);
+    hook("__islandHide", (n: string, v: boolean) => meshes.forEach((m) => { if (m.name === "island_" + n) m.visible = v; }));
+    hook("__islandTris", () => Object.fromEntries(meshes.map((m) => [m.name, Math.round(m.geometry.attributes.position.count / 3)]))); }, [meshes]);
   useLayoutEffect(() => { meshes.forEach((m) => { m.castShadow = shadows; }); }, [meshes, shadows]);
   useEffect(() => { setNight(night); }, [night]);
   matFor("tin").roughness = 0.55 - wet * 0.3;

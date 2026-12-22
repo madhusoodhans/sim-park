@@ -62,7 +62,7 @@ def list_threads(w, limit=8):
 def summary(w, n_events=14):
     """Compact state text for the director and the judge."""
     c = w.clock()
-    ev = w.q("select kind,npc,target,text from events where kind in ('say','trade','director','move') order by id desc limit ?", (n_events,))[::-1]
+    ev = w.q("select kind,npc,target,text from events where kind in ('say','trade','director','move') and player is null order by id desc limit ?", (n_events,))[::-1]
     lines = [f"{(e['npc'] or '-')}{'->' + e['target'] if e['target'] else ''} [{e['kind']}]: {(e['text'] or '')[:110]}" for e in ev]
     act = w.q("select npc,place,activity from npc_state where active=1")
     since = time.time() - 2.5 * float(w.get("hour_seconds"))

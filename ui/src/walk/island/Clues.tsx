@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { W, getJSON } from "../../api";
 import { G, EV, on } from "../../game/bus";
 
 import { SPECS, terrainH } from "./layout";
 import type { Spec } from "./layout";
 import { DOORS } from "../world";
-import { FALLBACK_CLUES } from "./clues";
 import type { ClueDef } from "./clues";
-import { COLS, PAL, Parts, fit, frameMat, glowTex, markTex, unread, mkCanvas, toTex, useSpot, wrap } from "./clueKit";
+import { COLS, PAL, Parts, fit, frameMat, glowTex, markTex, unread, mkCanvas, toTex, useSpot, wrap, useDispose } from "./clueKit";
+import { hook } from "../hooks";
 import { ScatteredClue } from "./ClueProps";
 import { poseOf, useInspectPose } from "./inspect";
 
@@ -20,7 +19,7 @@ import { poseOf, useInspectPose } from "./inspect";
 
 const BOARD_KINDS: string[] = ["board", "number", "word", "sequence", "cipher"];
 /** the cipher note pinned at the Police Station is a "note" with place police: drawn with the old cipher look */
-const norm = (c: ClueDef): ClueDef => (c.kind === "note" && c.place === "police" && !/puzzle/.test(c.id) ? { ...c, kind: "cipher" } : c);
+const norm = (c: ClueDef): ClueDef => (c.kind === "note" && c.place === "police" && !c.at ? { ...c, kind: "cipher" } : c);
 const isBoard = (c: ClueDef) => BOARD_KINDS.includes(norm(c).kind);
 const BSIZE: Record<string, [number, number]> = { library: [2.5, 1.85], bank: [2.1, 1.55], office: [2.1, 1.4], hospital: [2.1, 1.4], police: [2.7, 1.7] };
 const LSIZE: Record<string, [number, number]> = { number: [1.7, 1.05], word: [1.6, 1.1], sequence: [1.7, 1.08], cipher: [1.7, 1.08] };
@@ -178,7 +177,7 @@ function place(c0: ClueDef, flip: boolean): Placed | null {
   const out: Placed = { c, x, z, ry: s.ry, y: terrainH(x, z) };
   if (c.kind === "sequence") {
     const cols = [...c.text.toLowerCase().matchAll(/red|white|blue|green|yellow|orange|black/g)].map((m) => m[0]).slice(-3);
-    out.buoy = { x: d.x + rx * (u + 2.3) + nx * 0.55 + o[0], z: d.z + rz * (u + 2.3) + nz * 0.55 + o[1], cols: cols.length >= 2 ? cols : ["red", "white", "red"] };
+    out.buoy = { x: d.x + rx * (u + 2.3) + nx * 0.55 + o[0], z: d.z + rz * (u + 2.3) + nz * 0.55 + o[1], cols: cols.length >= 2 ? cols : ["grey", "grey", "grey"] };
   }
   return out;
 }
@@ -188,6 +187,7 @@ function Board({ p }: { p: Placed }) {
   const tex = useMemo(() => drawBoardTex(c, bw, bh), [c, bh, bw]);
   const geo = useMemo(() => boardParts(c), [c]);
   const buoy = useMemo(() => (p.buoy ? buoyParts(p.buoy.cols) : null), [p.buoy]);
+  useDispose(tex); useDispose(geo); useDispose(buoy);
   const gt = useMemo(glowTex, []), mt = useMemo(markTex, []);
   const glow = useRef<THREE.Mesh>(null), mark = useRef<THREE.Sprite>(null);
   const cur = useRef(false), tick = useRef(0);
@@ -213,33 +213,32 @@ function Board({ p }: { p: Placed }) {
   );
 }
 
+/** what an object shows before it is read: writing too faint to make out */
+const SCRAWL = "~~~~~ ~~ ~~~~\n~~~ ~~~~~\n~~~~ ~~~ ~~";
+
 export function Clues() {
-  const [defs, setDefs] = useState<ClueDef[]>(FALLBACK_CLUES);
-  useEffect(() => {
-    let stop = false, n = 0;
-    const go = async () => {
-      try { const c = await getJSON(`${W}/api/game/content`); if (!stop && Array.isArray(c?.clues) && c.clues.length) setDefs((d) => (fromGame.current ? d : (c.clues as ClueDef[]))); }
-      catch { if (!stop && n++ < 6) window.setTimeout(go, 5000); }
-    };
-    go();
-    return () => { stop = true; };
-  }, []);
-  // the player's own list (real clues plus this game's decoys) from GET /api/game: `clues_all`; rebuilt only when the id list changes
-  const fromGame = useRef(false), sig = useRef("");
+  // the player's own objects (real clues plus this game's decoys) from GET /api/game: `clues_all`; rebuilt only when one is added or found
+  const [defs, setDefs] = useState<ClueDef[]>([]);
+  const made = useRef(new Map<string, ClueDef>()), sig = useRef("");
   useEffect(() => {
     const read = () => {
-      const all = G.game?.clues_all;
-      if (!Array.isArray(all) || !all.length) return;
-      const sg = all.map((c: ClueDef) => c.id).join("|");
+      const all = G.game?.clues_all as ClueDef[] | undefined;
+      if (!Array.isArray(all)) return;
+      const sg = all.map((c) => c.id + (c.found ? "+" : "")).join("|");
       if (sg === sig.current) return;
-      sig.current = sg; fromGame.current = true; setDefs(all as ClueDef[]);
+      sig.current = sg;
+      setDefs(all.map((c) => {   // the same object for an unchanged clue, so its texture is not drawn again
+        const k = c.id + (c.found ? "+" : "");
+        let d = made.current.get(k); if (!d) made.current.set(k, (d = c.found ? c : { ...c, text: SCRAWL }));
+        return d;
+      }));
     };
     read();
     return on(EV.state, read);
   }, []);
   const boards = useMemo(() => defs.filter(isBoard).map((c) => place(c, norm(c).kind === "cipher" && defs.some((d) => d.kind === "board" && d.place === c.place))).filter((q): q is Placed => !!q), [defs]);
   useEffect(() => {
-    (window as unknown as Record<string, unknown>).__clues = () => boards.map((q) => ({ id: q.c.id, x: +q.x.toFixed(1), z: +q.z.toFixed(1), ry: q.ry }));
+    hook("__clues", () => boards.map((q) => ({ id: q.c.id, x: +q.x.toFixed(1), z: +q.z.toFixed(1), ry: q.ry })));
   }, [boards]);
   const scattered = useMemo(() => defs.filter((c) => !isBoard(c)), [defs]);
   return <>{boards.map((p) => <Board key={p.c.id} p={p} />)}{scattered.map((c) => <ScatteredClue key={c.id} c={c} />)}</>;

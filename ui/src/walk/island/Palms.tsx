@@ -1,3 +1,4 @@
+import { hook } from "../hooks";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -181,7 +182,7 @@ function PalmInst({ geo, mat, items, cast = true }: { geo: THREE.BufferGeometry;
 export function Palms({ items, q }: { items: Pt[]; q: "low" | "medium" | "high" }) {
   const camera = useThree((s) => s.camera);
   const sv = useMemo(() => ({ value: new THREE.Vector3(0, 1, 0) }), []);
-  useEffect(() => { (window as unknown as Record<string, unknown>).__palms = items; }, [items]);
+  useEffect(() => { hook("__palms", items); }, [items]);
   const dens = q === "low" ? 0.5 : q === "high" ? 1.15 : 0.85;
   const { variants, trunkMat, frondMat, nutMat } = useMemo(() => {
     const variants = PALM_SPECS.map((s) => palmGeometry(s, dens));

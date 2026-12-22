@@ -1,3 +1,4 @@
+import { hook, rt } from "../hooks";
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -9,7 +10,7 @@ import { finaleRefs, finaleState } from "./finale";
 /* The ending: the player jogs down the jetty, steps into the boat, the engine starts, the boat pulls away and heads out to sea towards
    the sun while the camera rises and the island falls behind. ~16 s. Esc or a click skips. Trigger: EV.finale, or window.__finale() for tests. */
 type Walk = { player: { x: number; z: number; yaw: number; vx: number; vz: number }; cam: { yaw: number; pitch: number; dist: number }; edge: number; snap: boolean };
-const W = () => (window as unknown as { __walk: Walk }).__walk;
+const W = () => rt.walk as unknown as Walk;
 const TOTAL = 16.5;
 const HEAD = Math.atan2(-0.55, 0.83);   // out to sea, a little west of south: towards the sunset
 
@@ -57,11 +58,11 @@ export function Finale() {
       wake.pts.visible = true;
     };
     const off = on(EV.finale, start);
-    (window as unknown as Record<string, unknown>).__finale = (t0?: number) => {
+    hook("__finale", (t0?: number) => {
       start();
       const r = run.current;
       if (t0) { while (r.t < t0) { r.t += 0.05; stepBoat(r, 0.05); } }
-    };
+    });
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") finish(); };
     const click = () => finish();
     window.addEventListener("keydown", key); window.addEventListener("pointerdown", click);

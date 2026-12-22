@@ -1,5 +1,6 @@
 /** Defensive reads of the island layout from walk/world.ts (workstream I). Works with the old town layout too. */
 import * as WORLD from "../walk/world";
+import { rt } from "../walk/hooks";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const w = WORLD as unknown as Record<string, any>;
@@ -26,13 +27,10 @@ export function bounds() {
   return { cx, cz, r: Math.max(maxx - minx, maxz - minz) / 2, minx, maxx, minz, maxz };
 }
 
-/** put the player back at the start spot (the Motel door): W exposes window.__respawn(); else the world's SPAWN */
+/** put the player back at the start spot (the Motel door); the world's SPAWN until the walk view has loaded */
 export function respawn() {
-  const win = window as unknown as { __respawn?: () => void; __walk?: { player: { x: number; z: number; yaw?: number } } };
-  if (win.__respawn) { win.__respawn(); return; }
-  const tw = window as unknown as { __teleport?: (x: number, z: number, yaw?: number) => void; __SPAWN?: { x: number; z: number; yaw?: number } };
-  if (tw.__teleport && tw.__SPAWN) { tw.__teleport(tw.__SPAWN.x, tw.__SPAWN.z, tw.__SPAWN.yaw); return; }
-  const sp = (w.SPAWN ?? w.JETTY) as { x: number; z: number; yaw?: number } | undefined, pl = win.__walk?.player;
+  if (rt.teleport && rt.spawn) { rt.teleport(rt.spawn.x, rt.spawn.z, rt.spawn.yaw); return; }
+  const sp = (w.SPAWN ?? w.JETTY) as { x: number; z: number; yaw?: number } | undefined, pl = rt.walk?.player;
   if (sp && pl) { pl.x = sp.x; pl.z = sp.z; if (sp.yaw != null) pl.yaw = sp.yaw; }
 }
-export function focusOn(x: number, z: number, ms = 2200) { (window as unknown as { __focusOn?: (x: number, z: number, ms?: number) => void }).__focusOn?.(x, z, ms); }
+export function focusOn(x: number, z: number, ms = 2200) { rt.focusOn?.(x, z, ms); }

@@ -10,6 +10,7 @@ import { emphasise, useCopy } from "./copy";
 import { setSettings, useSettings } from "./settings";
 import type { QualityPref } from "./settings";
 import { useGame } from "./state";
+import { useStore } from "../store";
 import { BoatIcon, Btn, Kbd, KeyIcon, Modal, Seg, Slider } from "./ui/kit";
 import "./screens.css";
 
@@ -198,16 +199,18 @@ export function Intro() {
 }
 
 /* ---------------- pause ---------------- */
-/** Villagers awake: the town's active NPC count (shared by everyone on this server) */
+/** Villagers awake: the town's active NPC count. It changes the town for everyone on this server, so only the host sees it */
 function VillagersRow() {
+  const owner = useStore().role === "owner";
   const [n, setN] = useState<number | null>(null);
   const [max, setMax] = useState(8);
   useEffect(() => {
+    if (!owner) return;
     let live = true;
     fetch("/w/api/world", { credentials: "same-origin" }).then((r) => r.json()).then((w) => { if (live) { setN(w.n_active ?? null); if (w.max_active) setMax(w.max_active); } }).catch(() => {});
     return () => { live = false; };
-  }, []);
-  if (n == null) return null;
+  }, [owner]);
+  if (!owner || n == null) return null;
   return (
     <div className="g-row"><span className="t">Villagers out and about<small>How many people walk around and chat. Fewer means faster replies.</small></span>
       <Slider label="Villagers out and about" value={n} min={1} max={max} step={1} onChange={(v) => { setN(v); void fetch("/w/api/control", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ n_active: v }) }); }} fmt={(v) => String(v)} /></div>

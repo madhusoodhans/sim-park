@@ -32,12 +32,11 @@ function DecCard({ d, thr, now }: { d: J; thr: Record<string, number>; now: numb
       <div className="dec-h">
         <Badge size="sm" tone={guard ? "warning" : "info"}>{guard ? "Guard, CPU" : "Judge, GPU"}</Badge>
         <span className="muted small">{d.caller}</span>
-        {blocked && <Badge size="sm" tone="danger" icon={<ShieldAlert size={12} strokeWidth={1.75} />}>Blocked</Badge>}
+        {blocked && <Badge size="sm" tone="danger" icon={<ShieldAlert size={12} strokeWidth={1.75} />}>Over the limit</Badge>}
         <span className="grow" />
         <span className="num small">{fmt(d.ms, 0)} ms</span>
         <span className="muted small num">{Math.max(0, Math.round(now / 1000 - d.ts))} s ago</span>
       </div>
-      <p className="dec-s small">{String(d.state ?? "").replace(/\s+/g, " ").slice(0, 160)}</p>
       <div className="dec-q">
         {entries.map(([k, a]) => a.type === "choice"
           ? Object.entries<number>(a.probabilities ?? {}).map(([opt, p]) => <Prob key={k + opt} label={`${k}: ${opt}`} p={p} chosen={opt === a.choice} />)
@@ -55,7 +54,7 @@ export function D3() {
   const thr = useMemo(() => {
     const t: Record<string, number> = {};
     for (const r of routerConfig.data?.recipes ?? []) for (const s of r.signals ?? []) if (s.threshold != null) t[s.name] = s.threshold;
-    return t;
+    return { ...t, ...(routerConfig.data?.guard_thresholds ?? {}) };   // the engine applies the guard's own limits
   }, [routerConfig.data]);
 
   const stats = useMemo(() => {
@@ -77,17 +76,17 @@ export function D3() {
   return (
     <div className="page">
       <div className="two">
-        <Panel title="D3 decision model on the GPU" sub="vela3.1-pico-150m: routing signals and the director's and engine's judge questions">
+        <Panel title="D3 decision model on the GPU" sub="vela3.1-pico-150m: the director's and engine's judge questions, last 60 s. Routing signals go to the same model but are timed by the router (Machine tab)">
           <div className="big-stats">
             <div><span className="muted small">Median latency</span><b className="num">{fmt(stats.gpu.ms_p50, 0)}<small> ms</small></b></div>
-            <div><span className="muted small">95th percentile</span><b className="num">{fmt(stats.gpu.ms_p95, 0)}<small> ms</small></b></div>
+            <div><span className="muted small">95th percentile</span><b className="num">{fmt(stats.gpu.ms_p95, 0)}<small> ms (n {stats.gpu.n ?? 0})</small></b></div>
             <div><span className="muted small">Calls</span><b className="num">{fmt(stats.gpu.calls_per_s, 2)}<small> /s</small></b></div>
           </div>
         </Panel>
-        <Panel title="Vela guard on the CPU" sub="Screens visitor messages (attack, abuse, off-world) before an NPC sees them">
+        <Panel title="Vela guard on the CPU" sub="Screens visitor messages (attack, abuse, off-world) before an NPC sees them, last 60 s">
           <div className="big-stats">
             <div><span className="muted small">Median latency</span><b className="num">{fmt(stats.cpu.ms_p50, 0)}<small> ms</small></b></div>
-            <div><span className="muted small">95th percentile</span><b className="num">{fmt(stats.cpu.ms_p95, 0)}<small> ms</small></b></div>
+            <div><span className="muted small">95th percentile</span><b className="num">{fmt(stats.cpu.ms_p95, 0)}<small> ms (n {stats.cpu.n ?? 0})</small></b></div>
             <div><span className="muted small">Calls</span><b className="num">{fmt(stats.cpu.calls_per_s, 2)}<small> /s</small></b></div>
           </div>
         </Panel>
@@ -111,8 +110,8 @@ export function D3() {
         <div className="legend small muted"><span><i style={{ background: "var(--series-1)" }} />Judge on GPU</span><span><i style={{ background: "var(--series-3)" }} />Guard on CPU</span></div>
       </Panel>
 
-      <Panel title="Live decisions" right={<SegmentedControl label="Filter decisions" value={filter} onValueChange={setFilter} options={[{ value: "all", label: "All" }, { value: "judge", label: "Judge" }, { value: "guard", label: "Guard" }, { value: "blocked", label: "Blocked" }]} />}
-        sub="Each bar is the model's probability. A marker shows the threshold that triggers a block.">
+      <Panel title="Live decisions" right={<SegmentedControl label="Filter decisions" value={filter} onValueChange={setFilter} options={[{ value: "all", label: "All" }, { value: "judge", label: "Judge" }, { value: "guard", label: "Guard" }, { value: "blocked", label: "Over the limit" }]} />}
+        sub="Each bar is the model's probability. A marker shows the limit. The text that was judged is not stored.">
         {shown.length === 0 ? <Empty>No decisions match yet.</Empty> : <ul className="decs">{shown.map((d) => <DecCard key={d.id} d={d} thr={thr} now={now} />)}</ul>}
       </Panel>
     </div>

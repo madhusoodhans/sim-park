@@ -1,11 +1,9 @@
 #!/bin/bash
-cd "$(dirname "$0")/.."
-for f in engine mcp; do
-  if [ -f data/$f.pid ]; then kill "$(cat data/$f.pid)" 2>/dev/null; rm -f data/$f.pid; fi
-done
-rm -f data/api.pid
-sleep 2
-.venv/bin/python - <<'P'
+# Stop the engine and the MCP server, and wait until they are gone (an engine up to v0.9.1 can need 2 minutes).
+cd "$(dirname "$0")/.." || exit 1
+. scripts/lib.sh
+scripts/svc.sh stop mcp engine || exit 1
+"$PY" - <<'P'
 from town.world import World
 w = World(); w.x("update npc_state set active=0, activity='asleep'"); print("town stopped")
 P

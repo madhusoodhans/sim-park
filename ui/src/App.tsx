@@ -56,6 +56,7 @@ function Header() {
   const { overview: o, world, tUp, wUp } = useStore();
   const sv = o?.serving;   // this game's requests, one 60 s window (telemetry serving_summary; definitions in docs/METRICS.md)
   const srv = o?.servers?.qwen4?.w60;   // the whole vLLM server over the same 60 s (shared with every other client of the GPU)
+  const pw = o?.player_wait, fw = pw?.first_word_s;   // from "send" to the first visible word, last hour (the engine writes one row per player line)
   const awake = world.data?.n_active ?? 0;
   const conc = sv?.concurrency_generating as number | undefined, spd = sv?.speed_per_user_tps as number | undefined;
   const tpot50 = sv?.tpot_ms?.p50 as number | undefined, ttft95 = sv?.ttft_s?.p95 as number | undefined;
@@ -63,18 +64,18 @@ function Header() {
   return (
     <header className="hdr">
       <div className="kpis">
-        <Kpi label="NPCs generating" value={fmt(conc, 2)} unit={` of ${awake}`} sub={`mean over ${W} · now ${o?.live?.generating ?? 0}`}
-          info={<>Mean number of this game's requests in their generation phase (first token to last), averaged over the last {W}: the sum of each request's (end-to-end latency − TTFT), divided by {W} (Little's law). The rest of the time an NPC is reading a tool result, walking or pausing.</>} />
-        <Kpi label="Output throughput" value={fmt(sv?.output_tps, 0)} unit=" tok/s" sub={`this game, ${W} · GPU server ${fmt(srv?.output_tps, 0)}`}
-          info={<>Output tokens of this game's requests that finished in the last {W}, divided by {W} (the output token throughput of vLLM bench serve and GenAI-Perf). It averages over idle gaps, so it can be lower than one request's speed: {fmt(conc, 2)} NPCs generating on average × {fmt(spd, 0)} tok/s each ≈ {fmt((conc ?? 0) * (spd ?? 0), 0)} tok/s. The GPU server figure counts every client of the shared vLLM server, not only this game.</>} />
-        <Kpi label="Output speed per NPC" value={fmt(sv?.speed_per_request_tps?.p50, 0)} unit=" tok/s" state={tpot50 == null ? undefined : tpot50 <= 20 ? "ok" : "bad"} sub={`1/TPOT median · TPOT p50 ${fmt(tpot50, 1)} ms, p99 ${fmt(sv?.tpot_ms?.p99, 1)} ms`}
-          info={<>TPOT (time per output token) = (end-to-end latency − TTFT) / (output tokens − 1), per streamed request, first token excluded (vLLM bench serve). Shown as 1/TPOT at the median request over {W}. Goal: TPOT ≤ 20 ms (50 tok/s). Qwen4 uses MTP speculative decoding, so each step can emit several tokens ({fmt(srv?.spec_acceptance_len, 2)} on average).</>} />
-        <Kpi label="TTFT p95" value={fmt(ttft95, 2)} unit=" s" state={ttft95 == null ? undefined : ttft95 <= 3 ? "ok" : "bad"} sub={`p50 ${fmt(sv?.ttft_s?.p50, 2)} s · goal ≤ 3 s · n ${sv?.ttft_s?.n ?? 0}`}
-          info={<>Time to first token: from the request leaving the metering proxy to the first streamed chunk that carries a generated token (content, reasoning or a tool call). Includes the router, queueing and prefill. 95th percentile over the last {W}.</>} />
-        <Kpi label="GPU use" value={fmt(o?.gpu?.busy_pct_60s ?? o?.gpu?.busy_pct, 0)} unit="%" sub={o ? `whole GPU, mean ${W} · ${fmt(o.gpu?.power_w_60s ?? o.gpu?.power_w, 0)} W · ${fmt(o.gpu?.vram_used_gb, 0)} GB` : undefined}
-          info={<>rocm-smi "GPU use (%)", sampled every second and averaged over {W}: the share of time the GPU was running any kernel, for every app on it. It is not a measure of how much of its compute is used.</>} />
-        <Kpi label="Prefill computed" value={fmt(sv?.prefill_computed_tps, 0)} unit=" tok/s" sub={sv?.prompt_cached_pct != null ? `of ${fmt((sv?.input_tps ?? 0) / 1000, 1)}k prompt tok/s · ${fmt(sv.prompt_cached_pct, 0)}% cached` : undefined}
-          info={<>Every turn re-sends the NPC's whole context. Prompt tokens per second for this game over {W}: {fmt(sv?.input_tps, 0)}. Of those, {fmt(sv?.prompt_cached_pct, 1)}% are served from the prefix cache (usage.prompt_tokens_details.cached_tokens), so only {fmt(sv?.prefill_computed_tps, 0)} tok/s had to be computed. This is the prefill work the game asked for, not the GPU's prefill capacity.</>} />
+        <Kpi label="Requests generating" value={fmt(conc, 2)} sub={`mean over ${W} · now ${o?.live?.generating ?? 0} · ${awake} villagers awake`}
+          info={<>Mean number of this game's requests in their generation phase (first token to last), averaged over the last {W}: the sum of each request's (last token time − first token time), divided by {W} (Little's law). Villagers, the director and player chats all count. The rest of the time an NPC is reading a tool result, walking or pausing.</>} />
+        <Kpi label="Output now (live load)" value={fmt(sv?.output_tps, 0)} unit=" tok/s" sub={`this game, ${W} · GPU server ${fmt(srv?.output_tps, 0)}`}
+          info={<>Output tokens of this game's requests that finished in the last {W}, divided by {W}. This is the load that arrived, not what the GPU can do: the measured capacity is in the Capacity tab. It averages over idle gaps, so it can be lower than one request's speed: {fmt(conc, 2)} requests generating on average × {fmt(spd, 0)} tok/s each ≈ {fmt((conc ?? 0) * (spd ?? 0), 0)} tok/s. The GPU server figure counts every client of the shared vLLM server, not only this game.</>} />
+        <Kpi label="Speed per request" value={fmt(sv?.speed_per_request_tps?.p50, 0)} unit=" tok/s" state={tpot50 == null ? undefined : tpot50 <= 20 ? "ok" : "bad"} sub={`1/TPOT median · TPOT p50 ${fmt(tpot50, 1)} ms · n ${sv?.tpot_ms?.n ?? 0}`}
+          info={<>TPOT (time per output token) = (last token time − first token time) / (output tokens − 1), per streamed request (vLLM bench serve). Shown as 1/TPOT at the median request over {W}. Goal: TPOT ≤ 20 ms (50 tok/s). Qwen4 uses MTP speculative decoding, so each step can emit several tokens ({fmt(srv?.spec_acceptance_len, 2)} on average).</>} />
+        <Kpi label="Model TTFT p95" value={fmt(ttft95, 2)} unit=" s" state={ttft95 == null ? undefined : ttft95 <= 3 ? "ok" : "bad"} sub={ttft95 == null && sv?.ttft_s ? `p50 ${fmt(sv.ttft_s.p50, 2)} s · p95 needs 20 requests, n ${sv.ttft_s.n}` : `p50 ${fmt(sv?.ttft_s?.p50, 2)} s · goal ≤ 3 s · n ${sv?.ttft_s?.n ?? 0}`}
+          info={<>Time to first token: from the request leaving the metering proxy to the first streamed chunk that carries a generated token (content, reasoning or a tool call). Includes the router, queueing and prefill. It does not include the safety check or the agent, so a player waits longer: see Player wait. 95th percentile over the last {W}, shown from 20 requests on.</>} />
+        <Kpi label="GPU use" value={fmt(o?.gpu?.busy_pct_60s ?? o?.gpu?.busy_pct, 0)} unit="%" sub={o ? `whole GPU, mean 60 s · ${fmt(o.gpu?.power_w_60s ?? o.gpu?.power_w, 0)} W · ${fmt(o.gpu?.vram_used_gb, 0)} GB` : undefined}
+          info={<>rocm-smi "GPU use (%)", sampled every second and averaged over 60 s: the share of time the GPU was running any kernel, for every app on it. It is not a measure of how much of its compute is used.</>} />
+        <Kpi label="Player wait, median" value={fmt(fw?.p50, 1)} unit={fw ? " s" : undefined} sub={!pw?.available ? "not recorded yet" : `p95 ${fw?.p95 != null ? `${fmt(fw.p95, 1)} s` : "needs 20"} · n ${fw?.n ?? 0} · last hour`}
+          info={<>What a player really waits: from sending a line to the first visible word. It includes the safety check{pw?.guard_ms ? ` (median ${fmt(pw.guard_ms.p50, 0)} ms)` : ""}, waiting for the villager, the agent, the router and the model. Lines that the safety check stopped are not counted here. Player lines are rare, so the window is one hour.</>} />
       </div>
       <div className="hdr-r">
         <span className={`live ${tUp && wUp ? "up" : "down"}`} role="status"><i />{tUp && wUp ? "Live" : tUp || wUp ? "Partly live" : "Reconnecting"}</span>
@@ -84,11 +85,15 @@ function Header() {
 }
 
 const HOOD_VIEWS = VIEWS.filter(([v]) => v !== "walk");
+const OWNER_VIEWS = ["d3", "director"];   // guard and judge inputs, storylines: the server refuses them to players
 
 function Hood() {
   const { hood, openHood, closeHood, status } = useGame();
   const copy = useCopy();
-  const view = HOOD_VIEWS.some(([v]) => v === hood) ? (hood as string) : "town";
+  const { role, setHoodOpen } = useStore();
+  const views = role === "owner" ? HOOD_VIEWS : HOOD_VIEWS.filter(([v]) => !OWNER_VIEWS.includes(v));
+  const view = views.some(([v]) => v === hood) ? (hood as string) : "town";
+  useEffect(() => { setHoodOpen(true); return () => setHoodOpen(false); }, [setHoodOpen]);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { const prev = document.activeElement as HTMLElement | null; ref.current?.focus(); return () => prev?.focus?.(); }, []);
   useMenuNav(ref, closeHood);
@@ -100,7 +105,7 @@ function Hood() {
       </div>
       <Header />
       <nav className="nav" aria-label="Views">
-        <Tabs value={view} tabs={HOOD_VIEWS as unknown as readonly (readonly [string, string])[]} onChange={(v) => openHood(v)} label="Behind the scenes views" />
+        <Tabs value={view} tabs={views as unknown as readonly (readonly [string, string])[]} onChange={(v) => openHood(v)} label="Behind the scenes views" />
       </nav>
       <main className="main">
         <Suspense fallback={<div className="page note">Loading view</div>}>
@@ -121,6 +126,8 @@ function Hood() {
 
 function Shell() {
   const { status, menu, setMenu, hood, finale, openHood, access } = useGame();
+  const { setSignedIn } = useStore();
+  useEffect(() => { setSignedIn(access === "ok"); }, [access, setSignedIn]);
   const playing = status === "playing" || status === "paused";
   // menu music: onboarding, title, intro slides and the pause menu only
   const wantMusic = access === "need" || status === "title" || status === "intro" || (playing && menu !== null) || status === "paused";

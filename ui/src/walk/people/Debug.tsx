@@ -1,3 +1,4 @@
+import { rt } from "../hooks";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Humanoid } from "../Humanoid";
 import { castIds, useSpec } from "./cast";
@@ -19,7 +20,7 @@ const STILL = { current: { walk: 0, speed: 0, talk: false, paused: false } as An
 function LineupCam({ x, z, i, d, hgt, side, abs }: { x: number; z: number; i: number; d: number; hgt: number; side: number; abs?: number[][] }) {
   const { camera } = useThree();
   const px = x + (i % 7) * 1.5, pz = z + Math.floor(i / 7) * 2.2;
-  (window as unknown as { __walk: { tourOn: boolean } }).__walk.tourOn = true;
+  (rt.walk as unknown as { tourOn: boolean }).tourOn = true;
   useFrame(() => { if (abs) { camera.position.set(abs[0][0], abs[0][1], abs[0][2]); camera.lookAt(abs[1][0], abs[1][1], abs[1][2]); } else { camera.position.set(px + side, hgt, pz - d); camera.lookAt(px, hgt - 0.05, pz); } });
   return null;
 }

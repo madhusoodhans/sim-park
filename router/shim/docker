@@ -1,0 +1,8 @@
+#!/bin/bash
+# The vllm-sr CLI has no option for container log limits, and its router writes over 1 GB of log in 3 days. router/up.sh puts this
+# directory first in PATH for the CLI only: `docker run` and `docker create` get limits, everything else passes through unchanged.
+PATH=${PATH#"$(cd "$(dirname "$0")" && pwd)":}
+case "${1:-}" in
+  run|create) a=$1; shift; exec docker "$a" --log-opt "max-size=${ROUTER_LOG_SIZE:-50m}" --log-opt max-file=3 "$@" ;;
+esac
+exec docker "$@"

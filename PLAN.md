@@ -42,7 +42,7 @@ D3 only decides thinking on or off; the model is always Qwen4. `turn` and `hard`
 | `results/calib/20261210-161736` (D3 on GPU pico) | TTFT p95 <= 1.1 s at every N; decode passes up to N=48 |
 | `results/calib/20261211-043440` (N=48 verify, guard back on CPU vela3.1-fast) | decode median 66.9 tok/s per NPC, slowest-NPC p05 53.8, TTFT p95 0.75 s, zero preemptions, guard catch 83% |
 
-**Chosen town size: 16 active NPCs by default, 32 at most** (`TOWN_MAX_ACTIVE`, default 32). `results/calib/20261211-080536` re-ran the sweep with 8k-token session pages: decode median 51.8 at N=24, 51.5 at N=32, 48.2 at N=40. The earlier N=48 result predates session paging. Rules: decode median >= 50 tok/s per NPC, TTFT p95 <= 3 s, zero preemptions, accuracy within 2 points of N=1.
+**These sweeps are superseded and support no capacity claim.** `results/calib/20261211-080536` re-ran the sweep with 8k-token session pages: decode median 51.8 tok/s at N=24, 51.5 at N=32, 48.2 at N=40, but the slowest 5% of villagers ran at 46.4 at N=32, and every level above the baseline failed the sweep's rules. One run per level, on an earlier town and routing setup. The code allows 8 active NPCs by default (`TOWN_MAX_ACTIVE`). Current numbers: `docs/METRICS.md`.
 
 ## The town (Phases 1–3)
 
@@ -89,7 +89,7 @@ D3 only decides thinking on or off; the model is always Qwen4. `turn` and `hard`
 4. **Routing:** a flow from requests to decisions to models, plus a live log of the router's choices.
 5. **D3 and Vela:** each question, p(yes) against its threshold, and the outcome; blocked visitor messages.
 6. **Director timeline:** the story threads, events and interventions.
-7. **Capacity:** the calibration curves with the chosen N marked.
+7. **Capacity:** the benchmark of the model server, with its conditions.
 
 ## Phase 4
 
