@@ -2,7 +2,7 @@
 
 All notable changes, summarised from the git history of branch `escape-v1`. Dates are commit dates (all December 2026).
 
-## v0.9.2 (not released yet): fixes after a technical review
+## v0.9.2 (2026-12-22): fixes after a technical review
 
 Before updating a running copy read "Updating" in docs/HOSTING.md. Everybody has to log in again, and saves from before this version are not linked to the new logins.
 
