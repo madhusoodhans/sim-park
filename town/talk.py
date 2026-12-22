@@ -102,7 +102,7 @@ class Talk:
         for i in cast:
             n = content.npc(i) or {}
             people.append(f"- {i}: {n.get('name', i)}, {n.get('role', 'resident')}. {n.get('persona', '')[:200]} Speech: {n.get('speech_style', 'plain')}.")
-        return ("You write very short overheard conversations between residents of Sim Park, a cosy, slightly uncanny small town where the same day keeps repeating. Reply with JSON only.",
+        return ("You write very short overheard conversations between residents of Questopia, a cosy, slightly uncanny small town where the same day keeps repeating. Reply with JSON only.",
                 f"Place: {content.place_name(place)}.\nPeople:\n" + "\n".join(people) + f"\n\nBrief: {brief}\n\n"
                 f"Write {'4' if len(cast) < 3 else '5'} lines of dialogue, alternating speakers, spoken aloud, each at most 18 words, no narration, no stage directions, in each person's own voice. "
                 f"Use only these speaker ids: {', '.join(cast)}. Nobody mentions a traveller, visitor or player.\n"

@@ -1,4 +1,4 @@
-"""Sim Park engine: NPC loops, work dispatcher, visitors + guard, consistency sampler. Also serves the control API (api.py).
+"""Questopia engine: NPC loops, work dispatcher, visitors + guard, consistency sampler. Also serves the control API (api.py).
 
   python -m town.engine        # engine + API on :8691
 """

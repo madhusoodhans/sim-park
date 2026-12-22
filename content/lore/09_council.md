@@ -1,6 +1,6 @@
-# Rules of the Sim Park City Council
+# Rules of the Questopia City Council
 
-The city council governs Sim Park and meets in Town Hall. This book gathers its standing rules and its budget.
+The city council governs Questopia and meets in Town Hall. This book gathers its standing rules and its budget.
 
 The city council meets on the first Tuesday of every month at 7:00 in the evening.
 

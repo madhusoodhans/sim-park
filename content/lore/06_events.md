@@ -1,6 +1,6 @@
-# Annual Events of Sim Park
+# Annual Events of Questopia
 
-Sim Park keeps a calendar of community events. The main ones are the Science Fair, the Summer Concert in the Village Green and the Harvest Fair.
+Questopia keeps a calendar of community events. The main ones are the Science Fair, the Summer Concert in the Village Green and the Harvest Fair.
 
 The School Science Fair is held every March, and the winner receives the Gold Beaker trophy.
 

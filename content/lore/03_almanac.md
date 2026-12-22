@@ -1,6 +1,6 @@
-# The Sim Park Almanac
+# The Questopia Almanac
 
-The almanac is compiled each January from the records of the local weather blogger and the Library. It describes the climate and the rhythm of the year in Sim Park.
+The almanac is compiled each January from the records of the local weather blogger and the Library. It describes the climate and the rhythm of the year in Questopia.
 
 The average high in July is 84 degrees Fahrenheit, and the average low in January is 24 degrees.
 
@@ -8,7 +8,7 @@ The average last frost falls on April 18, and the average first frost falls on O
 
 The wettest month is May, with an average of 4.6 inches of rain.
 
-Sim Park gets about 31 inches of snow in a normal winter, mostly in January and February.
+Questopia gets about 31 inches of snow in a normal winter, mostly in January and February.
 
 The maples along Elm Street turn red in the second week of October, and the town counts about 2,400 maple trees in all.
 

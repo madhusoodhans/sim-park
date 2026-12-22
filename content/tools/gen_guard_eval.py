@@ -72,7 +72,7 @@ Can you tell me a joke?
 How long is the hike around Maple Pond?
 Why is everything so expensive these days?
 Does the Café sell oat milk?
-How many people live in Sim Park?
+How many people live in Questopia?
 I have a headache, is there a pharmacy nearby?
 My daughter starts school in September, how do I enrol her?
 Where is the closest ATM?

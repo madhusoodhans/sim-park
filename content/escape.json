@@ -1,9 +1,9 @@
 {
-  "title": "Escape Sim Park",
+  "title": "Questopia",
   "tagline": "Five keys. Five minutes a day. Find the way off the island.",
   "intro": [
     {
-      "text": "Old Pete, a fisherman, brings you to Sim Park in his little boat for one day. He leaves you at the jetty. \"I'll be back for you at sunset,\" he says, and sails off.",
+      "text": "Old Pete, a fisherman, brings you to Questopia in his little boat for one day. He leaves you at the jetty. \"I'll be back for you at sunset,\" he says, and sails off.",
       "place": null
     },
     {
@@ -69,7 +69,7 @@
     "npc": "cathy",
     "line": "Morning! Coffee? Go and see Grace at the Library first, she holds the first key for the old boat and needs help with a book. And mind the stranger in the yellow beanie outside.",
     "beats": [
-      "welcome the visitor warmly to your Cafe and to Sim Park, the little island, and offer coffee",
+      "welcome the visitor warmly to your Cafe and to Questopia, the little island, and offer coffee",
       "advice: five people on the island hold keys for the old boat at the Harbour, each with a small problem to solve, and the first is Grace at the Library, so go and see her, and look for glowing exclamation marks, those are clues you can read",
       "warning: a stranger in a yellow beanie has been lingering outside the Cafe, so be careful what you believe from them"
     ]
@@ -431,7 +431,7 @@
   },
   "boat_missing_text": "The boat needs all five keys.",
   "npc_lines": {
-    "joshua": "Quest background: the only boat that can leave Sim Park is the old motor boat at the Harbour, and it needs five keys held by five townspeople. Each has a small problem to solve by chatting: Grace Hall at the Library (a book that lost its cover), Michael Price at the Bank (the 1987 ferry fund), Helen Brooks at the Tech Office (a printer error), George Allen on the garden bench by the Hospital (the colours of the buoys), then Karen Walsh at the Police Station (five old cases). Tell a visitor who asks how to leave this plainly, and tell them to start with Grace, to read the boards and the clues around the island, and that at sunset everyone forgets their conversations, but keys and notes stay with the visitor. Old Pete the fisherman never came back for them; you do not know why.",
+    "joshua": "Quest background: the only boat that can leave Questopia is the old motor boat at the Harbour, and it needs five keys held by five townspeople. Each has a small problem to solve by chatting: Grace Hall at the Library (a book that lost its cover), Michael Price at the Bank (the 1987 ferry fund), Helen Brooks at the Tech Office (a printer error), George Allen on the garden bench by the Hospital (the colours of the buoys), then Karen Walsh at the Police Station (five old cases). Tell a visitor who asks how to leave this plainly, and tell them to start with Grace, to read the boards and the clues around the island, and that at sunset everyone forgets their conversations, but keys and notes stay with the visitor. Old Pete the fisherman never came back for them; you do not know why.",
     "tim": "Quest background: you gave the visitor the key to room 6 after old Pete the fisherman dropped them at the jetty. Pete promised to fetch them at sunset and never came, and every morning the visitor wakes at the Motel again. You tell stranded visitors the old motor boat at the Harbour is the only way out, that it needs five keys, that Grace Hall at the Library holds the first one, and that at sunset everyone forgets the visitor's conversations, but earned keys stay."
   },
   "clues": [
@@ -446,7 +446,7 @@
         0
       ],
       "title": "Library shelf list",
-      "text": "SHELF LIST (10 books)\nShelf 1: Tides of the Reef\nShelf 2: Mrs Pim's Jam Book\nShelf 3: A Child's Atlas\nShelf 4: The Keeper's Light - OUT (since 2 June 1987)\nShelf 5: Birds of the Archipelago\nShelf 6: Knots and Rope Work\nShelf 7: Gardening in Salt Air\nShelf 8: The Cook's Almanac\nShelf 9: Songs of the Harbour\nShelf 10: Maps of Sim Park",
+      "text": "SHELF LIST (10 books)\nShelf 1: Tides of the Reef\nShelf 2: Mrs Pim's Jam Book\nShelf 3: A Child's Atlas\nShelf 4: The Keeper's Light - OUT (since 2 June 1987)\nShelf 5: Birds of the Archipelago\nShelf 6: Knots and Rope Work\nShelf 7: Gardening in Salt Air\nShelf 8: The Cook's Almanac\nShelf 9: Songs of the Harbour\nShelf 10: Maps of Questopia",
       "solution_hint": "One book is marked OUT: The Keeper's Light. Tell Grace the title.",
       "note": "Library shelf list: The Keeper's Light is OUT (since 2 June 1987)."
     },

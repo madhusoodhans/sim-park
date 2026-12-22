@@ -19,7 +19,7 @@ export interface Moment { id: number; n: number; name: string; total: number; ne
 export type FinalePhase = "none" | "running" | "done";
 
 export const FALLBACK_CONTENT: J = {
-  title: "Escape Sim Park", tagline: "One day. Five keys. No way out.", intro: [],
+  title: "Questopia", tagline: "One day. Five keys. No way out.", intro: [],
   controls: [["Arrow keys or WASD", "walk"], ["Space", "talk"], ["M", "map"], ["Esc", "pause menu"], ["Enter", "send your message"]],
   difficulties: [{ id: "easy", name: "Easy", available: true }, { id: "medium", name: "Medium", available: false }, { id: "hard", name: "Hard", available: false }],
 };

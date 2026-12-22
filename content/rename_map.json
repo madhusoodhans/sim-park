@@ -1,10 +1,10 @@
 {
- "town": "Sim Park",
+ "town": "Questopia",
  "people": {
   "hesper": {
    "id": "susan",
    "name": "Susan Bennett",
-   "job": "Mayor of Sim Park, chairs Town Hall meetings",
+   "job": "Mayor of Questopia, chairs Town Hall meetings",
    "home": "homes",
    "work": "city_hall",
    "role": "mayor"
@@ -76,7 +76,7 @@
   "cassian": {
    "id": "richard",
    "name": "Richard Coleman",
-   "job": "Head librarian of Sim Park Library",
+   "job": "Head librarian of Questopia Library",
    "home": "homes",
    "work": "library",
    "role": "head librarian"
@@ -108,7 +108,7 @@
   "ilsa": {
    "id": "sarah",
    "name": "Sarah Kelly",
-   "job": "Doctor at Sim Park Hospital",
+   "job": "Doctor at Questopia Hospital",
    "home": "homes",
    "work": "hospital",
    "role": "doctor"
@@ -228,7 +228,7 @@
   "casimir": {
    "id": "ryan",
    "name": "Ryan Stark",
-   "job": "Head park ranger of Sim Park Park",
+   "job": "Head park ranger of Questopia Park",
    "home": "homes",
    "work": "park",
    "role": "park ranger"
@@ -404,7 +404,7 @@
   "rosalind": {
    "id": "rebecca",
    "name": "Rebecca Doyle",
-   "job": "Editor of the Sim Park Gazette (online), works from home",
+   "job": "Editor of the Questopia Gazette (online), works from home",
    "home": "homes",
    "work": "homes",
    "role": "editor"
@@ -420,7 +420,7 @@
   "jory": {
    "id": "adam",
    "name": "Adam Fields",
-   "job": "Reporter for the Sim Park Gazette, works from home",
+   "job": "Reporter for the Questopia Gazette, works from home",
    "home": "homes",
    "work": "homes",
    "role": "reporter"
@@ -436,7 +436,7 @@
   "alder": {
    "id": "mark",
    "name": "Mark Thompson",
-   "job": "Principal of Sim Park School",
+   "job": "Principal of Questopia School",
    "home": "homes",
    "work": "school",
    "role": "school principal"
@@ -516,7 +516,7 @@
   "director": {
    "id": "director",
    "name": "The Mayor's Office",
-   "job": "Story director of Sim Park",
+   "job": "Story director of Questopia",
    "home": "city_hall",
    "work": "city_hall",
    "role": "director"

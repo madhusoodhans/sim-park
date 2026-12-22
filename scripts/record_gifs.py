@@ -5,7 +5,7 @@
 
 Needs: the stack up (./up.sh), `pip install playwright && playwright install chromium`, and ffmpeg on PATH.
 The owner key is read from ui/.access-key at run time. It is never printed, and the key field is switched to
-type=password before it is filled, so the key does not appear in the recording either.
+masked with a CSS rule (-webkit-text-security) before it is filled, and the script stops if the mask is missing, so the key never appears in the recording.
 
 One browser session (fresh player) is recorded as a single video; each clip is then cut out by timestamp and converted to a
 GIF with an ffmpeg palette (palettegen/paletteuse). Clips longer than --max-seconds are sped up to fit. Every GIF is kept under
@@ -46,7 +46,7 @@ def main():
     from playwright.sync_api import sync_playwright
     os.makedirs(a.out, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="gifs-")
-    marks = {}   # clip -> (start, end) seconds since the video began
+    marks = {}; skips = {}   # clip -> (start, end) seconds since the video began
     failed = []
 
     with sync_playwright() as p:
@@ -72,10 +72,17 @@ def main():
             pg.get_by_label("Your name").wait_for(timeout=60000); time.sleep(1.2)
             pg.get_by_label("Your name").press_sequentially(a.name, delay=140)
             pg.get_by_role("radio", name=a.gender, exact=True).click(); time.sleep(.6)
-            pg.evaluate("document.querySelector('input[autocomplete=off]').type = 'password'")   # mask the key in the video
-            pg.get_by_label("Access key").press_sequentially(key, delay=25); time.sleep(.8)
-            pg.get_by_role("button", name="Start").click(); time.sleep(3)
+            # mask the key in the video with a CSS rule (React re-renders reset a changed input type, so never rely on type=password)
+            pg.add_style_tag(content="input[autocomplete=off], input[autocomplete=off]:focus { -webkit-text-security: disc !important; }")
+            kf = pg.get_by_label("Access key")
+            if kf.evaluate("e => getComputedStyle(e).webkitTextSecurity") != "disc":
+                raise SystemExit("refusing to record: the access key field is not masked")
+            kf.press_sequentially(key, delay=25); time.sleep(.8)
+            if kf.evaluate("e => getComputedStyle(e).webkitTextSecurity") != "disc":
+                raise SystemExit("refusing to record: the access key field lost its mask")
+            pg.get_by_role("button", name="Start").click(); t_load = now(); time.sleep(3)
             pg.wait_for_selector(".w3-loading", state="detached", timeout=240000)
+            skips["onboarding"] = (t_load + 1.5, now() - 0.5)   # keep ~1.5 s of the loading screen, cut the rest
             pg.get_by_role("button", name="Play", exact=True).wait_for(); time.sleep(3)
         # intro -> day
         pg.get_by_role("button", name="Play", exact=True).click(); time.sleep(3)
@@ -142,11 +149,17 @@ def main():
         ctx.close(); b.close()
         webm = video.path()
 
-    def convert(src, dst, start, end):
-        dur = max(end - start, 1.0); speed = max(1.0, dur / a.max_seconds)
+    def convert(src, dst, start, end, skip=None):
+        dur = max(end - start, 1.0); cut = ""
+        if skip and start < skip[0] < skip[1] < end:   # drop a stretch (e.g. the loading screen); times are relative to -ss start
+            cut = f"select='not(between(t\\,{skip[0] - start:.2f}\\,{skip[1] - start:.2f}))',setpts=N/(25*TB),"
+            eff = dur - (skip[1] - skip[0])
+        else:
+            eff = dur
+        speed = max(1.0, eff / a.max_seconds)
         fps, width, colors = a.fps, a.width, 128
         for _ in range(6):
-            vf = (f"fps={fps},scale={width}:-1:flags=lanczos,setpts=PTS/{speed:.3f},split[x][y];"
+            vf = (f"{cut}fps={fps},scale={width}:-1:flags=lanczos,setpts=PTS/{speed:.3f},split[x][y];"
                   f"[x]palettegen=max_colors={colors}:stats_mode=diff[p];[y][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle")
             r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.2f}", "-t", f"{dur:.2f}", "-i", src, "-vf", vf, "-loop", "0", dst], capture_output=True, text=True)
             if r.returncode: raise RuntimeError(r.stderr[-300:])
@@ -158,7 +171,7 @@ def main():
     for name in want:
         if name not in marks or name in failed: continue
         s, e = marks[name]
-        mb = convert(webm, os.path.join(a.out, name + ".gif"), s, e)
+        mb = convert(webm, os.path.join(a.out, name + ".gif"), s, e, skips.get(name))
         print(f"   {name}.gif {mb:.2f} MB ({e - s:.0f} s raw)")
     if a.keep_video: shutil.copy(webm, os.path.join(a.out, "session.webm"))
     shutil.rmtree(tmp, ignore_errors=True)

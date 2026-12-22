@@ -1,5 +1,5 @@
 #!/bin/bash
-# Check every Sim Park service answers, then send one NPC-style request through the meter -> router -> Qwen4 path.
+# Check every Questopia service answers, then send one NPC-style request through the meter -> router -> Qwen4 path.
 cd "$(dirname "$0")/.."
 ok=0
 chk() { if curl -sf -m 5 -o /dev/null "$2"; then echo "ok   $1"; else echo "FAIL $1 ($2)"; ok=1; fi; }

@@ -1,10 +1,10 @@
-# Source of truth for the Sim Park re-theme: old (Saltmere) id -> (new full name, role, job, work place)
+# Source of truth for the Questopia re-theme: old (Saltmere) id -> (new full name, role, job, work place)
 PLACES = {"bakery":"cafe","market":"supermarket","town_hall":"city_hall","library":"library","clinic":"hospital","mill":"gym",
           "smithy":"garage","inn":"restaurant","harbour":"park","counting_house":"bank","clockworks":"office","lighthouse":"theatre",
           "watch_house":"police","farms":"school","cottages":"homes"}
 # old_id: (name, role, job, work)
 P = {
-"hesper":("Susan Bennett","mayor","Mayor of Sim Park, chairs City Hall meetings","city_hall"),
+"hesper":("Susan Bennett","mayor","Mayor of Questopia, chairs City Hall meetings","city_hall"),
 "bram":("Kevin Ward","council secretary","Council secretary, keeps minutes and agendas","city_hall"),
 "linnet":("Laura Mitchell","city clerk","City clerk, handles permits and licences","city_hall"),
 "yarrow":("Jake Turner","events coordinator","Events coordinator, books venues, buses and meetings","city_hall"),
@@ -13,11 +13,11 @@ P = {
 "wick":("Ben Cooper","junior developer","Junior developer (intern) at the Tech Office","office"),
 "sabel":("Rachel Evans","QA engineer","QA and test engineer at the Tech Office","office"),
 "piers":("Steve Murphy","stage technician","Stage and lighting technician at the Theatre","theatre"),
-"cassian":("Richard Coleman","head librarian","Head librarian of Sim Park Library","library"),
+"cassian":("Richard Coleman","head librarian","Head librarian of Questopia Library","library"),
 "elowen":("Emma Collins","library assistant","Library assistant, repairs and digitises books","library"),
 "dunstan":("John Carter","retired teacher","Retired teacher, volunteer reader and tutor at the library","library"),
 "isolde":("Grace Hall","records clerk","Keeper of the local records and registry at the library","library"),
-"ilsa":("Sarah Kelly","doctor","Doctor at Sim Park Hospital","hospital"),
+"ilsa":("Sarah Kelly","doctor","Doctor at Questopia Hospital","hospital"),
 "feodor":("Monica Hayes","nurse","Nurse and pharmacy dispenser at the hospital","hospital"),
 "hattie":("Olivia Price","midwife","Midwife and maternity nurse at the hospital","hospital"),
 "mira":("Cathy Morgan","café owner","Owner and barista of the Café","cafe"),
@@ -32,7 +32,7 @@ P = {
 "wynne":("Lily Henderson","waitress","Waitress and cook at the Restaurant, Paul's daughter","restaurant"),
 "lazlo":("Leo Grant","musician","Gigging musician, plays at the Theatre and the Restaurant","theatre"),
 "ludo":("Greg Nolan","health inspector","Health and safety inspector for the city","city_hall"),
-"casimir":("Ryan Stark","park ranger","Head park ranger of Sim Park Park","park"),
+"casimir":("Ryan Stark","park ranger","Head park ranger of Questopia Park","park"),
 "bede":("Aaron Webb","groundskeeper","Assistant ranger and groundskeeper at the Park","park"),
 "greta":("Nancy Gray","permits officer","Parking and park permits officer, keeps the fee ledger","park"),
 "orla":("Katie Bell","shuttle driver","Drives the town shuttle bus to the station","park"),
@@ -54,11 +54,11 @@ P = {
 "perrin":("Craig Daniels","announcer","Store announcer and radio host, reads promotions and prices","supermarket"),
 "tansy":("Amber Lee","social media promoter","Social media promoter for local shops","supermarket"),
 "nell":("Nina Wells","accountant","Accountant for the Supermarket","supermarket"),
-"rosalind":("Rebecca Doyle","editor","Editor of the Sim Park Gazette (online), works from home","homes"),
+"rosalind":("Rebecca Doyle","editor","Editor of the Questopia Gazette (online), works from home","homes"),
 "pippa":("Lucy Hunt","lifestyle blogger","Lifestyle and events blogger, writes from the Café","cafe"),
-"jory":("Adam Fields","reporter","Reporter for the Sim Park Gazette, works from home","homes"),
+"jory":("Adam Fields","reporter","Reporter for the Questopia Gazette, works from home","homes"),
 "sorrel":("Alice Cross","weather blogger","Weather and local-news blogger, works from home","homes"),
-"alder":("Mark Thompson","school principal","Principal of Sim Park School","school"),
+"alder":("Mark Thompson","school principal","Principal of Questopia School","school"),
 "bryn":("Anna Wright","science teacher","Science teacher at the School","school"),
 "clover":("Julie Adams","teacher","Teacher and year-group lead at the School","school"),
 "rafe":("Chris Walker","caretaker","School caretaker and PE assistant","school"),
@@ -74,6 +74,6 @@ if __name__=="__main__":
     assert len(P)==64
     ids=[v[0].split()[0].lower() for v in P.values()]; assert len(set(ids))==64,[i for i in ids if ids.count(i)>1]
     ppl={o:{"id":v[0].split()[0].lower(),"name":v[0],"job":v[2],"home":"homes","work":v[3],"role":v[1]} for o,v in P.items()}
-    ppl["director"]={"id":"director","name":"The Mayor's Office","job":"Story director of Sim Park","home":"city_hall","work":"city_hall","role":"director"}
-    json.dump({"town":"Sim Park","people":ppl,"places":PLACES},open(os.path.join(os.path.dirname(__file__),"..","rename_map.json"),"w"),indent=1)
+    ppl["director"]={"id":"director","name":"The Mayor's Office","job":"Story director of Questopia","home":"city_hall","work":"city_hall","role":"director"}
+    json.dump({"town":"Questopia","people":ppl,"places":PLACES},open(os.path.join(os.path.dirname(__file__),"..","rename_map.json"),"w"),indent=1)
     print("ok")

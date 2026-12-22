@@ -1,4 +1,4 @@
-# Sim Park telemetry
+# Questopia telemetry
 
 Collector and API on `127.0.0.1:8694`. Start or restart with `telemetry/run.sh` (pid in `data/telemetry.pid`, log in `logs/telemetry.log`). Load check: `.venv/bin/python -m telemetry.smoke [agents] [rounds]`.
 

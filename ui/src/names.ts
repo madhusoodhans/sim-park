@@ -4,7 +4,7 @@ export const PLACE_NAMES: Record<string, string> = {
   cafe: "Café", supermarket: "General Store", city_hall: "Town Hall", library: "Library", hospital: "Hospital", gym: "Motel", garage: "Boatyard",
   restaurant: "Diner", park: "Village Green", bank: "Bank", office: "Tech Office", theatre: "Harbour", police: "Police Station", school: "School", homes: "Cottages", projector: "The boat",
 };
-export const town = { name: "Sim Park" };
+export const town = { name: "Questopia" };
 /** the API's place names win when it serves them (call from the world poll) */
 export function setWorld(w: { name?: string; places?: { id: string; name: string }[] } | null | undefined) {
   if (!w) return;
@@ -91,7 +91,7 @@ export function doingNow(n: J | undefined): string {
   return "Just spoke, now between turns";
 }
 
-/** replace backend place display names inside free text with the plain names ("Sim Park Library" -> "the library") */
+/** replace backend place display names inside free text with the plain names ("Questopia Library" -> "the library") */
 export function plainPlaces(text: string, places: J[] | undefined): string {
   if (!text || !places?.length) return text;
   let out = text;

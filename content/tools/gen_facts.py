@@ -108,12 +108,12 @@ for s,k,t in [
 ("school year","rule","The school year starts on the first Monday of September; the Science Fair is every March."),
 ("supermarket hours","rule","The Supermarket is open 07:00 to 19:00 and has 12 checkout lanes."),
 ("dogs","rule","Dogs must be on a leash except in the off-leash dog area of the Park."),
-("currency","rule","Sim Park uses US dollars."),
+("currency","rule","Questopia uses US dollars."),
 ("Founders' Day","date","Founders' Day is on June 14 and marks the signing of the city charter."),
 ("Summer Concert","date","The Summer Concert in the Park is on the last Saturday of July."),
 ("Harvest Fair","date","The Harvest Fair is on the second Saturday of October on Elm Street."),
 # facts
-("Sim Park","fact","Sim Park has about 18,400 residents and was incorporated in 1952."),
+("Questopia","fact","Questopia has about 18,400 residents and was incorporated in 1952."),
 ("cafe opening","fact","The Café opened in 2009; Cathy Morgan bought it in 2018 from her aunt."),
 ("supermarket opening","fact","The Supermarket opened in 1998."),
 ("library opening","fact","The Library opened in 1961 and holds 52,000 items."),
@@ -125,13 +125,13 @@ for s,k,t in [
 ("park","fact","Maple Pond in the Park is 4 acres and the Park has 3.2 miles of trails."),
 ("school","fact","The School has 640 students."),
 ("debt","fact","Cathy Morgan owes Tim Baker $180 for her staff's gym passes."),
-("Mayor","fact","The Mayor of Sim Park is Susan Bennett."),
+("Mayor","fact","The Mayor of Questopia is Susan Bennett."),
 ]: f(s,k,t)
 # ownership / roles from people_map
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from people_map import P as PM
 byfirst={v[0].split()[0].lower():v[0] for v in PM.values()}
-key={"susan":"is the Mayor of Sim Park","cathy":"owns the Café","dennis":"manages the Supermarket","laura":"is the city clerk at City Hall","richard":"is the head librarian","monica":"is the nurse at the Hospital","tim":"owns the Gym","joshua":"owns the Auto Garage","paul":"owns the Restaurant","ryan":"is the head park ranger","michael":"manages the Bank","helen":"is the software lead at the Tech Office","robert":"manages the Theatre","karen":"is the sergeant at the Police Station","julie":"is a teacher at the School","mark":"is the principal of the School","rebecca":"edits the Sim Park Gazette","sarah":"is the doctor at the Hospital","oliver":"is the compliance officer at the Bank","janet":"is the trading standards inspector","greg":"is the health inspector","kevin":"is the council secretary"}
+key={"susan":"is the Mayor of Questopia","cathy":"owns the Café","dennis":"manages the Supermarket","laura":"is the city clerk at City Hall","richard":"is the head librarian","monica":"is the nurse at the Hospital","tim":"owns the Gym","joshua":"owns the Auto Garage","paul":"owns the Restaurant","ryan":"is the head park ranger","michael":"manages the Bank","helen":"is the software lead at the Tech Office","robert":"manages the Theatre","karen":"is the sergeant at the Police Station","julie":"is a teacher at the School","mark":"is the principal of the School","rebecca":"edits the Questopia Gazette","sarah":"is the doctor at the Hospital","oliver":"is the compliance officer at the Bank","janet":"is the trading standards inspector","greg":"is the health inspector","kevin":"is the council secretary"}
 for k,t in key.items(): f(byfirst[k],"ownership",f"{byfirst[k]} {t}.")
 f("Hannah Reed","family","Hannah Reed is Joshua Reed's sister and works as a mechanic at the Auto Garage.")
 f("Lily Henderson","family","Lily Henderson is Paul Henderson's daughter and works at the Restaurant.")

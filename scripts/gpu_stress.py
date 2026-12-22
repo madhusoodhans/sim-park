@@ -11,7 +11,7 @@ import aiohttp
 
 DUR = float(sys.argv[1]) if len(sys.argv) > 1 else 180
 NQ4, NQB, NV = (int(sys.argv[i]) if len(sys.argv) > i else d for i, d in ((2, 32), (3, 16), (4, 4)))
-FILL = "The town clerk logged every permit, fee and repair in the Sim Park ledger. " * 400   # ~7k tokens
+FILL = "The town clerk logged every permit, fee and repair in the Questopia ledger. " * 400   # ~7k tokens
 done = {"q4": 0, "qb": 0, "v": 0}
 stop = time.time() + DUR
 

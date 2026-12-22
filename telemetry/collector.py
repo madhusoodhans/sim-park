@@ -1,4 +1,4 @@
-"""Sim Park telemetry collector + API on 127.0.0.1:8694.
+"""Questopia telemetry collector + API on 127.0.0.1:8694.
 
   .venv/bin/python -m telemetry.collector
 

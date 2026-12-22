@@ -63,14 +63,13 @@ export function SettingsBody({ onBack, extra }: { onBack: () => void; extra?: Re
 /* ---------------- logo + title ---------------- */
 export function Logo() {
   return (
-    <div className="g-logo" aria-label="Escape Sim Park">
+    <div className="g-logo" aria-label="Questopia">
       <svg viewBox="0 0 120 60" className="g-logo-mark" aria-hidden="true">
         <circle cx="60" cy="42" r="26" fill="#ffc938" stroke="#a46c00" strokeWidth="3" />
         <path d="M0 46c10-7 20-7 30 0s20 7 30 0 20-7 30 0 20 7 30 0v14H0z" fill="#2a9fd6" stroke="#0a4d70" strokeWidth="3" />
         <path d="M0 53c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0" fill="none" stroke="#bfeaff" strokeWidth="2.4" strokeLinecap="round" />
       </svg>
-      <span className="g-logo-1 g-display">Escape</span>
-      <span className="g-logo-2 g-display">Sim Park</span>
+      <span className="g-logo-2 g-display">Questopia</span>
     </div>
   );
 }

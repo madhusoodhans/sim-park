@@ -1,4 +1,4 @@
-# (a, b, a's view of b, b's view of a)  -- Sim Park
+# (a, b, a's view of b, b's view of a)  -- Questopia
 L = [
 ("cathy","tim","owes him $180 for her staff's gym passes and dreads facing him","is owed $180 by her but cannot bring himself to press her"),
 ("cathy","donna","bitter pastry rival; suspects she steals customers","café owner who envies her baking and smiles with teeth"),

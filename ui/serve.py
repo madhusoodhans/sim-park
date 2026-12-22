@@ -30,7 +30,7 @@ def log_visit(req, event, vid=None):
 FAILS: dict = {}  # ip -> [timestamps of failed key attempts]
 OPEN = {"/login", "/favicon.ico"}
 LOGIN_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sim Park - access key</title><style>
+<title>Questopia - access key</title><style>
 :root{color-scheme:light dark;--bg:#f6f5f2;--fg:#1d1d1b;--mut:#6b6a66;--bd:#dcdad4;--ac:#2f6f5e;--card:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe7;--mut:#9a9893;--bd:#33322f;--ac:#5fb39b;--card:#1e1e1c}}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
@@ -39,7 +39,7 @@ h1{font-size:20px;font-weight:500;margin:0 0 4px}p{color:var(--mut);margin:0 0 1
 input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--fg);font:inherit}
 button{margin-top:12px;width:100%;padding:10px;border:0;border-radius:8px;background:var(--ac);color:#fff;font:inherit;font-weight:500;cursor:pointer}
 .err{color:#c0392b;margin:10px 0 0;font-size:14px}</style></head><body>
-<form method="post" action="/login"><h1>Sim Park</h1><p>Enter the access key to visit the town.</p>
+<form method="post" action="/login"><h1>Questopia</h1><p>Enter the access key to visit the town.</p>
 <input type="hidden" name="next" value="__NEXT__">
 <input name="key" type="password" autocomplete="current-password" placeholder="Access key" autofocus required aria-label="Access key">
 <button type="submit">Enter</button>__ERR__</form></body></html>"""

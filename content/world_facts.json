@@ -525,7 +525,7 @@
   "id": "wf088",
   "kind": "rule",
   "subject": "currency",
-  "fact": "Sim Park uses US dollars."
+  "fact": "Questopia uses US dollars."
  },
  {
   "id": "wf089",
@@ -548,8 +548,8 @@
  {
   "id": "wf092",
   "kind": "fact",
-  "subject": "Sim Park",
-  "fact": "Sim Park has about 1,840 residents and was incorporated in 1952."
+  "subject": "Questopia",
+  "fact": "Questopia has about 1,840 residents and was incorporated in 1952."
  },
  {
   "id": "wf093",
@@ -621,13 +621,13 @@
   "id": "wf104",
   "kind": "fact",
   "subject": "Mayor",
-  "fact": "The Mayor of Sim Park is Susan Bennett."
+  "fact": "The Mayor of Questopia is Susan Bennett."
  },
  {
   "id": "wf105",
   "kind": "ownership",
   "subject": "Susan Bennett",
-  "fact": "Susan Bennett is the Mayor of Sim Park."
+  "fact": "Susan Bennett is the Mayor of Questopia."
  },
  {
   "id": "wf106",
@@ -723,7 +723,7 @@
   "id": "wf121",
   "kind": "ownership",
   "subject": "Rebecca Doyle",
-  "fact": "Rebecca Doyle edits the Sim Park Gazette."
+  "fact": "Rebecca Doyle edits the Questopia Gazette."
  },
  {
   "id": "wf122",

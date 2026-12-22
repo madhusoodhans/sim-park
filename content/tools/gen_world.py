@@ -19,10 +19,10 @@ places = [
  ("school","School","civic",20,430,300,240,"Combined elementary and high school with 640 students, a science lab and sports fields."),
  ("homes","Homes","homes",340,580,160,100,"A tree-lined street of houses and townhouses where most residents live."),
  ("police","Police Station","civic",340,430,160,130,"Police station with a front desk, two holding rooms and a dispatch office."),
- ("park","Park","landmark",520,430,320,250,"Sim Park Park with Maple Pond, 3.2 miles of trails, a picnic shelter and a ranger booth."),
+ ("park","Park","landmark",520,430,320,250,"Questopia Park with Maple Pond, 3.2 miles of trails, a picnic shelter and a ranger booth."),
  ("theatre","Theatre","landmark",860,450,120,200,"Historic 312-seat theatre, a cinema until 1987, now the community stage."),
 ]
-town = {"name":"Sim Park","start_day":1,"places":[dict(zip(["id","name","kind","x","y","w","h","description"],p)) for p in places]}
+town = {"name":"Questopia","start_day":1,"places":[dict(zip(["id","name","kind","x","y","w","h","description"],p)) for p in places]}
 for p in town["places"]:
     assert p["x"]+p["w"]<=1000 and p["y"]+p["h"]<=700
 for i,a in enumerate(town["places"]):
@@ -95,7 +95,7 @@ for x in N:
     npcs.append({"id":id_,"name":name,"role":role,"job":job,"home":home,"work":work,"persona":persona,"speech_style":style,
       "goals":goals,"secrets":secrets,"relationships":rels[id_],"schedule":schedule(x),"skills":skills,"tier":tier[id_]})
 npcs.sort(key=lambda d:(d["tier"],d["id"]))
-npcs.append({"id":"director","name":"The Mayor's Office","role":"director","job":"Story director of Sim Park; adds events, nudges NPCs, closes threads",
+npcs.append({"id":"director","name":"The Mayor's Office","role":"director","job":"Story director of Questopia; adds events, nudges NPCs, closes threads",
  "home":"city_hall","work":"city_hall",
  "persona":"An unseen hand in town: the Mayor's Office story desk. Calm, fair and curious. Wants every thread to reach an ending and no neighbour to fall out for good. Never takes sides openly, never lies to residents.",
  "speech_style":"calm, concise, narrative; speaks in short directives","goals":["keep the story moving without stalling","resolve open threads before the school's science fair and the start of summer","keep disputes friendly and fair"],

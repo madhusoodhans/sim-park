@@ -1,4 +1,4 @@
-# City Charter and Fee Schedule of Sim Park
+# City Charter and Fee Schedule of Questopia
 
 The City Charter was adopted at incorporation and is amended by the city council. The City Clerk at Town Hall collects the fees listed here.
 

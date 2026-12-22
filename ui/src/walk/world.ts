@@ -1,4 +1,4 @@
-/* Sim Park island, in metres: x is east, z is south. Collision, routing and crowd spots for the walk. The look lives in ./island/**. */
+/* Questopia island, in metres: x is east, z is south. Collision, routing and crowd spots for the walk. The look lives in ./island/**. */
 import { COAST, GREEN, HILL, JETTY_ARM, JETTY_POS, JETTY_RECT, LIGHTHOUSE, MARKET, POND_C, ROADS, SPECS, BOAT_POS, SHORE_Z, streetZ, coastSD, hillH, inPoly, polyDist, terrainH, SEA_LEVEL } from "./island/layout";
 import type { Spec, V2 } from "./island/layout";
 

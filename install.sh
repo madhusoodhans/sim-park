@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Escape Sim Park installer for a fresh Ubuntu 22.04 / 24.04 host with ROCm, Docker and one AMD MI300X.
+# Questopia installer for a fresh Ubuntu 22.04 / 24.04 host with ROCm, Docker and one AMD MI300X.
 # Idempotent: every step skips what is already done, so it is safe to re-run.
 #
 #   ./install.sh --check        report only (strictly read-only): prerequisites + what is already installed
@@ -47,7 +47,7 @@ step() { printf '\n== %s\n' "$*"; }
 ver_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -1)" = "$2" ]; }   # ver_ge have want
 free_gb() { local d=$1; while [ ! -d "$d" ]; do d=$(dirname "$d"); done; df -Pk "$d" | awk 'NR==2{printf "%d", $4/1024/1024}'; }
 
-[ "$CHECK" = 1 ] && echo "Escape Sim Park install check (read-only: nothing is created or changed)"
+[ "$CHECK" = 1 ] && echo "Questopia install check (read-only: nothing is created or changed)"
 
 # ---------------------------------------------------------------- prerequisites
 step "Prerequisites"

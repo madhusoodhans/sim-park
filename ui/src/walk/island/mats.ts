@@ -123,7 +123,7 @@ export function boatCanvas(kind: "hull" | "deck" | "letters"): THREE.CanvasTextu
     g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#1c3350";
     g.font = font(118); (g as unknown as { letterSpacing: string }).letterSpacing = "14px"; g.fillText("SALT WREN", 512, 52);
     g.font = font(150); (g as unknown as { letterSpacing: string }).letterSpacing = "18px"; g.fillText("SALT WREN", 512, 255);
-    g.font = font(70); (g as unknown as { letterSpacing: string }).letterSpacing = "20px"; g.fillText("SIM PARK", 512, 390);
+    g.font = font(70); (g as unknown as { letterSpacing: string }).letterSpacing = "20px"; g.fillText("QUESTOPIA", 512, 390);
   } else {
     c.width = c.height = W; g = c.getContext("2d")!;
     const wrap = (fn: (dx: number, dy: number) => void) => { for (const dx of [-W, 0, W]) for (const dy of [-W, 0, W]) fn(dx, dy); };

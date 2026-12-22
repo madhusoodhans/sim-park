@@ -1,8 +1,8 @@
-# The Sim Park Chronicle
+# The Questopia Chronicle
 
-This chronicle is kept by the Sim Park Library and updated every ten years. Sim Park is an island village of about 1,840 residents, and the present year is 2026.
+This chronicle is kept by the Questopia Library and updated every ten years. Questopia is an island village of about 1,840 residents, and the present year is 2026.
 
-Sim Park was incorporated as a village in 1952, when farmland on the island along Maple Creek was divided into the first 300 house lots.
+Questopia was incorporated as a village in 1952, when farmland on the island along Maple Creek was divided into the first 300 house lots.
 
 The first subdivision was built by the Whitaker brothers and its main road was named Elm Street.
 

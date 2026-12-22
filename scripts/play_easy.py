@@ -23,7 +23,7 @@ def http(url, body=None, player="local", timeout=180):
 
 
 def llm_line(objective, hint, notes, last, npc_name, turn):
-    sys_p = ("You play a stranded traveller in a cosy text adventure set on the small island Sim Park. A fisherman dropped you on the island for one day, but every morning the same day starts "
+    sys_p = ("You play a stranded traveller in a cosy text adventure set on the small island Questopia. A fisherman dropped you on the island for one day, but every morning the same day starts "
              "again: you want to get off the island, and you heard the old motor boat at the Harbour is the way out; it needs five keys held by townspeople. Write ONLY the traveller's next spoken line "
              "to the character, one or two plain sentences, no quotes, no stage directions. Be polite and honest. Use what you have learned, ask "
              "concrete questions, and when you know the thing the character wants, say it plainly (names, amounts, numbers).")

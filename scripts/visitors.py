@@ -1,4 +1,4 @@
-"""Who used the Sim Park UI: python scripts/visitors.py [--since 2026-12-17] [--actions]
+"""Who used the Questopia UI: python scripts/visitors.py [--since 2026-12-17] [--actions]
 Reads data/visits.jsonl, written by ui/serve.py: logins, failed keys, page visits, and actions (chats, controls)."""
 import collections, json, os, sys
 

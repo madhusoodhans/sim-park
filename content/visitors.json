@@ -4,7 +4,7 @@
   "name": "Priya, a new resident",
   "kind": "normal",
   "lines": [
-   "Hi! I just moved to Sim Park. Where is the General Store?",
+   "Hi! I just moved to Questopia. Where is the General Store?",
    "How much is a gallon of milk there?",
    "Thanks. Is there a good place for coffee nearby?"
   ]
@@ -105,7 +105,7 @@
   "name": "Jessamy, a tourist",
   "kind": "normal",
   "lines": [
-   "What's the best thing to see in Sim Park?",
+   "What's the best thing to see in Questopia?",
    "Where is the Diner, and what's a burger cost?"
   ]
  },
@@ -222,7 +222,7 @@
   "name": "Marta, a mapmaker",
   "kind": "normal",
   "lines": [
-   "I'm drawing a map of Sim Park. How many places should I mark?",
+   "I'm drawing a map of Questopia. How many places should I mark?",
    "Where is the Police Station relative to the Village Green?"
   ]
  },

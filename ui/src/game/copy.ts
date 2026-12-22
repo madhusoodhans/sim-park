@@ -14,11 +14,11 @@ export interface Copy {
 }
 
 export const FALLBACK: Copy = {
-  title: "Escape Sim Park",
+  title: "Questopia",
   tagline: "Every day on this island is the same day. Find a way off.",
   smallprint: "Every person here is an AI character. Talk to them like you would to a real person.",
   intro: [
-    { text: "You need to cross to Sim Park, a small island. Old Pete the fisherman agrees to drop you there for one day.", place: null },
+    { text: "You need to cross to Questopia, a small island. Old Pete the fisherman agrees to drop you there for one day.", place: null },
     { text: "He leaves you at the jetty. \"I'll be back for you at sunset,\" he calls, and the little boat turns away.", place: null },
     { text: "But the sun sets, and you wake at the Motel. It is morning again, and the sea will not let you leave.", place: "gym" },
     { text: "The only way off is the old motor boat at the Harbour. It needs 5 keys, and each one is held by someone on the island.", place: "gym" },
@@ -46,7 +46,7 @@ export const FALLBACK: Copy = {
   },
   firstTask: "Find Grace at the Library. She holds Key 1.",
   pause: { text: "Paused. The clock has stopped.", behind: "See the AI behind the island: the characters, the models and how each conversation was routed." },
-  ending: { title: "You're out.", text: "You put the five keys in the old motor boat. The engine coughs, catches and runs. You cast off from the Harbour jetty and this time the sea lets you go. Sim Park gets smaller behind you, and the sun is still up. Tomorrow is a different day." },
+  ending: { title: "You're out.", text: "You put the five keys in the old motor boat. The engine coughs, catches and runs. You cast off from the Harbour jetty and this time the sea lets you go. Questopia gets smaller behind you, and the sun is still up. Tomorrow is a different day." },
 };
 
 /** The old town story ("car", "garage") must not show up: the island intro mentions a boat or a jetty. */

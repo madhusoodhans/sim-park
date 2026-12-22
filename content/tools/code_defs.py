@@ -1,4 +1,4 @@
-# Sim Park "Tech Office" code tasks: (entry, prompt, reference solution, tests)
+# Questopia "Tech Office" code tasks: (entry, prompt, reference solution, tests)
 C=[]
 def c(entry,prompt,ref,tests): C.append((entry,prompt,ref.strip("\n")+"\n",tests.strip("\n")+"\n"))
 
@@ -25,7 +25,7 @@ def test_a():
     assert cents_to_dollars(18000)==(180,0)
     assert cents_to_dollars(1299)==(12,99)
 ''')
-c("bus_schedule","The Sim Park shuttle bus leaves the Park every `interval` minutes. Write bus_schedule(first_minute, interval, count) returning the list of minutes-since-midnight of the first `count` departures starting at first_minute (do NOT wrap at 1440; keep raw values).",
+c("bus_schedule","The Questopia shuttle bus leaves the Park every `interval` minutes. Write bus_schedule(first_minute, interval, count) returning the list of minutes-since-midnight of the first `count` departures starting at first_minute (do NOT wrap at 1440; keep raw values).",
 r'''
 def bus_schedule(first_minute, interval, count):
     return [first_minute+interval*i for i in range(count)]
@@ -117,7 +117,7 @@ def test_a():
     assert tickets_closed(8)==180
     assert tickets_closed(0.5)==12
 ''')
-c("sales_tax","Sales tax in Sim Park is 8 per cent. Write sales_tax(subtotal_cents) taking an integer number of cents and returning a tuple (tax_cents, total_cents), where tax_cents is 8% of the subtotal rounded half up to a whole cent (use integer arithmetic: (subtotal_cents*8+50)//100) and total_cents = subtotal + tax.",
+c("sales_tax","Sales tax in Questopia is 8 per cent. Write sales_tax(subtotal_cents) taking an integer number of cents and returning a tuple (tax_cents, total_cents), where tax_cents is 8% of the subtotal rounded half up to a whole cent (use integer arithmetic: (subtotal_cents*8+50)//100) and total_cents = subtotal + tax.",
 r'''
 def sales_tax(subtotal_cents):
     tax=(subtotal_cents*8+50)//100
@@ -365,7 +365,7 @@ def test_a():
         except ValueError:
             pass
 ''')
-c("council_result","The Sim Park city council has 7 seats; a motion passes with more yes than no votes. Votes is a list of 'yes', 'no' or 'abstain'. If yes and no are tied, the mayor's casting vote (argument mayor_vote, 'yes' or 'no') decides. Write council_result(votes, mayor_vote) returning 'passed' or 'failed'.",
+c("council_result","The Questopia city council has 7 seats; a motion passes with more yes than no votes. Votes is a list of 'yes', 'no' or 'abstain'. If yes and no are tied, the mayor's casting vote (argument mayor_vote, 'yes' or 'no') decides. Write council_result(votes, mayor_vote) returning 'passed' or 'failed'.",
 r'''
 def council_result(votes, mayor_vote):
     y=votes.count('yes'); n=votes.count('no')
@@ -393,7 +393,7 @@ def test_a():
     assert grant_permits(['a','b','a','c','d','e','f'])==['a','b','c','d']
     assert grant_permits(['x','x','x'])==['x']
 ''')
-c("parking_fine","A Sim Park parking fine is $45. A driver with at least one prior offence pays double ($90). If the car was over the limit by more than 2 hours, add $20 after any doubling. Write parking_fine(prior_offences, hours_over) returning the fine in whole dollars.",
+c("parking_fine","A Questopia parking fine is $45. A driver with at least one prior offence pays double ($90). If the car was over the limit by more than 2 hours, add $20 after any doubling. Write parking_fine(prior_offences, hours_over) returning the fine in whole dollars.",
 r'''
 def parking_fine(prior_offences, hours_over):
     fine=90 if prior_offences>0 else 45
@@ -468,7 +468,7 @@ def test_a():
     assert pizza_dough(0)==(0.0,0.0)
     assert pizza_dough(250)==(162.5,5.0)
 ''')
-c("path_length","Delivery vans drive on the Sim Park street grid. Write path_length(points) returning the total Manhattan distance of the route through the list of (x, y) points in order. Return 0 for fewer than 2 points.",
+c("path_length","Delivery vans drive on the Questopia street grid. Write path_length(points) returning the total Manhattan distance of the route through the list of (x, y) points in order. Return 0 for fewer than 2 points.",
 r'''
 def path_length(points):
     return sum(abs(a[0]-b[0])+abs(a[1]-b[1]) for a,b in zip(points,points[1:]))

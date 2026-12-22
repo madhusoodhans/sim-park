@@ -15,7 +15,7 @@ D = json.load(open(os.path.join(ROOT, "content", "routing_eval.json")))
 
 async def one(s, sem, row):
     body = {"model": "town/npc", "max_tokens": 1, "metadata": {"town_role": "npc"},
-            "messages": [{"role": "system", "content": "You are a resident of Sim Park."}, {"role": "user", "content": row["text"]}]}
+            "messages": [{"role": "system", "content": "You are a resident of Questopia."}, {"role": "user", "content": row["text"]}]}
     async with sem:
         for _ in range(2):
             try:

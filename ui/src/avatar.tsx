@@ -33,7 +33,7 @@ export function cueFor(role: string): Cue {
   return { label: "casual", torso: "#8c8f99" };
 }
 
-/** Escape Sim Park: the same villain and key-holder looks as the 3D view (torso, hair, hat), keyed by person id. */
+/** Questopia: the same villain and key-holder looks as the 3D view (torso, hair, hat), keyed by person id. */
 const beanie = <g><path d="M-8.8 -25 Q0 -38 8.8 -25 Z" fill="#f2c21b" /><rect x="-9.4" y="-26.6" width="18.8" height="3" rx="1.5" fill="#d9a50f" /><circle cx="0" cy="-35.5" r="2" fill="#f2c21b" /></g>;
 const pcap = <g><path d="M-8.5 -27 Q0 -37 8.5 -27 Z" fill="#1b2a4a" /><rect x="-9" y="-28" width="19" height="2.4" rx="1.2" fill="#111a30" /></g>;
 const ID_CUES: Record<string, { torso: string; hair?: string; hat?: ReactNode; face?: ReactNode }> = {

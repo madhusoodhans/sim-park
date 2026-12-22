@@ -22,7 +22,7 @@ def load(name, default=None):
 
 @functools.lru_cache(None)
 def town():
-    return load("town.json", {"name": "Sim Park", "places": [], "start_day": 1})
+    return load("town.json", {"name": "Questopia", "places": [], "start_day": 1})
 
 
 @functools.lru_cache(None)
@@ -201,7 +201,7 @@ def is_day(hour):
     return DAY_START <= hour < DAY_END
 
 
-# ---- Escape Sim Park (content/escape.json)
+# ---- Questopia (content/escape.json)
 @functools.lru_cache(None)
 def escape():
     return load("escape.json", {"keys": [], "villains": []})

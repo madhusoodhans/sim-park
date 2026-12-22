@@ -1,4 +1,4 @@
-/* Escape Sim Park: walk view additions (key markers, edge fade) */
+/* Questopia: walk view additions (key markers, edge fade) */
 .w3-keymark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #ffcf3a; color: #4a3500; border: 2px solid #fff; box-shadow: 0 2px 6px #0004; }
 .w3-keymark.live { box-shadow: 0 0 0 3px #ffcf3a66, 0 2px 6px #0004; }
 .w3-keymark.done { background: #2f9e5b; color: #fff; width: 22px; height: 22px; }

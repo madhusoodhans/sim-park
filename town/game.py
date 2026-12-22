@@ -1,4 +1,4 @@
-"""Escape Sim Park (Easy): per-player game state in the world DB (table game, keyed by the X-Player header).
+"""Questopia (Easy): per-player game state in the world DB (table game, keyed by the X-Player header).
 
 State machine: title -> intro -> playing <-> paused -> won. The day clock (06:00 -> 18:00 over loop_seconds, 5 min) only advances while playing;
 a finished loop is rolled over lazily on any call. Key quests are conversation-driven: the holder's reply is checked by ONE D3 question

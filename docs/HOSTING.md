@@ -1,4 +1,4 @@
-# Hosting Escape Sim Park
+# Hosting Questopia
 
 Everything runs on one AMD MI300X server. Players only open a web page. See [REQUIREMENTS.md](REQUIREMENTS.md) for the hardware and [TROUBLESHOOTING.md](TROUBLESHOOTING.md) if something fails.
 

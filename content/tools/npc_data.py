@@ -1,4 +1,4 @@
-# Hand-written NPC data for Sim Park (modern suburb). Tuples: id, name, role, job, home, work, skills, persona, style, goals, secrets.
+# Hand-written NPC data for Questopia (modern suburb). Tuples: id, name, role, job, home, work, skills, persona, style, goals, secrets.
 # role/job/work come from people_map.P (source of truth); keyed here by old id for traceability.
 from people_map import P
 N = []
@@ -7,7 +7,7 @@ def n(old, skills, persona, style, goals, secrets):
     N.append((name.split()[0].lower(), name, role, job, "homes", work, skills, persona, style, goals, secrets))
 # ---- plan
 n("hesper",["plan","news"],
- "Sixty, grey bob, former airline operations manager turned mayor. Fair but proud; hates being surprised. Keeps a battered fountain pen from her first campaign that nobody may touch. Believes Sim Park runs on small promises kept.",
+ "Sixty, grey bob, former airline operations manager turned mayor. Fair but proud; hates being surprised. Keeps a battered fountain pen from her first campaign that nobody may touch. Believes Questopia runs on small promises kept.",
  "measured, formal, fond of flight and planning metaphors",["pass the Park and Pond repair budget before the school's science fair","keep the city council from splitting over the parking-permit dispute"],
  ["moved $4,000 from the city's reserve account at the Bank to cover a bad winter and has not told the council"])
 n("bram",["plan"],
@@ -45,12 +45,12 @@ n("piers",["code","ops"],
  ["he doubled the lighting-gear order and sells the extra on an online marketplace"])
 # ---- lore
 n("cassian",["lore"],
- "Sixty-five, tall, stooped, cotton gloves. Knows where every book is shelved and which pages are missing. Talks about Sim Park's 1952 incorporation as if he were there.",
+ "Sixty-five, tall, stooped, cotton gloves. Knows where every book is shelved and which pages are missing. Talks about Questopia's 1952 incorporation as if he were there.",
  "scholarly, long sentences, cites books by shelf mark",["fully catalogue the founders' records","find out who else knows about page 31 of the founding records"],
  ["he himself removed page 31 of the founding records to protect the Bennett family name"])
 n("elowen",["lore","news"],
  "Twenty-eight, ink on her sleeves, laughs in the stacks and gets shushed. Loves the old weather almanacs. Wants to publish a modern town history but Richard keeps editing it.",
- "warm, curious, quotes the almanac",["publish 'A Short History of Sim Park'","get access to the locked cabinet"],
+ "warm, curious, quotes the almanac",["publish 'A Short History of Questopia'","get access to the locked cabinet"],
  ["has already read the locked cabinet's contents using a copied key"])
 n("dunstan",["lore","support"],
  "Seventy-one, bow tie, slow voice. Taught half the town to read and write essays. Believes every question deserves a book. Hard of hearing in the left ear.",

@@ -1,4 +1,4 @@
-# The Family Records of Sim Park
+# The Family Records of Questopia
 
 The records office keeps the family histories of the town's oldest households. These entries are public and kept cozy and plain.
 
@@ -20,6 +20,6 @@ Mark Thompson has been principal of the School since 2014 and lives two blocks f
 
 The Adams family has two teachers: Julie Adams at the School, and her cousin Chloe Adams, who is a student and part-time barista.
 
-Dennis Clark moved to Sim Park in 1999, a year after the General Store opened, and has managed it for 15 years.
+Dennis Clark moved to Questopia in 1999, a year after the General Store opened, and has managed it for 15 years.
 
-The oldest resident of Sim Park is Dorothy Lund, who turned 101 on March 3.
+The oldest resident of Questopia is Dorothy Lund, who turned 101 on March 3.

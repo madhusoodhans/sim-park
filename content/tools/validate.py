@@ -7,7 +7,7 @@ def chk(c,m):
     if not c: errs.append(m)
 town=J("town.json"); npcs=J("npcs.json")
 P={p["id"]:p for p in town["places"]}
-chk(town["name"]=="Sim Park" and town["start_day"]==1,"town header")
+chk(town["name"]=="Questopia" and town["start_day"]==1,"town header")
 for p in town["places"]:
     chk(all(k in p for k in("id","name","kind","x","y","w","h","description")),f"place keys {p['id']}")
     chk(p["x"]>=0 and p["y"]>=0 and p["x"]+p["w"]<=1000 and p["y"]+p["h"]<=700,f"bounds {p['id']}")

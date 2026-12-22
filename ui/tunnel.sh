@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# (Re)start a Cloudflare quick tunnel to the Sim Park UI (127.0.0.1:8690). Pid in data/tunnel.pid, log in logs/tunnel.log.
+# (Re)start a Cloudflare quick tunnel to the Questopia UI (127.0.0.1:8690). Pid in data/tunnel.pid, log in logs/tunnel.log.
 # Quick tunnels get a new random trycloudflare.com URL on every start.
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PID="$ROOT/data/tunnel.pid"; LOG="$ROOT/logs/tunnel.log"

@@ -1,4 +1,4 @@
-/** Escape Sim Park game UI kit: buttons, panels, key icons, prompts, modal, segmented control, slider, tabs. No Arc. */
+/** Questopia game UI kit: buttons, panels, key icons, prompts, modal, segmented control, slider, tabs. No Arc. */
 import { useEffect, useRef } from "react";
 import { NavLegend, useMenuNav } from "../nav";
 import type { ButtonHTMLAttributes, ReactNode } from "react";

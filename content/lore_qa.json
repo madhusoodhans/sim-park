@@ -2,7 +2,7 @@
  {
   "id": "lq001",
   "book": "01_chronicle.md",
-  "question": "In which year was Sim Park incorporated?",
+  "question": "In which year was Questopia incorporated?",
   "answer": "1952",
   "accept": [
    "(?i)1952"
@@ -11,7 +11,7 @@
  {
   "id": "lq002",
   "book": "01_chronicle.md",
-  "question": "What was the first main road of Sim Park called?",
+  "question": "What was the first main road of Questopia called?",
   "answer": "Elm Street",
   "accept": [
    "(?i)Elm\\ Street"

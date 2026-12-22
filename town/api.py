@@ -348,7 +348,7 @@ def start_routes(e):
     async def myst_abandon(r):
         return J(mystery.abandon(w))
 
-    # ---- Escape Sim Park game (per player: X-Player header, default "local")
+    # ---- Questopia game (per player: X-Player header, default "local")
     def pid_of(r):
         return game.clean_player(r.headers.get("X-Player"))
 

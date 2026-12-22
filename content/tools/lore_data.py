@@ -2,10 +2,10 @@
 B = []
 def book(f,t,items): B.append((f,t,items))
 
-book("01_chronicle","The Sim Park Chronicle",[
- "This chronicle is kept by the Sim Park Library and updated every ten years. Sim Park is a suburb of about 18,400 residents, and the present year is 2026.",
- ("Sim Park was incorporated as a city in 1952, when farmland along Maple Creek was divided into the first 300 house lots.","In which year was Sim Park incorporated?","1952"),
- ("The first subdivision was built by the Whitaker brothers and its main road was named Elm Street.","What was the first main road of Sim Park called?","Elm Street"),
+book("01_chronicle","The Questopia Chronicle",[
+ "This chronicle is kept by the Questopia Library and updated every ten years. Questopia is a suburb of about 18,400 residents, and the present year is 2026.",
+ ("Questopia was incorporated as a city in 1952, when farmland along Maple Creek was divided into the first 300 house lots.","In which year was Questopia incorporated?","1952"),
+ ("The first subdivision was built by the Whitaker brothers and its main road was named Elm Street.","What was the first main road of Questopia called?","Elm Street"),
  ("The Theatre opened in 1931 as a cinema, long before the city existed, and became the community theatre in 1987.","In which year did the Theatre become the community theatre?","1987"),
  ("The Library opened in 1961 in a former post office and now holds 52,000 items.","How many items does the Library hold?","52,000 items"),
  ("The Hospital opened in 1974 with 40 beds and has 60 beds today.","In which year did the Hospital open?","1974"),
@@ -17,7 +17,7 @@ book("01_chronicle","The Sim Park Chronicle",[
  ("The Big Storm of 1996 knocked down 63 trees and cut power for two days, but no house flooded and nobody was hurt.","How many trees did the Big Storm of 1996 knock down?","63 trees"),
  "Since 1952 the town has grown from about 1,200 people to about 18,400, and it is known for its maple-lined streets.",
 ])
-book("02_charter","City Charter and Fee Schedule of Sim Park",[
+book("02_charter","City Charter and Fee Schedule of Questopia",[
  "The City Charter was adopted at incorporation and is amended by the city council. The City Clerk at City Hall collects the fees listed here.",
  ("An annual parking permit costs $60 and is issued at City Hall.","How much does an annual parking permit cost?","$60"),
  ("A dog licence costs $25 and must be renewed each year.","How much does a dog licence cost?","$25"),
@@ -31,12 +31,12 @@ book("02_charter","City Charter and Fee Schedule of Sim Park",[
  ("Article 9: a parking fine issued by the Police Station is $45 and may be appealed at City Hall within 30 days.","Within how many days may a parking fine be appealed?","within 30 days"),
  ("Article 11: a dog must be on a leash everywhere in town except the off-leash dog area in the Park.","Where may a dog run off leash?","off-leash dog area"),
 ])
-book("03_almanac","The Sim Park Almanac",[
- "The almanac is compiled each January from the records of the local weather blogger and the Library. It describes the climate and the rhythm of the year in Sim Park.",
+book("03_almanac","The Questopia Almanac",[
+ "The almanac is compiled each January from the records of the local weather blogger and the Library. It describes the climate and the rhythm of the year in Questopia.",
  ("The average high in July is 84 degrees Fahrenheit, and the average low in January is 24 degrees.","What is the average July high?","84 degrees"),
  ("The average last frost falls on April 18, and the average first frost falls on October 21.","On what date is the average last frost?","April 18"),
  ("The wettest month is May, with an average of 4.6 inches of rain.","Which month is the wettest?","May"),
- ("Sim Park gets about 31 inches of snow in a normal winter, mostly in January and February.","How much snow falls in a normal winter?","31 inches"),
+ ("Questopia gets about 31 inches of snow in a normal winter, mostly in January and February.","How much snow falls in a normal winter?","31 inches"),
  ("The maples along Elm Street turn red in the second week of October, and the town counts about 2,400 maple trees in all.","How many maple trees does the town count?","2,400"),
  ("The record high temperature is 103 degrees, set on July 9, 2012.","What is the record high temperature?","103 degrees"),
  ("The record low temperature is minus 11 degrees, set on January 20, 1985.","What is the record low temperature?","minus 11 degrees"),
@@ -58,7 +58,7 @@ book("04_gym","History of the Gym and Pool",[
  ("The Gym record for the 400-metre swim is 4 minutes 52 seconds, set in 2019.","What is the Gym record for the 400-metre swim?","4 minutes 52 seconds"),
  ("The pool is drained and inspected every August, and the city health inspector signs the safety report.","In which month is the pool drained and inspected?","August"),
 ])
-book("05_families","The Family Records of Sim Park",[
+book("05_families","The Family Records of Questopia",[
  "The records office keeps the family histories of the town's oldest households. These entries are public and kept cozy and plain.",
  ("The Whitaker family founded the first subdivision in 1952, and their old house still stands at the end of Elm Street.","Which family founded the first subdivision?","Whitaker"),
  ("Susan Bennett was elected mayor in 2018 and is the first woman to be re-elected for a third term.","In which year was Susan Bennett elected mayor?","2018"),
@@ -69,11 +69,11 @@ book("05_families","The Family Records of Sim Park",[
  ("The Coleman family has lived on Cedar Lane for three generations, and Richard Coleman is the Library's head librarian.","On which lane has the Coleman family lived for three generations?","Cedar Lane"),
  ("Mark Thompson has been principal of the School since 2014 and lives two blocks from it.","Since which year has Mark Thompson been principal?","2014"),
  ("The Adams family has two teachers: Julie Adams at the School, and her cousin Chloe Adams, who is a student and part-time barista.","Which Adams is a student and part-time barista?","Chloe"),
- ("Dennis Clark moved to Sim Park in 1999, a year after the Supermarket opened, and has managed it for 15 years.","For how many years has Dennis Clark managed the Supermarket?","15 years"),
- ("The oldest resident of Sim Park is Dorothy Lund, who turned 101 on March 3.","How old is Dorothy Lund, the oldest resident?","101"),
+ ("Dennis Clark moved to Questopia in 1999, a year after the Supermarket opened, and has managed it for 15 years.","For how many years has Dennis Clark managed the Supermarket?","15 years"),
+ ("The oldest resident of Questopia is Dorothy Lund, who turned 101 on March 3.","How old is Dorothy Lund, the oldest resident?","101"),
 ])
-book("06_events","Annual Events of Sim Park",[
- "Sim Park keeps a calendar of community events. The main ones are the Science Fair, the Summer Concert in the Park and the Harvest Fair.",
+book("06_events","Annual Events of Questopia",[
+ "Questopia keeps a calendar of community events. The main ones are the Science Fair, the Summer Concert in the Park and the Harvest Fair.",
  ("The School Science Fair is held every March, and the winner receives the Gold Beaker trophy.","What trophy does the Science Fair winner receive?","Gold Beaker"),
  ("The Science Fair has about 90 student projects, judged by three judges including the science teacher.","How many judges judge the Science Fair?","three judges"),
  ("The Summer Concert in the Park is held on the last Saturday of July by Maple Pond.","On which day is the Summer Concert held?","last Saturday of July"),
@@ -85,7 +85,7 @@ book("06_events","Annual Events of Sim Park",[
  ("The Winter Lights evening takes place on the first Friday of December and the town hangs 300 string lights around Maple Pond.","How many string lights hang around Maple Pond?","300 string lights"),
  ("The Founders' Day picnic on June 14 marks the signing of the city charter, and the mayor gives a short speech.","On which date is the Founders' Day picnic?","June 14"),
 ])
-book("07_records","Local Records and Landmarks of Sim Park",[
+book("07_records","Local Records and Landmarks of Questopia",[
  "This book collects numbers and facts about the town's landmarks, as recorded by the Library and the city clerk.",
  ("Maple Pond covers 4 acres and is about 9 feet deep at its deepest point.","How big is Maple Pond?","4 acres"),
  ("The Park has 3.2 miles of trails, and entry is free.","How many miles of trails does the Park have?","3.2 miles"),
@@ -99,7 +99,7 @@ book("07_records","Local Records and Landmarks of Sim Park",[
  ("The Hospital has 60 beds, and a flu shot costs $30 but is free for seniors.","How much does a flu shot cost?","$30"),
  ("An urgent-care visit costs $75, an emergency room copay is $150, and a GP visit costs $40.","How much is an emergency room copay?","$150"),
 ])
-book("08_theatre","History of the Sim Park Theatre",[
+book("08_theatre","History of the Questopia Theatre",[
  "This book tells the story of the Theatre on Elm Street, from its first film to today's community plays and concerts.",
  ("The Theatre was built in 1931 as a cinema and first showed a silent film to a crowd of 280 people.","How many people attended the first film at the Theatre?","280 people"),
  ("The Theatre has 312 seats on two levels.","How many seats does the Theatre have?","312 seats"),
@@ -112,8 +112,8 @@ book("08_theatre","History of the Sim Park Theatre",[
  ("The backup generator was installed in 2015 after a power cut cancelled the winter play.","In which year was the backup generator installed?","2015"),
  ("The Theatre's longest-running play, a mystery comedy, ran for 63 performances in 1994.","How many performances did the longest-running play have?","63 performances"),
 ])
-book("09_council","Rules of the Sim Park City Council",[
- "The city council governs Sim Park and meets in City Hall. This book gathers its standing rules and its budget.",
+book("09_council","Rules of the Questopia City Council",[
+ "The city council governs Questopia and meets in City Hall. This book gathers its standing rules and its budget.",
  ("The city council meets on the first Tuesday of every month at 7:00 in the evening.","On which day does the council meet?","first Tuesday of every month"),
  ("The council has 7 seats, and a quorum is 4 members.","How many members make a quorum?","4 members"),
  ("The annual city budget is $38 million, and the council votes on it in June.","How large is the annual city budget?","$38 million"),
@@ -126,7 +126,7 @@ book("09_council","Rules of the Sim Park City Council",[
  ("Road works on the main road need a notice to residents at least 10 days in advance.","How many days of notice do road works need?","10 days"),
  ("A tie in the council is decided by the mayor's casting vote.","Who decides a tie in the council?","the mayor's casting vote"),
 ])
-book("10_trades","Local Businesses and Prices of Sim Park",[
+book("10_trades","Local Businesses and Prices of Questopia",[
  "This book lists local businesses and their standard prices, reviewed each January by the trading standards inspector.",
  ("The Café sells a latte for $4.50 and a cappuccino for $4.25.","How much does a latte cost at the Café?","$4.50"),
  ("A drip coffee costs $3.00 and an iced tea costs $3.25 at the Café.","How much does an iced tea cost at the Café?","$3.25"),

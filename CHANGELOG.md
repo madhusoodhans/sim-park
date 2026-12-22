@@ -2,6 +2,11 @@
 
 All notable changes, summarised from the git history of branch `escape-v1`. Dates are commit dates (all December 2026).
 
+## Unreleased: renamed to Questopia
+- The game and its island village are now called **Questopia** (was Escape Sim Park, village Sim Park): title screen, sign-up form, intro, islanders' personas and lore, town sign, map, browser tab, README and docs. The original NPC town stays Sim Park v0.1 on its own branch.
+- The access key field on the sign-up form shows dots instead of the key.
+- Code now lives at github.com/semantic-router/questopia.
+
 ## v0.9.1 (2026-12-21)
 - Fix: a blue screen (sky only) at the start of the first game. The loading screen now stays up until the island is really on screen, not just until the downloads report 100%. A prop model that fails to download is left out instead of blocking the island, and each villager loads on its own.
 - Fix: place names on the big map sat far from their pins. Each name is now a small label right next to its own pin (with a leader line when it has to move out), at a fixed readable size; the Harbour is named too.

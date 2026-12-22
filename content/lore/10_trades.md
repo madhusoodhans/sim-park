@@ -1,4 +1,4 @@
-# Local Businesses and Prices of Sim Park
+# Local Businesses and Prices of Questopia
 
 This book lists local businesses and their standard prices, reviewed each January by the trading standards inspector.
 

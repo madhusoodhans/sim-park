@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stop all of Sim Park (only its own processes and containers). KEEP_GPU=1 leaves the model containers running.
+# Stop all of Questopia (only its own processes and containers). KEEP_GPU=1 leaves the model containers running.
 cd "$(dirname "$0")"
 town/stop.sh 2>/dev/null || true
 for f in gateway gateway_v ui meter telemetry tunnel; do

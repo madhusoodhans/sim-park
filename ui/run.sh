@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# (Re)start the Sim Park UI server on 127.0.0.1:8690. Pid in data/ui.pid, log in logs/ui.log.
+# (Re)start the Questopia UI server on 127.0.0.1:8690. Pid in data/ui.pid, log in logs/ui.log.
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PID="$ROOT/data/ui.pid"
@@ -11,4 +11,4 @@ fi
 cd "$ROOT/ui"
 nohup "$ROOT/.venv/bin/python" serve.py >> "$ROOT/logs/ui.log" 2>&1 &
 echo $! > "$PID"
-echo "sim park ui: http://127.0.0.1:8690 (pid $(cat "$PID"))"
+echo "Questopia ui: http://127.0.0.1:8690 (pid $(cat "$PID"))"
