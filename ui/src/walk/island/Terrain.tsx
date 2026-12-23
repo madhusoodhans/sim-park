@@ -51,7 +51,9 @@ export function Terrain({ shadows = true }: { shadows?: boolean }) {
     const p = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, terrainH(x, z)); uv.setXY(i, x, z); }
     g.computeVertexNormals();
-    const m = new THREE.MeshStandardMaterial({ roughness: 1, color: "#ffffff" });
+    // pushed back in depth: anything that lies exactly on the ground (the jetty root, whose deck top is y 0 where the sand is y 0) wins
+    // instead of z-fighting with the terrain triangles (seen as a dark stepped pattern on the planks)
+    const m = new THREE.MeshStandardMaterial({ roughness: 1, color: "#ffffff", polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
     const dummy = tex(TEX.sand, "c"); m.map = dummy; m.normalMap = tex(TEX.sand, "n");
     const U = {
       tSplat: { value: makeSplat() }, uSB: { value: new THREE.Vector4(SB.x0, SB.z0, 1 / SB.w, 1 / SB.h) },
